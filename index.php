@@ -74,16 +74,17 @@
         input[type="file"] { padding: 0.22rem 0.45rem; font-size: 0.73rem; }
         input:focus, select:focus, textarea:focus { background: #fff; border-color: var(--accent); }
 
-        /* شريط التوليد السريع المصغّر */
+        /* شريط التوليد السريع مع رقم التلميذ */
         .quick-gen-bar {
             display: grid;
-            grid-template-columns: 1.3fr 1fr auto;
+            grid-template-columns: 82px 1.3fr 1fr auto;
             gap: 0.35rem;
             align-items: center;
         }
-        @media (max-width: 480px) {
-            .quick-gen-bar { grid-template-columns: 1fr 1fr; }
-            .quick-gen-bar .gen-name-input { grid-column: span 2; }
+        @media (max-width: 520px) {
+            .quick-gen-bar { grid-template-columns: 85px 1fr; }
+            .quick-gen-bar .gen-spec-select { grid-column: span 1; }
+            .quick-gen-bar .btn-gen-sm { grid-column: span 1; }
         }
         .btn-gen-sm {
             height: 34px; padding: 0 0.85rem; border: none; border-radius: 8px;
@@ -94,6 +95,20 @@
         .mode-toggle-link {
             background: #eff6ff; color: var(--accent); border: 1px solid #bfdbfe;
             padding: 0.15rem 0.5rem; border-radius: 6px; font-size: 0.7rem; font-weight: 700; cursor: pointer;
+        }
+
+        /* شارة رقم التلميذ */
+        .student-num-badge {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1e40af;
+            font-family: monospace;
+            font-size: 0.71rem;
+            font-weight: 800;
+            padding: 0.04rem 0.38rem;
+            border-radius: 5px;
+            margin-left: 0.25rem;
+            border: 1px solid #bfdbfe;
         }
 
         /* شريط إحصائيات التلاميذ حسب الاختصاص */
@@ -150,17 +165,33 @@
             display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.35rem;
             padding-top: 0.35rem; border-top: 1px solid #f1f5f9; font-size: 0.7rem; color: var(--muted);
         }
-        .task-btns { display: flex; gap: 0.28rem; }
+        .task-btns { display: flex; gap: 0.28rem; flex-wrap: wrap; }
         .btn-xs {
             padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.69rem; font-weight: 700;
             border: none; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.18rem;
         }
         .btn-wa { background: #dcfce7; color: #166534; }
         .btn-copy { background: #e0e7ff; color: #1e40af; }
+        .btn-views { background: #f3e8ff; color: #6b21a8; }
         .btn-done { background: #f1f5f9; color: var(--text); }
         .btn-done.is-done { background: var(--success); color: #fff; }
         .btn-del { background: #fee2e2; color: var(--danger); }
         .btn-file { background: #eff6ff; color: var(--accent); margin-bottom: 0.35rem; }
+
+        /* قائمة المشاهدين للمنشور */
+        .viewers-box {
+            margin-top: 0.5rem;
+            background: #faf5ff;
+            border: 1px solid #e9d5ff;
+            border-radius: 8px;
+            padding: 0.45rem 0.6rem;
+        }
+        .viewers-title { font-size: 0.73rem; font-weight: 800; color: #6b21a8; margin-bottom: 0.3rem; }
+        .viewer-item {
+            display: flex; justify-content: space-between; align-items: center; gap: 0.3rem;
+            padding: 0.22rem 0; border-bottom: 1px dashed #e9d5ff; font-size: 0.72rem;
+        }
+        .viewer-item:last-child { border-bottom: none; }
 
         /* خانات الاختصاصات المنفصلة للتلاميذ */
         .specialty-group-card {
@@ -195,7 +226,7 @@
         .compact-row:last-child { border-bottom: none; }
         .compact-row.is-pending { background: #fffbeb; border-radius: 6px; padding: 0.38rem 0.5rem; }
         .row-info { display: flex; flex-direction: column; min-width: 130px; }
-        .row-name { font-weight: 800; font-size: 0.79rem; color: var(--primary); }
+        .row-name { font-weight: 800; font-size: 0.79rem; color: var(--primary); display: flex; align-items: center; flex-wrap: wrap; gap: 0.2rem; }
         .row-creds { font-size: 0.69rem; color: var(--muted); }
         .code-pill { font-family: monospace; background: #e2e8f0; padding: 0.05rem 0.32rem; border-radius: 4px; font-weight: 700; color: #0f172a; }
         .row-actions { display: flex; gap: 0.25rem; align-items: center; }
@@ -314,7 +345,7 @@
         </div>
     </div>
 
-    <!-- القسم 2: نشر واجب جديد (إضافة اختصاص محصورة بالمدير فقط) -->
+    <!-- القسم 2: نشر واجب جديد -->
     <div id="publishSection" class="hidden">
         <div class="card">
             <div class="card-header"><span class="card-title">➕ نشر درس أو واجب جديد</span></div>
@@ -347,28 +378,28 @@
         </div>
     </div>
 
-    <!-- القسم 3: التلاميذ والاختصاصات (مستقل بالكامل) -->
+    <!-- القسم 3: التلاميذ والاختصاصات -->
     <div id="studentsSection" class="hidden">
-        <!-- شريط إضافة تلميذ سريع -->
         <div class="card" style="padding: 0.7rem 0.85rem;">
             <div class="card-header" style="margin-bottom: 0.5rem; padding-bottom: 0.35rem;">
                 <span class="card-title">⚡ إضافة تلميذ وتوليد حساب</span>
                 <div style="display:flex; align-items:center; gap:0.35rem;">
-                    <span class="stats-pill" id="nextSeqBadge">التالي: st1001</span>
+                    <span class="stats-pill" id="nextSeqBadge">رقم التلميذ التالي: #1</span>
                     <button type="button" class="mode-toggle-link" id="toggleBulkGenBtn">📋 عدة أسماء</button>
                 </div>
             </div>
 
             <form id="singleStudentForm" class="quick-gen-bar">
+                <input type="text" id="singleStudentNumber" placeholder="رقم التلميذ" title="رقم التلميذ (يتولد تلقائياً أو عدّله)" style="text-align:center; font-weight:800;">
                 <input type="text" id="singleStudentName" class="gen-name-input" placeholder="اسم التلميذ (مثال: علي نصر الدين)" required>
-                <select id="singleStudentClass"><option value="none">اختر الاختصاص...</option></select>
+                <select id="singleStudentClass" class="gen-spec-select"><option value="none">اختر الاختصاص...</option></select>
                 <button type="submit" class="btn-gen-sm" id="btnSingleGen">+ توليد</button>
             </form>
 
             <form id="bulkStudentForm" class="hidden" style="margin-top:0.4rem;">
                 <div class="form-grid" style="margin-bottom:0.4rem;">
                     <select id="bulkStudentClass"><option value="none">— بدون تحديد اختصاص —</option></select>
-                    <textarea id="bulkStudentNames" rows="2" placeholder="اكتب كل اسم في سطر مستقل..."></textarea>
+                    <textarea id="bulkStudentNames" rows="2" placeholder="اكتب كل اسم في سطر مستقل (سيأخذ كل تلميذ رقمه التسلسلي تلقائياً)..."></textarea>
                 </div>
                 <div style="display:flex; justify-content:flex-end;">
                     <button type="submit" class="btn-gen-sm" id="btnBulkGen">⚡ توليد للجميع</button>
@@ -378,24 +409,22 @@
             <div id="generatedStudentsResult" class="cred-result hidden"></div>
         </div>
 
-        <!-- سجل التلاميذ مقسّم لخانات مستقلة لكل اختصاص -->
         <div class="card">
             <div class="card-header">
                 <span class="card-title">🎓 التلاميذ حسب الاختصاص (<span id="studentsCountLabel">0</span>)</span>
             </div>
 
-            <!-- شريط إحصائيات عدد التلاميذ في كل اختصاص -->
             <div id="specialtyStatsStrip" class="spec-summary-strip"></div>
 
             <div class="filters-compact" style="margin-bottom:0.55rem;">
-                <input type="text" id="searchStudentInput" placeholder="🔍 ابحث بالاسم أو اليوزر...">
+                <input type="text" id="searchStudentInput" placeholder="🔍 ابحث بالاسم أو الرقم أو اليوزر...">
                 <select id="filterStudentClass"><option value="all">كل خانات الاختصاصات</option></select>
             </div>
             <div id="studentsGroupedContainer"></div>
         </div>
     </div>
 
-    <!-- القسم 4: المعلمات والأساتذة (مستقل بالكامل) -->
+    <!-- القسم 4: المعلمات والأساتذة -->
     <div id="teachersSection" class="hidden">
         <div class="card">
             <div class="card-header">
@@ -406,7 +435,7 @@
         </div>
     </div>
 
-    <!-- القسم 5: إدارة الاختصاصات (للمدير فقط) -->
+    <!-- القسم 5: إدارة الاختصاصات -->
     <div id="specialtiesSection" class="hidden">
         <div class="card">
             <div class="card-header">
@@ -432,7 +461,7 @@
         </div>
     </div>
 
-    <!-- القسم 6: إعدادات المدير (في قائمة الـ 3 شحطات للمدير فقط) -->
+    <!-- القسم 6: إعدادات المدير -->
     <div id="adminSettingsSection" class="hidden">
         <div class="card">
             <div class="card-header">
@@ -456,6 +485,8 @@
     let allUsersData = [];
     let filtersData = { classes: [], types: [] };
     let completedIds = JSON.parse(localStorage.getItem('instituteCompletedTasks')) || [];
+    let recordedTaskViews = JSON.parse(localStorage.getItem('instituteRecordedTaskViews')) || [];
+    let openViewersTaskIds = {};
 
     const ALL_SECTIONS = [
         'agendaSection',
@@ -513,7 +544,6 @@
     };
 
     function switchSection(tabId) {
-        // منع غير المدير من فتح أقسام المدير
         if ((tabId === 'specialtiesSection' || tabId === 'adminSettingsSection') && (!currentUser || currentUser.role !== 'admin')) {
             tabId = 'agendaSection';
         }
@@ -529,6 +559,38 @@
     document.querySelectorAll('#staffMenuItems .menu-item[data-tab]').forEach(btn => {
         btn.addEventListener('click', () => switchSection(btn.dataset.tab));
     });
+
+    function parseStudentIdentity(rawFullName, fallbackIndex = null) {
+        const str = String(rawFullName || '').trim();
+        const match = str.match(/^\[([^\]]+)\]\s*(.+)$/);
+        if (match) {
+            return { number: match[1].trim(), cleanName: match[2].trim() };
+        }
+        return {
+            number: fallbackIndex !== null ? String(fallbackIndex) : '',
+            cleanName: str
+        };
+    }
+
+    function getNextStudentNumber() {
+        let maxNum = 0;
+        allUsersData.forEach(u => {
+            if (u.role === 'student') {
+                const parsed = parseStudentIdentity(u.full_name);
+                if (parsed.number && /^\d+$/.test(parsed.number)) {
+                    const n = parseInt(parsed.number, 10);
+                    if (n > maxNum) maxNum = n;
+                }
+                const uMatch = String(u.username || '').match(/^st(\d+)$/i);
+                if (uMatch) {
+                    const un = parseInt(uMatch[1], 10);
+                    if (un < 1000 && un > maxNum) maxNum = un;
+                }
+            }
+        });
+        const studentCount = allUsersData.filter(u => u.role === 'student').length;
+        return Math.max(maxNum + 1, studentCount + 1);
+    }
 
     async function loadDynamicFilters(selectAfterAdd = null) {
         try {
@@ -564,7 +626,6 @@
         document.getElementById('adminTypeChips').innerHTML = filtersData.types.map(t => `<span class="chip">${t.filter_value} <button type="button" onclick="deleteFilter(${t.id}, '${t.filter_value}')">×</button></span>`).join('');
     }
 
-    // إضافة اختصاص من قسم إدارة الاختصاصات (للمدير فقط)
     document.getElementById('addSpecialtyDirectForm').addEventListener('submit', async e => {
         e.preventDefault();
         if (!currentUser || currentUser.role !== 'admin') return;
@@ -685,7 +746,6 @@
                 document.getElementById('adminNewName').value = currentUser.full_name;
                 document.getElementById('adminNewUser').value = currentUser.username;
             } else {
-                // المعلمات والأساتذة: إخفاء أزرار إضافة الاختصاص وإعدادات المدير بالكامل
                 adminOnlyMenuItems.classList.add('hidden');
                 btnAddClassInPublish.classList.add('hidden');
                 btnAddTypeInPublish.classList.add('hidden');
@@ -706,18 +766,21 @@
             document.getElementById('topSubTitle').textContent = "مفكرة التلميذ";
             document.getElementById('listHeading').textContent = "📋 دروسك وواجباتك";
 
+            const parsedSelf = parseStudentIdentity(currentUser.full_name);
+            const displayStudentBadge = parsedSelf.number ? `🎓 #${parsedSelf.number} ${parsedSelf.cleanName}` : `🎓 ${parsedSelf.cleanName}`;
+
             if (currentUser.class_level) {
                 chooseBox.classList.add('hidden');
                 banner.classList.remove('hidden');
                 document.getElementById('studentClassBadgeText').textContent = currentUser.class_level;
-                document.getElementById('headerRoleBadge').textContent = `🎓 ${currentUser.full_name}`;
+                document.getElementById('headerRoleBadge').textContent = displayStudentBadge;
                 filtersRow.classList.remove('hidden');
                 loadTasks();
             } else {
                 banner.classList.add('hidden');
                 chooseBox.classList.remove('hidden');
                 filtersRow.classList.add('hidden');
-                document.getElementById('headerRoleBadge').textContent = `🎓 ${currentUser.full_name}`;
+                document.getElementById('headerRoleBadge').textContent = displayStudentBadge;
             }
         }
     }
@@ -736,7 +799,7 @@
         if ((await res.json()).status === 'success') loadUsersList();
     };
 
-    function getNextSequentialNumber() {
+    function getNextSequentialUsernameNum() {
         let maxNum = 1000;
         allUsersData.forEach(u => {
             const match = String(u.username || '').match(/^st(\d+)$/i);
@@ -755,26 +818,31 @@
         setTimeout(() => btn.textContent = old, 1200);
     };
 
-    async function generateStudentsBatch(namesArray, classLevel, triggerBtn, defaultBtnLabel) {
-        if (!namesArray.length) return;
+    async function generateStudentsBatch(itemsArray, classLevel, triggerBtn, defaultBtnLabel) {
+        if (!itemsArray.length) return;
         triggerBtn.disabled = true; triggerBtn.textContent = "...";
-        let nextNum = getNextSequentialNumber();
+        let nextUserNum = getNextSequentialUsernameNum();
         const createdList = [];
 
         try {
-            for (const fullName of namesArray) {
-                const seqUsername = 'st' + nextNum;
+            for (const item of itemsArray) {
+                const seqUsername = 'st' + nextUserNum;
+                const formattedNameWithNum = `[${item.studentNum}] ${item.name}`;
                 const fd = new FormData();
                 fd.append('action', 'quick_add_students');
-                fd.append('student_names', fullName);
+                fd.append('student_names', formattedNameWithNum);
                 fd.append('class_level', classLevel);
                 fd.append('custom_username', seqUsername);
 
                 const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
                 const data = await res.json();
                 if (data.status === 'success' && data.created && data.created.length) {
-                    createdList.push(data.created[0]);
-                    nextNum++;
+                    createdList.push({
+                        ...data.created[0],
+                        studentNum: item.studentNum,
+                        cleanName: item.name
+                    });
+                    nextUserNum++;
                 }
             }
 
@@ -783,13 +851,13 @@
                 box.classList.remove('hidden');
                 const siteUrl = window.location.origin + window.location.pathname;
                 const targetLabel = classLevel !== 'none' ? `(${classLevel})` : '';
-                box.innerHTML = `<div style="font-weight:800; color:#065f46; margin-bottom:0.35rem; font-size:0.76rem;">✅ تم التوليد ${targetLabel} ونزل بخانته تحت:</div>` +
+                box.innerHTML = `<div style="font-weight:800; color:#065f46; margin-bottom:0.35rem; font-size:0.76rem;">✅ تم التوليد ${targetLabel} برقم التلميذ:</div>` +
                     createdList.map(st => {
-                        const copyStr = `الاسم: ${st.full_name} | اليوزر: ${st.username} | الباسورد: ${st.password}`;
-                        const wa = encodeURIComponent(`🎓 *مفكرة معهد الجنوب*\nمرحباً *${st.full_name}*\n🔗 ${siteUrl}\n👤 اليوزر: ${st.username}\n🔑 الباسورد: ${st.password}`);
+                        const copyStr = `رقم التلميذ: #${st.studentNum} | الاسم: ${st.cleanName} | اليوزر: ${st.username} | الباسورد: ${st.password}`;
+                        const wa = encodeURIComponent(`🎓 *مفكرة معهد الجنوب*\nمرحباً *${st.cleanName}* (رقم التلميذ: #${st.studentNum})\n🔗 ${siteUrl}\n👤 اليوزر: ${st.username}\n🔑 الباسورد: ${st.password}`);
                         return `<div class="compact-row" style="background:#fff; border-radius:6px; margin-bottom:0.25rem; padding:0.3rem 0.5rem;">
                             <div class="row-info">
-                                <span class="row-name">${st.full_name}</span>
+                                <span class="row-name"><span class="student-num-badge">#${st.studentNum}</span> ${st.cleanName}</span>
                                 <span class="row-creds">اليوزر: <span class="code-pill">${st.username}</span> | الباس: <span class="code-pill">${st.password}</span></span>
                             </div>
                             <div class="row-actions">
@@ -809,11 +877,14 @@
 
     document.getElementById('singleStudentForm').addEventListener('submit', async e => {
         e.preventDefault();
+        const numInput = document.getElementById('singleStudentNumber');
         const nameInput = document.getElementById('singleStudentName');
         const fullName = nameInput.value.trim();
+        const studentNum = numInput.value.trim() || String(getNextStudentNumber());
         const classLevel = document.getElementById('singleStudentClass').value;
         if (!fullName) return;
-        await generateStudentsBatch([fullName], classLevel, document.getElementById('btnSingleGen'), '+ توليد');
+
+        await generateStudentsBatch([{ studentNum, name: fullName }], classLevel, document.getElementById('btnSingleGen'), '+ توليد');
         nameInput.value = '';
     });
 
@@ -823,7 +894,13 @@
         const names = namesArea.value.split('\n').map(s => s.trim()).filter(Boolean);
         const classLevel = document.getElementById('bulkStudentClass').value;
         if (!names.length) return;
-        await generateStudentsBatch(names, classLevel, document.getElementById('btnBulkGen'), '⚡ توليد للجميع');
+
+        let startNum = getNextStudentNumber();
+        const items = names.map((name, idx) => ({
+            studentNum: String(startNum + idx),
+            name
+        }));
+        await generateStudentsBatch(items, classLevel, document.getElementById('btnBulkGen'), '⚡ توليد للجميع');
         namesArea.value = '';
     });
 
@@ -864,7 +941,9 @@
         const res = await fetch('api.php?action=get_users', { credentials: 'same-origin' });
         const data = await res.json();
         allUsersData = (data.status === 'success' && data.users) ? data.users : [];
-        document.getElementById('nextSeqBadge').textContent = `التالي: st${getNextSequentialNumber()}`;
+        const nextStNum = getNextStudentNumber();
+        document.getElementById('nextSeqBadge').textContent = `رقم التلميذ التالي: #${nextStNum}`;
+        document.getElementById('singleStudentNumber').value = nextStNum;
         renderUsersLists();
     }
 
@@ -879,7 +958,6 @@
         const teachers = allUsersData.filter(u => u.role === 'teacher');
         const students = allUsersData.filter(u => u.role === 'student');
 
-        // تحديث عدّادات القائمة الجانبية (☰)
         document.getElementById('menuStudentsCount').textContent = students.length;
         const menuTeachersBadge = document.getElementById('menuTeachersCount');
         const pendingTeachers = teachers.filter(u => u.status === 'pending');
@@ -899,7 +977,6 @@
             teachersPendingPill.classList.add('hidden');
         }
 
-        // 1. قسم المعلمات والأساتذة المستقل
         document.getElementById('teachersCountLabel').textContent = teachers.length;
         const tBox = document.getElementById('teachersListContainer');
         if (!teachers.length) {
@@ -919,7 +996,6 @@
             `).join('');
         }
 
-        // 2. شريط إحصائيات عدد التلاميذ في كل اختصاص
         const allGroupsCount = {};
         students.forEach(st => {
             const k = (st.class_level && st.class_level !== 'none') ? st.class_level : 'none';
@@ -937,7 +1013,6 @@
             statsStrip.classList.add('hidden');
         }
 
-        // 3. تقسيم التلاميذ لخانات مستقلة حسب الاختصاص
         const searchQ = (document.getElementById('searchStudentInput').value || '').trim().toLowerCase();
         const classQ = document.getElementById('filterStudentClass').value;
 
@@ -976,17 +1051,19 @@
             const bodyId = `specGroupBody_${gIdx}`;
 
             const rowsHtml = groupStudents.map((u, idx) => {
-                const wa = u.plain_pass ? encodeURIComponent(`🎓 *مفكرة معهد الجنوب*\nمرحباً *${u.full_name}*\n🔗 ${siteUrl}\n👤 اليوزر: ${u.username}\n🔑 الباسورد: ${u.plain_pass}`) : '';
+                const parsed = parseStudentIdentity(u.full_name, idx + 1);
+                const numBadge = `<span class="student-num-badge">#${parsed.number}</span>`;
+                const wa = u.plain_pass ? encodeURIComponent(`🎓 *مفكرة معهد الجنوب*\nمرحباً *${parsed.cleanName}* (رقم التلميذ: #${parsed.number})\n🔗 ${siteUrl}\n👤 اليوزر: ${u.username}\n🔑 الباسورد: ${u.plain_pass}`) : '';
                 const clsSel = `<select class="mini-select" title="نقل لاختصاص آخر" onchange="updateStudentClassByStaff(${u.id}, this.value)"><option value="none">بدون اختصاص</option>${filtersData.classes.map(c => `<option value="${c.filter_value}" ${u.class_level === c.filter_value ? 'selected' : ''}>${c.filter_value}</option>`).join('')}</select>`;
                 return `<div class="compact-row">
                     <div class="row-info">
-                        <span class="row-name">${idx + 1}. ${u.full_name}</span>
+                        <span class="row-name">${numBadge} ${parsed.cleanName}</span>
                         <span class="row-creds">اليوزر: <span class="code-pill">${u.username}</span>${u.plain_pass ? ` | الباس: <span class="code-pill">${u.plain_pass}</span>` : ''}</span>
                     </div>
                     <div class="row-actions">
                         ${clsSel}
                         ${wa ? `<a href="https://wa.me/?text=${wa}" target="_blank" class="btn-xs btn-wa">📲</a>` : ''}
-                        <button class="btn-xs btn-del" onclick="deleteUser(${u.id}, '${u.full_name}')">حذف</button>
+                        <button class="btn-xs btn-del" onclick="deleteUser(${u.id}, '${parsed.cleanName}')">حذف</button>
                     </div>
                 </div>`;
             }).join('');
@@ -1037,6 +1114,35 @@
         finally { btn.disabled = false; btn.textContent = "نشر في المفكرة"; }
     });
 
+    // تسجيل مشاهدة التلميذ للفرض أو الإعلان تلقائياً
+    async function recordStudentView(taskId) {
+        if (!currentUser || currentUser.role !== 'student') return;
+        const key = `${currentUser.id || currentUser.username}_${taskId}`;
+        if (recordedTaskViews.includes(key)) return;
+        recordedTaskViews.push(key);
+        localStorage.setItem('instituteRecordedTaskViews', JSON.stringify(recordedTaskViews));
+
+        try {
+            const fd = new FormData();
+            fd.append('action', 'mark_task_seen');
+            fd.append('task_id', taskId);
+            await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
+        } catch (e) {}
+    }
+
+    // إظهار أو إخفاء قائمة التلاميذ الذين شاهدوا المنشور للأستاذ / المدير
+    window.toggleTaskViewers = function(taskId) {
+        openViewersTaskIds[taskId] = !openViewersTaskIds[taskId];
+        renderTasks();
+    };
+
+    function getTaskViewersList(task) {
+        if (Array.isArray(task.seen_by)) return task.seen_by;
+        if (Array.isArray(task.viewers)) return task.viewers;
+        if (Array.isArray(task.views)) return task.views;
+        return [];
+    }
+
     async function loadTasks() {
         const list = document.getElementById('taskList');
         list.innerHTML = '<div class="empty-state">جاري التحميل...</div>';
@@ -1081,6 +1187,7 @@
         const counterBadge = document.getElementById('tasksCounterBadge');
         const isStudent = currentUser.role === 'student';
         const isAdmin = currentUser.role === 'admin';
+        const isStaff = isAdmin || currentUser.role === 'teacher';
 
         const fClass = isStudent ? currentUser.class_level : document.getElementById('filterClass').value;
         const fType = document.getElementById('filterType').value;
@@ -1099,7 +1206,10 @@
         counterBadge.textContent = `${filtered.length} منشور`;
         if (!filtered.length) { list.innerHTML = '<div class="empty-state">لا توجد واجبات أو دروس مطابقة حالياً 📭</div>'; return; }
 
-        const isStaff = isAdmin || currentUser.role === 'teacher';
+        if (isStudent) {
+            filtered.forEach(t => recordStudentView(t.id));
+        }
+
         list.innerHTML = filtered.map(task => {
             const isDone = completedIds.includes(String(task.id));
             const hasImg = task.file_path && /\.(jpg|jpeg|png|webp|gif)$/i.test(task.file_path);
@@ -1108,7 +1218,26 @@
             const sentTime = task.created_at ? task.created_at.slice(0, 16) : '';
             const waText = encodeURIComponent(`📚 *معهد الجنوب - ${task.task_type}*\n🎓 الاختصاص: ${task.class_level}\n📖 المادة: ${task.subject_name}\n📅 الموعد: ${task.due_date}\n📝 ${task.description}`);
 
-            return `<div class="task-card ${isExam ? 'is-exam' : ''} ${isDone && !isStaff ? 'completed' : ''}">
+            const viewersArr = getTaskViewersList(task);
+            const viewsCount = typeof task.views_count === 'number' ? task.views_count : viewersArr.length;
+            const isViewersOpen = !!openViewersTaskIds[task.id];
+
+            const viewersHtml = isStaff && isViewersOpen ? `
+                <div class="viewers-box">
+                    <div class="viewers-title">👁️ التلاميذ الذين شاهدوا هذا المنشور (${viewsCount}):</div>
+                    ${viewersArr.length ? viewersArr.map(v => {
+                        const vName = v.full_name || v.student_name || v.name || 'تلميذ';
+                        const vTime = v.seen_at || v.viewed_at || v.created_at || '';
+                        const p = parseStudentIdentity(vName);
+                        return `<div class="viewer-item">
+                            <span>${p.number ? `<span class="student-num-badge">#${p.number}</span>` : ''} <strong>${p.cleanName}</strong></span>
+                            <span style="color:var(--muted);">${vTime ? String(vTime).slice(0, 16) : 'شوهد'}</span>
+                        </div>`;
+                    }).join('') : '<div style="font-size:0.71rem; color:var(--muted);">لم يسجّل أي تلميذ مشاهدة بعد (أو بانتظار ربط جدول المشاهدات في api.php).</div>'}
+                </div>
+            ` : '';
+
+            return `<div class="task-card ${isExam ? 'is-exam' : ''} ${isDone && !isStaff ? 'completed' : ''}" onclick="recordStudentView(${task.id})">
                 <div class="task-top">
                     <div class="tags">
                         <span class="tag ${tagColor}">${task.task_type}</span>
@@ -1123,12 +1252,14 @@
                 ${task.attachment_url ? `<a href="${task.attachment_url}" target="_blank" class="btn-xs btn-file">🔗 فتح الرابط</a>` : ''}
                 <div class="task-footer">
                     <span>🕒 نُشر: ${sentTime}</span>
-                    <div class="task-btns">
+                    <div class="task-btns" onclick="event.stopPropagation()">
+                        ${isStaff ? `<button type="button" class="btn-xs btn-views" onclick="toggleTaskViewers(${task.id})">👁️ المشاهدات (${viewsCount})</button>` : ''}
                         ${!isStaff ? `<button class="btn-xs btn-done ${isDone ? 'is-done' : ''}" onclick="toggleComplete(${task.id})">${isDone ? '✔️ منجز' : '⬜ إنجاز'}</button>` : ''}
                         <a href="https://wa.me/?text=${waText}" target="_blank" class="btn-xs btn-wa">📲 مشاركة</a>
                         ${isStaff ? `<button class="btn-xs btn-del" onclick="deleteTask(${task.id})">حذف</button>` : ''}
                     </div>
                 </div>
+                ${viewersHtml}
             </div>`;
         }).join('');
     }

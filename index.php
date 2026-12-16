@@ -18,6 +18,7 @@
             --text: #1e293b;
             --muted: #64748b;
             --success: #10b981;
+            --success-dark: #059669;
             --danger: #ef4444;
             --warning: #f59e0b;
             --cover-bg: linear-gradient(145deg, #24375c 0%, #162238 100%);
@@ -69,35 +70,143 @@
         .badge-count.red { background: var(--danger); color: #fff; }
 
         .container { max-width: 760px; margin: 0.75rem auto 0; padding: 0 0.7rem; }
-        .card { background: var(--card); border-radius: 12px; padding: 0.85rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04); border: 1px solid var(--border); margin-bottom: 0.75rem; }
-        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; padding-bottom: 0.4rem; border-bottom: 1px solid #f1f5f9; gap: 0.4rem; flex-wrap: wrap; }
-        .card-title { font-size: 0.88rem; font-weight: 800; color: var(--primary); }
+        .card { background: var(--card); border-radius: 14px; padding: 0.9rem; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05); border: 1px solid var(--border); margin-bottom: 0.75rem; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.7rem; padding-bottom: 0.45rem; border-bottom: 1px solid #f1f5f9; gap: 0.4rem; flex-wrap: wrap; }
+        .card-title { font-size: 0.92rem; font-weight: 800; color: var(--primary); }
         .stats-pill { font-size: 0.68rem; font-weight: 700; background: #f1f5f9; color: var(--muted); padding: 0.15rem 0.5rem; border-radius: 20px; }
+
+        /* كاتيكوريز المواد المحفوظة عند التلميذ + إشعارات */
+        .student-notif-banner {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border: 1px solid #93c5fd;
+            color: #1e3a8a;
+            border-radius: 10px;
+            padding: 0.5rem 0.7rem;
+            margin-bottom: 0.65rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            font-size: 0.76rem;
+            font-weight: 800;
+        }
+        .btn-mark-all-read {
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            border-radius: 7px;
+            padding: 0.22rem 0.6rem;
+            font-size: 0.69rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .subject-categories-bar {
+            display: flex;
+            gap: 0.35rem;
+            overflow-x: auto;
+            padding-bottom: 0.35rem;
+            margin-bottom: 0.65rem;
+            scrollbar-width: thin;
+        }
+        .subject-cat-btn {
+            background: #f8fafc;
+            color: var(--primary);
+            border: 1px solid #cbd5e1;
+            border-radius: 20px;
+            padding: 0.28rem 0.7rem;
+            font-size: 0.74rem;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            transition: all 0.14s ease;
+        }
+        .subject-cat-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+        .subject-cat-btn.has-alert {
+            border-color: var(--danger);
+            background: #fef2f2;
+        }
+        .subject-cat-btn.active.has-alert {
+            background: var(--primary);
+            border-color: var(--warning);
+        }
+        .cat-alert-badge {
+            background: var(--danger);
+            color: #fff;
+            font-size: 0.64rem;
+            font-weight: 800;
+            padding: 0.02rem 0.4rem;
+            border-radius: 10px;
+        }
+
+        .tag-new-alert {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fca5a5;
+        }
+        .task-card.is-unread-student {
+            background: #f8fbff;
+            border-left: 3px solid var(--danger);
+        }
 
         .filters-compact { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-bottom: 0.75rem; }
         .filters-compact.has-teacher-filter .span-full { grid-column: span 2; }
         input, select, textarea {
-            width: 100%; height: 34px; padding: 0.25rem 0.55rem;
-            border: 1px solid #cbd5e1; border-radius: 8px;
-            font-size: 0.79rem; background: #f8fafc; color: var(--text); outline: none;
+            width: 100%; height: 38px; padding: 0.3rem 0.65rem;
+            border: 1px solid #cbd5e1; border-radius: 9px;
+            font-size: 0.8rem; background: #f8fafc; color: var(--text); outline: none;
+            transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
         }
-        textarea { height: auto; min-height: 54px; padding: 0.4rem 0.55rem; }
-        input[type="file"] { padding: 0.22rem 0.45rem; font-size: 0.73rem; }
-        input:focus, select:focus, textarea:focus { background: #fff; border-color: var(--accent); }
+        textarea { height: auto; min-height: 78px; padding: 0.5rem 0.65rem; resize: vertical; }
+        input:focus, select:focus, textarea:focus {
+            background: #fff;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
 
-        .quick-gen-bar {
-            display: grid;
-            grid-template-columns: 82px 1.3fr 1fr auto;
-            gap: 0.35rem;
-            align-items: center;
+        .publish-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; margin-bottom: 0.55rem; }
+        @media (max-width: 480px) { .publish-grid-2 { grid-template-columns: 1fr 1fr; gap: 0.45rem; } }
+        .form-group { display: flex; flex-direction: column; margin-bottom: 0.55rem; }
+        .publish-grid-2 .form-group { margin-bottom: 0; }
+        label { font-size: 0.75rem; font-weight: 700; color: var(--primary); margin-bottom: 0.22rem; }
+        .input-row { display: flex; gap: 0.3rem; align-items: center; }
+        .btn-mini { background: #e2e8f0; color: var(--primary); border: none; border-radius: 8px; padding: 0 0.55rem; font-weight: 700; font-size: 0.72rem; cursor: pointer; white-space: nowrap; height: 38px; }
+
+        .file-picker-box {
+            position: relative; display: flex; align-items: center; justify-content: space-between;
+            gap: 0.5rem; min-height: 40px; padding: 0.35rem 0.6rem;
+            border: 1.5px dashed #93c5fd; border-radius: 10px; background: #f8fbff;
+            cursor: pointer; transition: all 0.15s ease;
         }
+        .file-picker-box:hover, .file-picker-box.has-file { background: var(--accent-soft); border-color: var(--accent); border-style: solid; }
+        .file-picker-label { font-size: 0.76rem; font-weight: 700; color: var(--primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .file-picker-tag { background: var(--accent); color: #fff; font-size: 0.69rem; font-weight: 700; padding: 0.16rem 0.55rem; border-radius: 7px; flex-shrink: 0; }
+        .hidden-file-input { display: none; }
+
+        .btn-publish-main {
+            width: 100%; height: 42px; border: none; border-radius: 10px;
+            background: linear-gradient(135deg, var(--success) 0%, var(--success-dark) 100%);
+            color: #fff; font-size: 0.86rem; font-weight: 800; cursor: pointer;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25); transition: transform 0.12s ease, opacity 0.15s ease;
+        }
+        .btn-publish-main:active { transform: scale(0.99); }
+
+        .quick-gen-bar { display: grid; grid-template-columns: 82px 1.3fr 1fr auto; gap: 0.35rem; align-items: center; }
         @media (max-width: 520px) {
             .quick-gen-bar { grid-template-columns: 85px 1fr; }
             .quick-gen-bar .gen-spec-select { grid-column: span 1; }
             .quick-gen-bar .btn-gen-sm { grid-column: span 1; }
         }
         .btn-gen-sm {
-            height: 34px; padding: 0 0.85rem; border: none; border-radius: 8px;
+            height: 36px; padding: 0 0.85rem; border: none; border-radius: 8px;
             background: var(--accent); color: #fff; font-size: 0.78rem; font-weight: 700;
             cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem;
         }
@@ -108,39 +217,23 @@
         }
 
         .student-num-badge {
-            display: inline-block;
-            background: var(--accent-soft);
-            color: var(--accent-dark);
-            font-family: monospace;
-            font-size: 0.71rem;
-            font-weight: 800;
-            padding: 0.04rem 0.38rem;
-            border-radius: 5px;
-            margin-left: 0.25rem;
-            border: 1px solid var(--accent-border);
+            display: inline-block; background: var(--accent-soft); color: var(--accent-dark);
+            font-family: monospace; font-size: 0.71rem; font-weight: 800;
+            padding: 0.04rem 0.38rem; border-radius: 5px; margin-left: 0.25rem; border: 1px solid var(--accent-border);
         }
 
-        .spec-summary-strip {
-            display: flex; gap: 0.35rem; flex-wrap: wrap;
-            margin-bottom: 0.65rem; padding-bottom: 0.55rem; border-bottom: 1px dashed #e2e8f0;
-        }
+        .spec-summary-strip { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.65rem; padding-bottom: 0.55rem; border-bottom: 1px dashed #e2e8f0; }
         .spec-stat-pill {
-            background: #f8fafc; border: 1px solid #cbd5e1;
-            padding: 0.2rem 0.55rem; border-radius: 20px;
-            font-size: 0.71rem; font-weight: 700; color: var(--primary);
-            cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem;
+            background: #f8fafc; border: 1px solid #cbd5e1; padding: 0.2rem 0.55rem; border-radius: 20px;
+            font-size: 0.71rem; font-weight: 700; color: var(--primary); cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem;
         }
         .spec-stat-pill:hover { background: var(--accent-soft); border-color: var(--accent); }
         .spec-stat-pill span { background: var(--accent); color: #fff; padding: 0 0.38rem; border-radius: 10px; font-size: 0.66rem; }
 
         .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.55rem; margin-bottom: 0.55rem; }
-        .form-group { display: flex; flex-direction: column; margin-bottom: 0.55rem; }
-        label { font-size: 0.74rem; font-weight: 700; color: var(--text); margin-bottom: 0.18rem; }
-        .input-row { display: flex; gap: 0.3rem; align-items: center; }
-        .btn-mini { background: #e2e8f0; color: var(--primary); border: none; border-radius: 8px; padding: 0 0.6rem; font-weight: 700; font-size: 0.73rem; cursor: pointer; white-space: nowrap; height: 34px; }
 
         .btn { width: 100%; height: 36px; border: none; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: 0.15s ease; }
-        .btn-compact { width: auto; height: 32px; padding: 0 0.9rem; border: none; border-radius: 8px; font-size: 0.76rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; }
+        .btn-compact { width: auto; height: 34px; padding: 0 0.9rem; border: none; border-radius: 8px; font-size: 0.76rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; }
         .btn-primary { background: var(--accent); color: #fff; }
         .btn-primary:hover { background: var(--accent-dark); }
         .btn-success { background: var(--success); color: #fff; }
@@ -148,153 +241,62 @@
 
         .login-wrap { max-width: 390px; margin: 1.5rem auto; }
         .realistic-notebook {
-            background: var(--cover-bg);
-            border-radius: 16px 6px 6px 16px;
-            padding: 0.75rem 0.65rem 0.75rem 1.35rem;
-            position: relative;
-            box-shadow:
-                0 18px 34px rgba(15, 23, 42, 0.22),
-                inset -3px 0 6px rgba(0, 0, 0, 0.28);
+            background: var(--cover-bg); border-radius: 16px 6px 6px 16px;
+            padding: 0.75rem 0.65rem 0.75rem 1.35rem; position: relative;
+            box-shadow: 0 18px 34px rgba(15, 23, 42, 0.22), inset -3px 0 6px rgba(0, 0, 0, 0.28);
             border: 1px solid rgba(255, 255, 255, 0.12);
         }
         .realistic-notebook::after {
-            content: "";
-            position: absolute;
-            top: 8px;
-            bottom: 8px;
-            left: 3px;
-            width: 8px;
+            content: ""; position: absolute; top: 8px; bottom: 8px; left: 3px; width: 8px;
             border-radius: 6px 0 0 6px;
-            background: repeating-linear-gradient(
-                to bottom,
-                #f8fafc 0px,
-                #f8fafc 3px,
-                #cbd5e1 3px,
-                #cbd5e1 5px
-            );
+            background: repeating-linear-gradient(to bottom, #f8fafc 0px, #f8fafc 3px, #cbd5e1 3px, #cbd5e1 5px);
             opacity: 0.9;
         }
         .spiral-rings {
-            position: absolute;
-            top: 22px;
-            bottom: 22px;
-            right: -6px;
-            width: 14px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            z-index: 5;
-            pointer-events: none;
+            position: absolute; top: 22px; bottom: 22px; right: -6px; width: 14px;
+            display: flex; flex-direction: column; justify-content: space-between; z-index: 5; pointer-events: none;
         }
         .spiral-ring {
-            width: 14px;
-            height: 7px;
-            border-radius: 999px;
+            width: 14px; height: 7px; border-radius: 999px;
             background: linear-gradient(90deg, #94a3b8 0%, #f1f5f9 50%, #64748b 100%);
             box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35);
         }
 
         .notebook-inner-sheet {
-            position: relative;
-            background-color: var(--paper);
-            background-image: repeating-linear-gradient(
-                to bottom,
-                transparent 0px,
-                transparent 27px,
-                var(--ruled) 27px,
-                var(--ruled) 28px
-            );
-            border-radius: 10px 4px 4px 10px;
-            padding: 0.95rem 1.25rem 0.85rem 1rem;
-            box-shadow: -2px 2px 8px rgba(0, 0, 0, 0.18);
-            overflow: visible;
+            position: relative; background-color: var(--paper);
+            background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, var(--ruled) 27px, var(--ruled) 28px);
+            border-radius: 10px 4px 4px 10px; padding: 0.95rem 1.25rem 0.85rem 1rem;
+            box-shadow: -2px 2px 8px rgba(0, 0, 0, 0.18); overflow: visible;
         }
         .notebook-inner-sheet::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            right: 26px;
-            width: 1.5px;
-            background: var(--margin-line);
-            opacity: 0.55;
-            pointer-events: none;
-            border-radius: 10px 4px 4px 10px;
+            content: ""; position: absolute; top: 0; bottom: 0; right: 26px; width: 1.5px;
+            background: var(--margin-line); opacity: 0.55; pointer-events: none; border-radius: 10px 4px 4px 10px;
         }
 
         .cover-label-tag {
-            position: relative;
-            background: #fef9c3;
-            color: #422006;
-            border: 1px solid #fde047;
-            border-radius: 8px;
-            padding: 0.55rem 0.7rem;
-            text-align: center;
-            margin-bottom: 0.65rem;
+            position: relative; background: #fef9c3; color: #422006; border: 1px solid #fde047;
+            border-radius: 8px; padding: 0.55rem 0.7rem; text-align: center; margin-bottom: 0.65rem;
             box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
         }
-        .cover-label-tag h1 {
-            font-size: 1.02rem;
-            font-weight: 800;
-            line-height: 1.2;
-        }
-        .cover-label-tag p {
-            font-size: 0.69rem;
-            color: #713f12;
-            font-weight: 600;
-            margin-top: 0.1rem;
-        }
+        .cover-label-tag h1 { font-size: 1.02rem; font-weight: 800; line-height: 1.2; }
+        .cover-label-tag p { font-size: 0.69rem; color: #713f12; font-weight: 600; margin-top: 0.1rem; }
 
-        .sticker-bar {
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.45rem;
-            margin-bottom: 0.65rem;
-        }
+        .sticker-bar { position: relative; display: flex; align-items: center; justify-content: center; gap: 0.45rem; margin-bottom: 0.65rem; }
         .sticker-pick-btn {
-            background: #ffffff;
-            color: var(--primary);
-            border: 1px solid #cbd5e1;
-            border-radius: 20px;
-            padding: 0.24rem 0.7rem;
-            font-size: 0.76rem;
-            font-weight: 800;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.3rem;
-            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.06);
-            transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+            background: #ffffff; color: var(--primary); border: 1px solid #cbd5e1;
+            border-radius: 20px; padding: 0.24rem 0.7rem; font-size: 0.76rem; font-weight: 800;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem;
+            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.06); transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
         }
-        .sticker-pick-btn:hover {
-            transform: translateY(-1px);
-            border-color: var(--accent);
-            background: var(--accent-soft);
-        }
+        .sticker-pick-btn:hover { transform: translateY(-1px); border-color: var(--accent); background: var(--accent-soft); }
 
         .edge-sticker {
-            position: absolute;
-            z-index: 6;
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            background: #ffffff;
-            border: 1.5px solid #e2e8f0;
-            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.15rem;
-            cursor: pointer;
-            user-select: none;
-            transition: transform 0.15s ease;
+            position: absolute; z-index: 6; width: 34px; height: 34px; border-radius: 50%;
+            background: #ffffff; border: 1.5px solid #e2e8f0; box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
+            display: inline-flex; align-items: center; justify-content: center; font-size: 1.15rem;
+            cursor: pointer; user-select: none; transition: transform 0.15s ease;
         }
-        .edge-sticker:hover {
-            transform: scale(1.12) rotate(0deg) !important;
-            border-color: var(--danger);
-        }
+        .edge-sticker:hover { transform: scale(1.12) rotate(0deg) !important; border-color: var(--danger); }
         .edge-pos-0 { top: -14px; left: 16px; transform: rotate(-10deg); }
         .edge-pos-1 { bottom: -14px; left: 20px; transform: rotate(8deg); }
         .edge-pos-2 { top: 28%; left: -15px; transform: rotate(-12deg); }
@@ -303,47 +305,19 @@
         .edge-pos-5 { bottom: -14px; left: 76px; transform: rotate(-9deg); }
 
         .notebook-inner-sheet .auth-switch {
-            position: relative;
-            display: flex;
-            gap: 0.3rem;
-            margin-bottom: 0.65rem;
-            background: rgba(241, 245, 249, 0.92);
-            padding: 0.22rem;
-            border-radius: 8px;
-            border: 1px solid #e2e8f0;
+            position: relative; display: flex; gap: 0.3rem; margin-bottom: 0.65rem;
+            background: rgba(241, 245, 249, 0.92); padding: 0.22rem; border-radius: 8px; border: 1px solid #e2e8f0;
         }
         .notebook-inner-sheet .auth-switch button {
-            flex: 1;
-            padding: 0.36rem;
-            border: none;
-            background: transparent;
-            border-radius: 6px;
-            font-weight: 700;
-            font-size: 0.74rem;
-            color: var(--muted);
-            cursor: pointer;
+            flex: 1; padding: 0.36rem; border: none; background: transparent;
+            border-radius: 6px; font-weight: 700; font-size: 0.74rem; color: var(--muted); cursor: pointer;
         }
-        .notebook-inner-sheet .auth-switch button.active {
-            background: #fff;
-            color: var(--primary);
-            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-        }
-        .notebook-inner-sheet .form-group {
-            position: relative;
-            margin-bottom: 0.5rem;
-        }
-        .notebook-inner-sheet input {
-            background: rgba(255, 255, 255, 0.94);
-        }
+        .notebook-inner-sheet .auth-switch button.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+        .notebook-inner-sheet .form-group { position: relative; margin-bottom: 0.5rem; }
+        .notebook-inner-sheet input { background: rgba(255, 255, 255, 0.94); }
         .notebook-sheet-foot {
-            position: relative;
-            margin-top: 0.6rem;
-            padding-top: 0.4rem;
-            border-top: 1px solid #e2e8f0;
-            text-align: center;
-            font-size: 0.66rem;
-            color: var(--muted);
-            font-weight: 600;
+            position: relative; margin-top: 0.6rem; padding-top: 0.4rem;
+            border-top: 1px solid #e2e8f0; text-align: center; font-size: 0.66rem; color: var(--muted); font-weight: 600;
         }
 
         .task-card {
@@ -381,38 +355,19 @@
         .btn-del { background: #fee2e2; color: var(--danger); }
         .btn-file { background: var(--accent-soft); color: var(--accent); margin-bottom: 0.35rem; }
 
-        .viewers-box {
-            margin-top: 0.5rem;
-            background: #faf5ff;
-            border: 1px solid #e9d5ff;
-            border-radius: 8px;
-            padding: 0.45rem 0.6rem;
-        }
+        .viewers-box { margin-top: 0.5rem; background: #faf5ff; border: 1px solid #e9d5ff; border-radius: 8px; padding: 0.45rem 0.6rem; }
         .viewers-title { font-size: 0.73rem; font-weight: 800; color: #6b21a8; margin-bottom: 0.3rem; }
-        .viewer-item {
-            display: flex; justify-content: space-between; align-items: center; gap: 0.3rem;
-            padding: 0.22rem 0; border-bottom: 1px dashed #e9d5ff; font-size: 0.72rem;
-        }
+        .viewer-item { display: flex; justify-content: space-between; align-items: center; gap: 0.3rem; padding: 0.22rem 0; border-bottom: 1px dashed #e9d5ff; font-size: 0.72rem; }
         .viewer-item:last-child { border-bottom: none; }
 
         .specialty-group-card {
-            border: 1px solid #cbd5e1;
-            border-right: 4px solid var(--accent);
-            border-radius: 9px;
-            background: #fff;
-            margin-bottom: 0.6rem;
-            overflow: hidden;
+            border: 1px solid #cbd5e1; border-right: 4px solid var(--accent);
+            border-radius: 9px; background: #fff; margin-bottom: 0.6rem; overflow: hidden;
         }
         .specialty-group-card.unassigned { border-right-color: var(--warning); }
         .specialty-group-head {
-            background: #f8fafc;
-            padding: 0.45rem 0.7rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: pointer;
-            border-bottom: 1px solid #e2e8f0;
-            user-select: none;
+            background: #f8fafc; padding: 0.45rem 0.7rem; display: flex; justify-content: space-between;
+            align-items: center; cursor: pointer; border-bottom: 1px solid #e2e8f0; user-select: none;
         }
         .specialty-group-head:hover { background: var(--accent-soft); }
         .specialty-title { font-size: 0.81rem; font-weight: 800; color: var(--primary); }
@@ -567,6 +522,15 @@
                 </div>
             </div>
 
+            <!-- إشعار المنشورات الجديدة للتلميذ -->
+            <div id="studentNewAlertBanner" class="student-notif-banner hidden">
+                <span id="studentNewAlertText">🔔 وصلك منشورات جديدة!</span>
+                <button type="button" class="btn-mark-all-read" onclick="markAllStudentTasksRead()">تم الاطلاع</button>
+            </div>
+
+            <!-- شريط كاتيكوريز المواد المحفوظة عند التلميذ -->
+            <div id="studentSubjectsBar" class="subject-categories-bar hidden"></div>
+
             <div class="filters-compact" id="filtersRow">
                 <select id="filterClass"><option value="all">كل الاختصاصات والصفوف</option></select>
                 <select id="filterType"><option value="all">كل التصنيفات</option></select>
@@ -581,32 +545,60 @@
 
     <div id="publishSection" class="hidden">
         <div class="card">
-            <div class="card-header"><span class="card-title">➕ نشر درس أو واجب جديد</span></div>
+            <div class="card-header">
+                <span class="card-title">➕ نشر درس أو واجب جديد</span>
+                <span class="stats-pill">نشر سريع</span>
+            </div>
             <form id="taskForm" enctype="multipart/form-data">
-                <div class="form-grid">
+                <div class="publish-grid-2">
                     <div class="form-group">
                         <label>الاختصاص / الصف</label>
                         <div class="input-row">
                             <select name="class_level" id="teacherClassSelect" required></select>
-                            <button type="button" id="btnAddClassInPublish" class="btn-mini hidden" onclick="addCustomFilter('class_level')">+ اختصاص</button>
+                            <button type="button" id="btnAddClassInPublish" class="btn-mini hidden" onclick="addCustomFilter('class_level')">+</button>
                         </div>
                     </div>
-                    <div class="form-group"><label>المادة</label><input type="text" name="subject_name" placeholder="مثال: تمديدات كهربائية، تمريض..." required></div>
                     <div class="form-group">
                         <label>النوع</label>
                         <div class="input-row">
                             <select name="task_type" id="teacherTypeSelect" required></select>
-                            <button type="button" id="btnAddTypeInPublish" class="btn-mini hidden" onclick="addCustomFilter('task_type')">+ نوع</button>
+                            <button type="button" id="btnAddTypeInPublish" class="btn-mini hidden" onclick="addCustomFilter('task_type')">+</button>
                         </div>
                     </div>
-                    <div class="form-group"><label>تاريخ التسليم</label><input type="date" name="due_date" required></div>
                 </div>
-                <div class="form-grid">
-                    <div class="form-group"><label>إرفاق صورة أو ملف (اختياري)</label><input type="file" name="task_file"></div>
-                    <div class="form-group"><label>رابط خارجي (اختياري)</label><input type="url" name="attachment_url" placeholder="https://..."></div>
+
+                <div class="publish-grid-2">
+                    <div class="form-group">
+                        <label>المادة (تُحفظ كاتيكوري للتلميذ)</label>
+                        <input type="text" name="subject_name" placeholder="مثال: فرنسي، تمديدات..." required>
+                    </div>
+                    <div class="form-group">
+                        <label>تاريخ التسليم</label>
+                        <input type="date" name="due_date" required>
+                    </div>
                 </div>
-                <div class="form-group"><label>تفاصيل المطلوب</label><textarea name="description" rows="3" placeholder="اكتب تفاصيل الواجب أو الدرس هنا..." required></textarea></div>
-                <button type="submit" class="btn btn-success" id="btnPublish">نشر في المفكرة</button>
+
+                <div class="form-group">
+                    <label>تفاصيل المطلوب</label>
+                    <textarea name="description" rows="3" placeholder="اكتب تفاصيل الواجب أو الدرس أو الملاحظات هنا..." required></textarea>
+                </div>
+
+                <div class="publish-grid-2">
+                    <div class="form-group">
+                        <label>مرفق (صورة / ملف)</label>
+                        <label class="file-picker-box" id="taskFileBox" for="taskFileInput">
+                            <span class="file-picker-label" id="taskFileLabel">اختياري</span>
+                            <span class="file-picker-tag">📎 ملف</span>
+                        </label>
+                        <input type="file" name="task_file" id="taskFileInput" class="hidden-file-input">
+                    </div>
+                    <div class="form-group">
+                        <label>رابط خارجي (اختياري)</label>
+                        <input type="url" name="attachment_url" dir="ltr" placeholder="https://...">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-publish-main" id="btnPublish">🚀 نشر في المفكرة</button>
             </form>
         </div>
     </div>
@@ -709,7 +701,7 @@
 </div>
 
 <script>
-    const ALLOW_TEACHERS_CHANGE_PASS = false; // اجعلها true للسماح للمدير والأساتذة معاً
+    const ALLOW_TEACHERS_CHANGE_PASS = false;
 
     let currentUser = null;
     let tasksData = [];
@@ -719,6 +711,139 @@
     let recordedTaskViews = JSON.parse(localStorage.getItem('instituteRecordedTaskViews')) || [];
     let edgeStickers = JSON.parse(localStorage.getItem('instituteEdgeStickers')) || [];
     let openViewersTaskIds = {};
+    let selectedStudentCategory = 'all';
+
+    function getStudentStorageKey(prefix) {
+        const uid = currentUser ? (currentUser.id || currentUser.username || 'guest') : 'guest';
+        return `${prefix}_${uid}`;
+    }
+
+    function getSavedStudentSubjects() {
+        try {
+            return JSON.parse(localStorage.getItem(getStudentStorageKey('instituteStudentSubjects'))) || [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function saveStudentSubjects(list) {
+        localStorage.setItem(getStudentStorageKey('instituteStudentSubjects'), JSON.stringify(list));
+    }
+
+    function getSeenTaskIdsForStudent() {
+        try {
+            return JSON.parse(localStorage.getItem(getStudentStorageKey('instituteSeenTasks'))) || [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function saveSeenTaskIdsForStudent(ids) {
+        localStorage.setItem(getStudentStorageKey('instituteSeenTasks'), JSON.stringify([...new Set(ids.map(String))]));
+    }
+
+    function syncStudentSubjectsAndNotifications(tasks) {
+        if (!currentUser || currentUser.role !== 'student') return;
+
+        const savedSubjects = getSavedStudentSubjects();
+        const subjectSet = new Set(savedSubjects);
+        tasks.forEach(t => {
+            const subj = (t.subject_name || '').trim();
+            if (subj) subjectSet.add(subj);
+        });
+        const mergedSubjects = Array.from(subjectSet);
+        saveStudentSubjects(mergedSubjects);
+
+        const seenIds = getSeenTaskIdsForStudent();
+        if (seenIds.length === 0 && tasks.length > 0) {
+            // أول مرة يدخل التلميذ على صفه نعتبر الموجود سابقاً مقروءاً حتى يظهر الإشعار بوضوح لأي جديد قادم
+            saveSeenTaskIdsForStudent(tasks.map(t => String(t.id)));
+        }
+    }
+
+    window.selectStudentSubjectCategory = function(subjName) {
+        selectedStudentCategory = subjName;
+        renderStudentCategoriesBar();
+        renderTasks();
+    };
+
+    window.markTaskReadForStudent = function(taskId) {
+        if (!currentUser || currentUser.role !== 'student') return;
+        const seen = getSeenTaskIdsForStudent();
+        if (!seen.includes(String(taskId))) {
+            seen.push(String(taskId));
+            saveSeenTaskIdsForStudent(seen);
+            renderStudentCategoriesBar();
+            renderTasks();
+        }
+    };
+
+    window.markAllStudentTasksRead = function() {
+        if (!currentUser || currentUser.role !== 'student') return;
+        const allIds = tasksData.map(t => String(t.id));
+        saveSeenTaskIdsForStudent(allIds);
+        renderStudentCategoriesBar();
+        renderTasks();
+    };
+
+    function renderStudentCategoriesBar() {
+        const bar = document.getElementById('studentSubjectsBar');
+        const banner = document.getElementById('studentNewAlertBanner');
+        const alertText = document.getElementById('studentNewAlertText');
+
+        if (!currentUser || currentUser.role !== 'student') {
+            bar.classList.add('hidden');
+            banner.classList.add('hidden');
+            return;
+        }
+
+        const subjects = getSavedStudentSubjects();
+        const seenIds = getSeenTaskIdsForStudent();
+        const unreadTasks = tasksData.filter(t => !seenIds.includes(String(t.id)));
+
+        if (unreadTasks.length > 0) {
+            banner.classList.remove('hidden');
+            const unreadSubjects = [...new Set(unreadTasks.map(t => t.subject_name).filter(Boolean))];
+            alertText.textContent = `🔔 إشعار: لديك ${unreadTasks.length} منشور جديد في (${unreadSubjects.join('، ') || 'المواد'})`;
+        } else {
+            banner.classList.add('hidden');
+        }
+
+        if (!subjects.length) {
+            bar.classList.add('hidden');
+            return;
+        }
+
+        bar.classList.remove('hidden');
+        const allBtn = `<button type="button" class="subject-cat-btn ${selectedStudentCategory === 'all' ? 'active' : ''} ${unreadTasks.length ? 'has-alert' : ''}" onclick="selectStudentSubjectCategory('all')">
+            <span>📚 كل المواد</span>
+            ${unreadTasks.length ? `<span class="cat-alert-badge">${unreadTasks.length} جديد</span>` : ''}
+        </button>`;
+
+        const subjBtns = subjects.map(subj => {
+            const subUnread = unreadTasks.filter(t => (t.subject_name || '').trim() === subj).length;
+            const isActive = selectedStudentCategory === subj;
+            return `<button type="button" class="subject-cat-btn ${isActive ? 'active' : ''} ${subUnread > 0 ? 'has-alert' : ''}" onclick="selectStudentSubjectCategory('${subj.replace(/'/g, "\\'")}')">
+                <span>${subj}</span>
+                ${subUnread > 0 ? `<span class="cat-alert-badge">🔔 ${subUnread}</span>` : ''}
+            </button>`;
+        }).join('');
+
+        bar.innerHTML = allBtn + subjBtns;
+    }
+
+    const taskFileInput = document.getElementById('taskFileInput');
+    const taskFileLabel = document.getElementById('taskFileLabel');
+    const taskFileBox = document.getElementById('taskFileBox');
+    taskFileInput.addEventListener('change', () => {
+        if (taskFileInput.files && taskFileInput.files.length > 0) {
+            taskFileLabel.textContent = taskFileInput.files[0].name;
+            taskFileBox.classList.add('has-file');
+        } else {
+            taskFileLabel.textContent = 'اختياري';
+            taskFileBox.classList.remove('has-file');
+        }
+    });
 
     function canChangePasswords() {
         if (!currentUser) return false;
@@ -1010,6 +1135,8 @@
         const filterTeacherEl = document.getElementById('filterTeacher');
         const filtersRow = document.getElementById('filtersRow');
 
+        selectedStudentCategory = 'all';
+
         if (!currentUser) {
             authBox.classList.remove('hidden');
             loggedUserBar.classList.add('hidden');
@@ -1028,6 +1155,8 @@
             banner.classList.add('hidden');
             chooseBox.classList.add('hidden');
             filterClassEl.classList.remove('hidden');
+            document.getElementById('studentSubjectsBar').classList.add('hidden');
+            document.getElementById('studentNewAlertBanner').classList.add('hidden');
 
             if (currentUser.role === 'admin') {
                 adminOnlyMenuItems.classList.remove('hidden');
@@ -1059,7 +1188,7 @@
             filterTeacherEl.classList.add('hidden');
             filtersRow.classList.add('has-teacher-filter');
             document.getElementById('topSubTitle').textContent = "مفكرة التلميذ";
-            document.getElementById('listHeading').textContent = "📋 دروسك وواجباتك";
+            document.getElementById('listHeading').textContent = "📋 موادك ودروسك";
 
             const parsedSelf = parseStudentIdentity(currentUser.full_name);
             const displayStudentBadge = parsedSelf.number ? `🎓 #${parsedSelf.number} ${parsedSelf.cleanName}` : `🎓 ${parsedSelf.cleanName}`;
@@ -1070,6 +1199,7 @@
                 document.getElementById('studentClassBadgeText').textContent = currentUser.class_level;
                 document.getElementById('headerRoleBadge').textContent = displayStudentBadge;
                 filtersRow.classList.remove('hidden');
+                renderStudentCategoriesBar();
                 loadTasks();
             } else {
                 banner.classList.add('hidden');
@@ -1409,12 +1539,14 @@
             const data = await res.json(); alert(data.message);
             if (data.status === 'success') {
                 e.target.reset();
+                taskFileLabel.textContent = 'اختياري';
+                taskFileBox.classList.remove('has-file');
                 await loadDynamicFilters();
                 loadTasks();
                 switchSection('agendaSection');
             }
         } catch (err) { alert("حدث خطأ."); }
-        finally { btn.disabled = false; btn.textContent = "نشر في المفكرة"; }
+        finally { btn.disabled = false; btn.textContent = "🚀 نشر في المفكرة"; }
     });
 
     async function recordStudentView(taskId) {
@@ -1460,6 +1592,10 @@
                         uniqueTeachers.map(name => `<option value="${name}">👩‍🏫 ${name}</option>`).join('');
                     if (uniqueTeachers.includes(prevVal)) fTeacher.value = prevVal;
                 }
+                if (currentUser && currentUser.role === 'student') {
+                    syncStudentSubjectsAndNotifications(tasksData);
+                    renderStudentCategoriesBar();
+                }
                 renderTasks();
             } else list.innerHTML = '';
         } catch (err) { list.innerHTML = '<div class="empty-state">خطأ في الاتصال.</div>'; }
@@ -1495,9 +1631,11 @@
         const fTeacher = isAdmin ? document.getElementById('filterTeacher').value : 'all';
         const fSub = document.getElementById('filterSubject').value.trim().toLowerCase();
         const fDate = document.getElementById('filterDate').value;
+        const seenIds = isStudent ? getSeenTaskIdsForStudent() : [];
 
         const filtered = tasksData.filter(t =>
             (fClass === 'all' || t.class_level === fClass) &&
+            (!isStudent || selectedStudentCategory === 'all' || (t.subject_name || '').trim() === selectedStudentCategory) &&
             (fType === 'all' || t.task_type === fType) &&
             (fTeacher === 'all' || t.teacher_name === fTeacher) &&
             (!fSub || t.subject_name.toLowerCase().includes(fSub) || t.description.toLowerCase().includes(fSub)) &&
@@ -1513,6 +1651,7 @@
 
         list.innerHTML = filtered.map(task => {
             const isDone = completedIds.includes(String(task.id));
+            const isUnread = isStudent && !seenIds.includes(String(task.id));
             const hasImg = task.file_path && /\.(jpg|jpeg|png|webp|gif)$/i.test(task.file_path);
             const isExam = task.task_type.includes('امتحان');
             const tagColor = isExam ? 'tag-red' : 'tag-blue';
@@ -1538,9 +1677,10 @@
                 </div>
             ` : '';
 
-            return `<div class="task-card ${isExam ? 'is-exam' : ''} ${isDone && !isStaff ? 'completed' : ''}" onclick="recordStudentView(${task.id})">
+            return `<div class="task-card ${isExam ? 'is-exam' : ''} ${isDone && !isStaff ? 'completed' : ''} ${isUnread ? 'is-unread-student' : ''}" onclick="recordStudentView(${task.id}); ${isStudent ? `markTaskReadForStudent(${task.id})` : ''}">
                 <div class="task-top">
                     <div class="tags">
+                        ${isUnread ? '<span class="tag tag-new-alert">🔔 جديد</span>' : ''}
                         <span class="tag ${tagColor}">${task.task_type}</span>
                         <span class="tag tag-gray">${task.class_level}</span>
                         <span class="tag tag-teacher">👩‍🏫 ${task.teacher_name}</span>

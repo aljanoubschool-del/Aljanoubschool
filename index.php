@@ -29,7 +29,6 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
         body { background: var(--bg); color: var(--text); font-size: 13px; line-height: 1.45; padding-bottom: 2.5rem; }
 
-        /* الشريط العلوي */
         .topbar { background: var(--primary); color: #fff; padding: 0.55rem 0.9rem; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
         .topbar-inner { max-width: 760px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; position: relative; }
         .brand { display: flex; align-items: center; gap: 0.5rem; }
@@ -50,7 +49,6 @@
         .btn-burger.open { background: var(--accent); border-color: var(--accent); }
         .notif-dot { position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; background: var(--danger); border-radius: 50%; border: 2px solid var(--primary); }
 
-        /* القائمة الجانبية المنسدلة */
         .dropdown-menu {
             position: absolute; top: 40px; left: 0; width: 235px;
             background: #fff; border-radius: 12px;
@@ -148,7 +146,6 @@
         .btn-success { background: var(--success); color: #fff; }
         .btn-dark { background: var(--primary); color: #fff; }
 
-        /* مفكرة واقعية ذات غلاف جلدي وحلقات */
         .login-wrap { max-width: 390px; margin: 1.5rem auto; }
         .realistic-notebook {
             background: var(--cover-bg);
@@ -248,7 +245,6 @@
             margin-top: 0.1rem;
         }
 
-        /* شريط الستيكرين (شاب / بنت) */
         .sticker-bar {
             position: relative;
             display: flex;
@@ -278,7 +274,6 @@
             background: var(--accent-soft);
         }
 
-        /* ستيكرات ملصقة على حواف المفكرة */
         .edge-sticker {
             position: absolute;
             z-index: 6;
@@ -351,7 +346,6 @@
             font-weight: 600;
         }
 
-        /* بطاقة الواجب */
         .task-card {
             background: #fff; border: 1px solid var(--border); border-right: 4px solid var(--accent);
             border-radius: 10px; padding: 0.7rem 0.8rem; margin-bottom: 0.55rem;
@@ -380,6 +374,7 @@
         }
         .btn-wa { background: #dcfce7; color: #166534; }
         .btn-copy { background: #e0e7ff; color: #1e40af; }
+        .btn-pass { background: #fef3c7; color: #92400e; }
         .btn-views { background: #f3e8ff; color: #6b21a8; }
         .btn-done { background: #f1f5f9; color: var(--text); }
         .btn-done.is-done { background: var(--success); color: #fff; }
@@ -501,7 +496,6 @@
 </header>
 
 <div class="container">
-    <!-- صفحة تسجيل الدخول بشكل مفكرة واقعية -->
     <div id="authBox" class="login-wrap">
         <div class="realistic-notebook">
             <div class="spiral-rings" aria-hidden="true">
@@ -516,7 +510,6 @@
             </div>
 
             <div class="notebook-inner-sheet" id="notebookSheet">
-                <!-- الستيكرات الملصقة على حواف المفكرة -->
                 <div id="edgeStickersContainer"></div>
 
                 <div class="cover-label-tag">
@@ -524,7 +517,6 @@
                     <p>دروس • فروض • إعلانات</p>
                 </div>
 
-                <!-- ستيكر للشب وواحد للبنت -->
                 <div class="sticker-bar" aria-label="ستيكرات المفكرة">
                     <button type="button" class="sticker-pick-btn" title="لصق ستيكر شبابي على حافة المفكرة" onclick="addEdgeSticker('⚡')">
                         <span>⚡</span>
@@ -559,7 +551,6 @@
         </div>
     </div>
 
-    <!-- القسم 1: الدروس والمنشورات -->
     <div id="agendaSection" class="hidden">
         <div class="card">
             <div class="card-header">
@@ -588,7 +579,6 @@
         </div>
     </div>
 
-    <!-- القسم 2: نشر واجب جديد -->
     <div id="publishSection" class="hidden">
         <div class="card">
             <div class="card-header"><span class="card-title">➕ نشر درس أو واجب جديد</span></div>
@@ -621,7 +611,6 @@
         </div>
     </div>
 
-    <!-- القسم 3: التلاميذ والاختصاصات -->
     <div id="studentsSection" class="hidden">
         <div class="card" style="padding: 0.7rem 0.85rem;">
             <div class="card-header" style="margin-bottom: 0.5rem; padding-bottom: 0.35rem;">
@@ -667,7 +656,6 @@
         </div>
     </div>
 
-    <!-- القسم 4: المعلمات والأساتذة -->
     <div id="teachersSection" class="hidden">
         <div class="card">
             <div class="card-header">
@@ -678,7 +666,6 @@
         </div>
     </div>
 
-    <!-- القسم 5: إدارة الاختصاصات -->
     <div id="specialtiesSection" class="hidden">
         <div class="card">
             <div class="card-header">
@@ -704,7 +691,6 @@
         </div>
     </div>
 
-    <!-- القسم 6: إعدادات المدير -->
     <div id="adminSettingsSection" class="hidden">
         <div class="card">
             <div class="card-header">
@@ -723,6 +709,8 @@
 </div>
 
 <script>
+    const ALLOW_TEACHERS_CHANGE_PASS = false; // اجعلها true للسماح للمدير والأساتذة معاً
+
     let currentUser = null;
     let tasksData = [];
     let allUsersData = [];
@@ -731,6 +719,13 @@
     let recordedTaskViews = JSON.parse(localStorage.getItem('instituteRecordedTaskViews')) || [];
     let edgeStickers = JSON.parse(localStorage.getItem('instituteEdgeStickers')) || [];
     let openViewersTaskIds = {};
+
+    function canChangePasswords() {
+        if (!currentUser) return false;
+        if (currentUser.role === 'admin') return true;
+        if (ALLOW_TEACHERS_CHANGE_PASS && currentUser.role === 'teacher') return true;
+        return false;
+    }
 
     function renderEdgeStickers() {
         const container = document.getElementById('edgeStickersContainer');
@@ -810,6 +805,37 @@
     window.toggleAccordion = function(id) {
         const el = document.getElementById(id);
         if (el) el.classList.toggle('hidden');
+    };
+
+    window.changeUserPassword = async function(userId, displayName, currentPass = '') {
+        if (!canChangePasswords()) {
+            alert('غير مسموح لك بتغيير كلمات المرور.');
+            return;
+        }
+        const suggested = currentPass || String(Math.floor(100000 + Math.random() * 900000));
+        const inputVal = prompt(`أدخل كلمة المرور الجديدة لـ (${displayName}):`, suggested);
+        if (inputVal === null) return;
+        const newPass = inputVal.trim();
+        if (newPass.length < 3) {
+            alert('يرجى إدخال كلمة مرور لا تقل عن 3 أحرف أو أرقام.');
+            return;
+        }
+
+        const fd = new FormData();
+        fd.append('action', 'change_user_password');
+        fd.append('user_id', userId);
+        fd.append('new_password', newPass);
+
+        try {
+            const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
+            const data = await res.json();
+            alert(data.message);
+            if (data.status === 'success') {
+                await loadUsersList();
+            }
+        } catch (err) {
+            alert('حدث خطأ أثناء تغيير كلمة المرور.');
+        }
     };
 
     function switchSection(tabId) {
@@ -1223,6 +1249,8 @@
     };
 
     function renderUsersLists() {
+        const isAdmin = currentUser && currentUser.role === 'admin';
+        const allowPassBtn = canChangePasswords();
         const siteUrl = window.location.origin + window.location.pathname;
         const teachers = allUsersData.filter(u => u.role === 'teacher');
         const students = allUsersData.filter(u => u.role === 'student');
@@ -1233,7 +1261,7 @@
         const notifDot = document.getElementById('pendingNotifDot');
         const teachersPendingPill = document.getElementById('teachersPendingPill');
 
-        if (pendingTeachers.length > 0 && currentUser.role === 'admin') {
+        if (pendingTeachers.length > 0 && isAdmin) {
             notifDot.classList.remove('hidden');
             menuTeachersBadge.textContent = `${pendingTeachers.length} جديد`;
             menuTeachersBadge.classList.add('red');
@@ -1251,18 +1279,21 @@
         if (!teachers.length) {
             tBox.innerHTML = '<div class="empty-state">لا يوجد معلمات أو أساتذة مسجلون.</div>';
         } else {
-            tBox.innerHTML = teachers.map((u, idx) => `
-                <div class="compact-row ${u.status === 'pending' ? 'is-pending' : ''}">
+            tBox.innerHTML = teachers.map((u, idx) => {
+                const safePass = (u.plain_pass || '').replace(/'/g, "\\'");
+                const safeName = (u.full_name || '').replace(/'/g, "\\'");
+                return `<div class="compact-row ${u.status === 'pending' ? 'is-pending' : ''}">
                     <div class="row-info">
                         <span class="row-name">${idx + 1}. ${u.full_name} ${u.status === 'pending' ? '<span class="tag tag-red">⏳ جديد</span>' : ''}</span>
-                        <span class="row-creds">اليوزر: <span class="code-pill">${u.username}</span></span>
+                        <span class="row-creds">اليوزر: <span class="code-pill">${u.username}</span>${isAdmin && u.plain_pass ? ` | الباس: <span class="code-pill">${u.plain_pass}</span>` : ''}</span>
                     </div>
                     <div class="row-actions">
-                        ${u.status === 'pending' && currentUser.role === 'admin' ? `<button class="btn-xs btn-done is-done" onclick="approveUser(${u.id})">✔️ تفعيل</button>` : ''}
-                        <button class="btn-xs btn-del" onclick="deleteUser(${u.id}, '${u.full_name}')">حذف</button>
+                        ${allowPassBtn ? `<button type="button" class="btn-xs btn-pass" onclick="changeUserPassword(${u.id}, '${safeName}', '${safePass}')">🔑 باس</button>` : ''}
+                        ${u.status === 'pending' && isAdmin ? `<button class="btn-xs btn-done is-done" onclick="approveUser(${u.id})">✔️ تفعيل</button>` : ''}
+                        <button class="btn-xs btn-del" onclick="deleteUser(${u.id}, '${safeName}')">حذف</button>
                     </div>
-                </div>
-            `).join('');
+                </div>`;
+            }).join('');
         }
 
         const allGroupsCount = {};
@@ -1322,17 +1353,20 @@
             const rowsHtml = groupStudents.map((u, idx) => {
                 const parsed = parseStudentIdentity(u.full_name, idx + 1);
                 const numBadge = `<span class="student-num-badge">#${parsed.number}</span>`;
-                const wa = u.plain_pass ? encodeURIComponent(`🎓 *مفكرة معهد الجنوب*\nمرحباً *${parsed.cleanName}* (رقم التلميذ: #${parsed.number})\n🔗 ${siteUrl}\n👤 اليوزر: ${u.username}\n🔑 الباسورد: ${u.plain_pass}`) : '';
+                const safePass = (u.plain_pass || '').replace(/'/g, "\\'");
+                const safeCleanName = (parsed.cleanName || '').replace(/'/g, "\\'");
+                const wa = (isAdmin && u.plain_pass) ? encodeURIComponent(`🎓 *مفكرة معهد الجنوب*\nمرحباً *${parsed.cleanName}* (رقم التلميذ: #${parsed.number})\n🔗 ${siteUrl}\n👤 اليوزر: ${u.username}\n🔑 الباسورد: ${u.plain_pass}`) : '';
                 const clsSel = `<select class="mini-select" title="نقل لاختصاص آخر" onchange="updateStudentClassByStaff(${u.id}, this.value)"><option value="none">بدون اختصاص</option>${filtersData.classes.map(c => `<option value="${c.filter_value}" ${u.class_level === c.filter_value ? 'selected' : ''}>${c.filter_value}</option>`).join('')}</select>`;
                 return `<div class="compact-row">
                     <div class="row-info">
                         <span class="row-name">${numBadge} ${parsed.cleanName}</span>
-                        <span class="row-creds">اليوزر: <span class="code-pill">${u.username}</span>${u.plain_pass ? ` | الباس: <span class="code-pill">${u.plain_pass}</span>` : ''}</span>
+                        <span class="row-creds">اليوزر: <span class="code-pill">${u.username}</span>${isAdmin && u.plain_pass ? ` | الباس: <span class="code-pill">${u.plain_pass}</span>` : ''}</span>
                     </div>
                     <div class="row-actions">
+                        ${allowPassBtn ? `<button type="button" class="btn-xs btn-pass" onclick="changeUserPassword(${u.id}, '${safeCleanName}', '${safePass}')">🔑 باس</button>` : ''}
                         ${clsSel}
                         ${wa ? `<a href="https://wa.me/?text=${wa}" target="_blank" class="btn-xs btn-wa">📲</a>` : ''}
-                        <button class="btn-xs btn-del" onclick="deleteUser(${u.id}, '${parsed.cleanName}')">حذف</button>
+                        <button class="btn-xs btn-del" onclick="deleteUser(${u.id}, '${safeCleanName}')">حذف</button>
                     </div>
                 </div>`;
             }).join('');

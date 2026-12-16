@@ -80,7 +80,7 @@
         .card-title { font-size: 0.92rem; font-weight: 800; color: var(--text); }
         .stats-pill { font-size: 0.68rem; font-weight: 700; background: #f0f2f5; color: var(--muted); padding: 0.15rem 0.55rem; border-radius: 20px; }
 
-        /* WhatsApp Staff Chat Layout */
+        /* Staff Messaging Stream Layout */
         .wa-chat-shell {
             display: grid;
             grid-template-columns: 270px 1fr;
@@ -122,7 +122,7 @@
         .wa-avatar {
             width: 38px; height: 38px; border-radius: 50%;
             background: var(--wa-teal); color: #fff;
-            font-weight: 800; font-size: 0.82rem;
+            font-weight: 800; font-size: 0.8rem;
             display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         }
         .wa-chat-meta { flex: 1; min-width: 0; }
@@ -557,10 +557,10 @@
             <div class="dropdown-menu hidden" id="burgerDropdown">
                 <div id="staffMenuItems" class="hidden">
                     <button class="menu-item active" data-tab="agendaSection">
-                        <span>💬 شات الاختصاصات والمنشورات</span>
+                        <span>📋 الاختصاصات والمنشورات</span>
                     </button>
                     <button class="menu-item" data-tab="publishSection">
-                        <span>➕ نموذج نشر مفصّل</span>
+                        <span>➕ نشر واجب / درس</span>
                     </button>
                     <button class="menu-item" data-tab="studentsSection">
                         <span>🎓 التلاميذ والاختصاصات</span>
@@ -649,15 +649,15 @@
     </div>
 
     <div id="agendaSection" class="hidden">
-        <!-- WhatsApp Chat View for Staff (Admin & Teachers) -->
+        <!-- Staff Messaging Stream View -->
         <div id="staffWhatsAppShell" class="wa-chat-shell hidden">
             <aside class="wa-sidebar">
                 <div class="wa-sidebar-head">
                     <div class="wa-sidebar-title">
-                        <span>💬 دردشات الاختصاصات</span>
+                        <span>📚 الاختصاصات والصفوف</span>
                         <span class="stats-pill" id="waTotalMsgBadge">0</span>
                     </div>
-                    <input type="text" id="waChatSearchInput" placeholder="بحث عن اختصاص أو رسالة...">
+                    <input type="text" id="waChatSearchInput" placeholder="بحث في الاختصاصات أو المنشورات...">
                 </div>
                 <div class="wa-chat-list" id="waChatRoomsList"></div>
             </aside>
@@ -665,10 +665,10 @@
             <section class="wa-main-pane">
                 <div class="wa-room-header">
                     <div class="wa-room-info">
-                        <button type="button" class="wa-back-mobile" onclick="closeMobileChatRoom()">→ الدردشات</button>
+                        <button type="button" class="wa-back-mobile" onclick="closeMobileChatRoom()">→ الاختصاصات</button>
                         <div>
                             <div class="wa-room-title" id="waActiveRoomTitle">كل الاختصاصات</div>
-                            <div class="wa-room-sub" id="waActiveRoomSub">رسائل الدروس والواجبات</div>
+                            <div class="wa-room-sub" id="waActiveRoomSub">منشورات الدروس والواجبات</div>
                         </div>
                     </div>
                     <div style="display:flex; gap:0.3rem; align-items:center; flex-wrap:wrap;">
@@ -678,7 +678,7 @@
                         <select id="waFilterTeacher" class="hidden" style="width:auto; height:30px; font-size:0.71rem; padding:0 0.4rem;">
                             <option value="all">كل المعلمين</option>
                         </select>
-                        <button type="button" class="btn-reuse-last" onclick="fillComposerFromLastTask()">♻️ نسخ آخر رسالة</button>
+                        <button type="button" class="btn-reuse-last" onclick="fillComposerFromLastTask()">♻️ نسخ آخر منشور</button>
                     </div>
                 </div>
 
@@ -701,7 +701,7 @@
                     </div>
                     <div class="suggested-subjects-row" id="waSuggestedChips" style="margin-bottom:0.35rem;"></div>
                     <div class="wa-composer-bottom">
-                        <textarea name="description" id="waComposerDesc" rows="2" placeholder="اكتب رسالة الدرس أو الواجب أو الامتحان هنا..." required></textarea>
+                        <textarea name="description" id="waComposerDesc" rows="2" placeholder="اكتب تفاصيل الدرس أو الواجب أو الامتحان هنا..." required></textarea>
                         <button type="submit" class="wa-send-btn" id="waSendBtn" title="إرسال">➤</button>
                     </div>
                 </form>
@@ -926,6 +926,35 @@
         return `${prefix}_${uid}`;
     }
 
+    function getTeacherStorageKey(prefix) {
+        const uid = currentUser ? (currentUser.id || currentUser.username || 'teacher') : 'teacher';
+        return `${prefix}_${uid}`;
+    }
+
+    function getTeacherUnlockedClasses() {
+        if (!currentUser || currentUser.role !== 'teacher') return [];
+        const fromTasks = tasksData
+            .filter(t => t.teacher_name === currentUser.full_name)
+            .map(t => (t.class_level || '').trim())
+            .filter(Boolean);
+        let saved = [];
+        try {
+            saved = JSON.parse(localStorage.getItem(getTeacherStorageKey('instituteTeacherClasses'))) || [];
+        } catch (e) { saved = []; }
+        const merged = Array.from(new Set([...fromTasks, ...saved]));
+        localStorage.setItem(getTeacherStorageKey('instituteTeacherClasses'), JSON.stringify(merged));
+        return merged;
+    }
+
+    function unlockTeacherClass(className) {
+        if (!currentUser || currentUser.role !== 'teacher' || !className) return;
+        const current = getTeacherUnlockedClasses();
+        if (!current.includes(className)) {
+            current.push(className);
+            localStorage.setItem(getTeacherStorageKey('instituteTeacherClasses'), JSON.stringify(current));
+        }
+    }
+
     function getSavedStudentSubjects() {
         try { return JSON.parse(localStorage.getItem(getStudentStorageKey('instituteStudentSubjects'))) || []; }
         catch (e) { return []; }
@@ -1000,7 +1029,6 @@
     window.fillFromLastTeacherTask = function() {
         const src = getSourceTaskForReuse();
         if (!src) { alert('لا يوجد منشور سابق لنسخه حالياً.'); return; }
-        document.getElementById('publishClassSelect')
         const clsSel = document.getElementById('teacherClassSelect');
         const typeSel = document.getElementById('teacherTypeSelect');
         if (src.class_level) clsSel.value = src.class_level;
@@ -1037,27 +1065,37 @@
 
     function renderWhatsAppChat() {
         if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) return;
+        const isTeacher = currentUser.role === 'teacher';
         const searchQ = (document.getElementById('waChatSearchInput').value || '').trim().toLowerCase();
         const fType = document.getElementById('waFilterType').value;
         const fTeacher = currentUser.role === 'admin' ? document.getElementById('waFilterTeacher').value : 'all';
 
+        const visibleTasks = isTeacher
+            ? tasksData.filter(t => t.teacher_name === currentUser.full_name)
+            : tasksData;
+
+        const unlockedClasses = isTeacher ? getTeacherUnlockedClasses() : filtersData.classes.map(c => c.filter_value);
+        if (isTeacher && selectedWaRoom !== 'all' && !unlockedClasses.includes(selectedWaRoom)) {
+            selectedWaRoom = 'all';
+        }
+
         const roomMap = {};
-        filtersData.classes.forEach(c => {
-            roomMap[c.filter_value] = { key: c.filter_value, title: c.filter_value, tasks: [] };
+        unlockedClasses.forEach(clsName => {
+            roomMap[clsName] = { key: clsName, title: clsName, tasks: [] };
         });
-        tasksData.forEach(t => {
+        visibleTasks.forEach(t => {
             const k = t.class_level || 'عام';
             if (!roomMap[k]) roomMap[k] = { key: k, title: k, tasks: [] };
             roomMap[k].tasks.push(t);
         });
 
         const roomsArray = Object.values(roomMap);
-        document.getElementById('waTotalMsgBadge').textContent = `${tasksData.length} رسالة`;
+        document.getElementById('waTotalMsgBadge').textContent = `${visibleTasks.length} منشور`;
 
         const allRoomItem = {
             key: 'all',
-            title: 'كل الاختصاصات',
-            tasks: tasksData
+            title: isTeacher ? 'صفوفي المنشورة' : 'كل الاختصاصات',
+            tasks: visibleTasks
         };
 
         const filteredRooms = [allRoomItem, ...roomsArray].filter(r => {
@@ -1075,8 +1113,8 @@
             const latest = r.tasks[0];
             const avatarLetter = r.key === 'all' ? 'الكل' : r.title.slice(0, 2);
             const previewText = latest
-                ? `${latest.task_type}: ${latest.subject_name} — ${latest.teacher_name}`
-                : 'لا توجد رسائل بعد';
+                ? `${latest.task_type}: ${latest.subject_name}${currentUser.role === 'admin' ? ` — ${latest.teacher_name}` : ''}`
+                : (isTeacher ? 'أرسل منشوراً لهذا الصف ليظهر هنا' : 'لا توجد منشورات بعد');
             const timeText = latest && latest.created_at ? latest.created_at.slice(11, 16) : '';
             const isActive = selectedWaRoom === r.key;
 
@@ -1095,10 +1133,12 @@
             </div>`;
         }).join('');
 
-        const activeTitle = selectedWaRoom === 'all' ? 'كل الاختصاصات' : `دردشة: ${selectedWaRoom}`;
+        const activeTitle = selectedWaRoom === 'all'
+            ? (isTeacher ? 'صفوفي المنشورة' : 'كل الاختصاصات')
+            : selectedWaRoom;
         document.getElementById('waActiveRoomTitle').textContent = activeTitle;
 
-        const roomMessages = tasksData.filter(t => {
+        const roomMessages = visibleTasks.filter(t => {
             const matchRoom = selectedWaRoom === 'all' || t.class_level === selectedWaRoom;
             const matchType = fType === 'all' || t.task_type === fType;
             const matchTeacher = fTeacher === 'all' || t.teacher_name === fTeacher;
@@ -1109,11 +1149,13 @@
             return matchRoom && matchType && matchTeacher && matchSearch;
         });
 
-        document.getElementById('waActiveRoomSub').textContent = `${roomMessages.length} رسالة في هذه الدردشة`;
+        document.getElementById('waActiveRoomSub').textContent = isTeacher && selectedWaRoom === 'all' && !roomMessages.length
+            ? 'اختر الصف من الأسفل وأرسل أول منشور ليُضاف إلى قائمتك'
+            : `${roomMessages.length} منشور`;
         const msgBox = document.getElementById('waMessagesList');
 
         if (!roomMessages.length) {
-            msgBox.innerHTML = '<div class="empty-state" style="background:rgba(255,255,255,0.8); border-radius:10px;">لا توجد رسائل في هذه الدردشة حالياً 💬</div>';
+            msgBox.innerHTML = `<div class="empty-state" style="background:rgba(255,255,255,0.8); border-radius:10px;">${isTeacher ? 'لم تقم بنشر أي منشور هنا بعد. اختر الصف من شريط الإرسال بالأسفل وأرسل منشورك الأول.' : 'لا توجد منشورات هنا حالياً'}</div>`;
             return;
         }
 
@@ -1193,10 +1235,12 @@
         btn.disabled = true; btn.textContent = "⏳";
         const fd = new FormData(e.target);
         fd.append('action', 'add_task');
+        const chosenClass = document.getElementById('waComposerClass').value;
         try {
             const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
             const data = await res.json();
             if (data.status === 'success') {
+                unlockTeacherClass(chosenClass);
                 const keepClass = document.getElementById('waComposerClass').value;
                 const keepType = document.getElementById('waComposerType').value;
                 e.target.reset();
@@ -1602,7 +1646,7 @@
                 btnAddClassInPublish.classList.remove('hidden');
                 btnAddTypeInPublish.classList.remove('hidden');
                 waFilterTeacher.classList.remove('hidden');
-                document.getElementById('topSubTitle').textContent = "شات الإدارة والاختصاصات";
+                document.getElementById('topSubTitle').textContent = "الإدارة والاختصاصات";
                 document.getElementById('headerRoleBadge').textContent = `👑 ${currentUser.full_name}`;
                 document.getElementById('adminNewName').value = currentUser.full_name;
                 document.getElementById('adminNewUser').value = currentUser.username;
@@ -1611,7 +1655,7 @@
                 btnAddClassInPublish.classList.add('hidden');
                 btnAddTypeInPublish.classList.add('hidden');
                 waFilterTeacher.classList.add('hidden');
-                document.getElementById('topSubTitle').textContent = "شات الهيئة التعليمية";
+                document.getElementById('topSubTitle').textContent = "الهيئة التعليمية";
                 document.getElementById('headerRoleBadge').textContent = `👩‍🏫 ${currentUser.full_name}`;
             }
             loadUsersList();
@@ -1949,10 +1993,12 @@
         e.preventDefault();
         const btn = document.getElementById('btnPublish'); btn.disabled = true; btn.textContent = "جاري النشر...";
         const fd = new FormData(e.target); fd.append('action', 'add_task');
+        const chosenClass = document.getElementById('teacherClassSelect').value;
         try {
             const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
             const data = await res.json(); alert(data.message);
             if (data.status === 'success') {
+                unlockTeacherClass(chosenClass);
                 e.target.reset();
                 taskFileLabel.textContent = 'اختياري';
                 taskFileBox.classList.remove('has-file');

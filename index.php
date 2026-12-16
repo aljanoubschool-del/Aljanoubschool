@@ -23,37 +23,38 @@
         .brand-title { font-size: 0.95rem; font-weight: 800; line-height: 1.15; }
         .brand-sub { font-size: 0.65rem; color: #94a3b8; }
 
-        .user-controls { display: flex; align-items: center; gap: 0.4rem; position: relative; }
+        .user-controls { display: flex; align-items: center; gap: 0.45rem; position: relative; }
         .user-badge { background: rgba(255,255,255,0.12); padding: 0.18rem 0.55rem; border-radius: 20px; font-size: 0.7rem; font-weight: 700; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .btn-dots {
-            width: 32px; height: 32px; border-radius: 8px;
+        .btn-burger {
+            width: 34px; height: 34px; border-radius: 8px;
             background: rgba(255,255,255,0.14); color: #fff;
             border: 1px solid rgba(255,255,255,0.18);
-            font-size: 1.2rem; font-weight: 800; line-height: 1;
+            font-size: 1.15rem; font-weight: 800; line-height: 1;
             display: flex; align-items: center; justify-content: center;
             cursor: pointer; position: relative;
         }
-        .btn-dots.open { background: var(--accent); }
+        .btn-burger.open { background: var(--accent); border-color: var(--accent); }
         .notif-dot { position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; background: var(--danger); border-radius: 50%; border: 2px solid var(--primary); }
 
-        /* قائمة الـ 3 نقط */
+        /* القائمة الجانبية المنسدلة (3 شحطات) */
         .dropdown-menu {
-            position: absolute; top: 38px; left: 0; width: 210px;
+            position: absolute; top: 40px; left: 0; width: 230px;
             background: #fff; border-radius: 12px;
-            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
-            border: 1px solid var(--border); padding: 0.3rem; z-index: 200;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
+            border: 1px solid var(--border); padding: 0.35rem; z-index: 200;
         }
         .menu-item {
             width: 100%; display: flex; align-items: center; justify-content: space-between;
-            padding: 0.5rem 0.7rem; border: none; background: transparent;
+            padding: 0.52rem 0.7rem; border: none; background: transparent;
             border-radius: 8px; font-size: 0.8rem; font-weight: 700; color: var(--text);
-            cursor: pointer; text-align: right;
+            cursor: pointer; text-align: right; margin-bottom: 0.1rem;
         }
         .menu-item:hover { background: #f1f5f9; }
         .menu-item.active { background: #eff6ff; color: var(--accent); }
-        .menu-divider { height: 1px; background: var(--border); margin: 0.25rem 0; }
+        .menu-divider { height: 1px; background: var(--border); margin: 0.3rem 0; }
         .menu-item.danger { color: var(--danger); }
-        .badge-count { background: var(--danger); color: #fff; font-size: 0.66rem; padding: 0.05rem 0.42rem; border-radius: 10px; }
+        .badge-count { background: #e2e8f0; color: var(--primary); font-size: 0.66rem; padding: 0.05rem 0.45rem; border-radius: 10px; font-weight: 800; }
+        .badge-count.red { background: var(--danger); color: #fff; }
 
         .container { max-width: 760px; margin: 0.75rem auto 0; padding: 0 0.7rem; }
         .card { background: var(--card); border-radius: 12px; padding: 0.85rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04); border: 1px solid var(--border); margin-bottom: 0.75rem; }
@@ -73,7 +74,7 @@
         input[type="file"] { padding: 0.22rem 0.45rem; font-size: 0.73rem; }
         input:focus, select:focus, textarea:focus { background: #fff; border-color: var(--accent); }
 
-        /* شريط التوليد السريع المصغّر (سطر واحد أنيق) */
+        /* شريط التوليد السريع المصغّر */
         .quick-gen-bar {
             display: grid;
             grid-template-columns: 1.3fr 1fr auto;
@@ -95,6 +96,20 @@
             padding: 0.15rem 0.5rem; border-radius: 6px; font-size: 0.7rem; font-weight: 700; cursor: pointer;
         }
 
+        /* شريط إحصائيات التلاميذ حسب الاختصاص */
+        .spec-summary-strip {
+            display: flex; gap: 0.35rem; flex-wrap: wrap;
+            margin-bottom: 0.65rem; padding-bottom: 0.55rem; border-bottom: 1px dashed #e2e8f0;
+        }
+        .spec-stat-pill {
+            background: #f8fafc; border: 1px solid #cbd5e1;
+            padding: 0.2rem 0.55rem; border-radius: 20px;
+            font-size: 0.71rem; font-weight: 700; color: var(--primary);
+            cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem;
+        }
+        .spec-stat-pill:hover { background: #eff6ff; border-color: var(--accent); }
+        .spec-stat-pill span { background: var(--accent); color: #fff; padding: 0 0.38rem; border-radius: 10px; font-size: 0.66rem; }
+
         .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.55rem; margin-bottom: 0.55rem; }
         .form-group { display: flex; flex-direction: column; margin-bottom: 0.55rem; }
         label { font-size: 0.74rem; font-weight: 700; color: var(--text); margin-bottom: 0.18rem; }
@@ -102,7 +117,7 @@
         .btn-mini { background: #e2e8f0; color: var(--primary); border: none; border-radius: 8px; padding: 0 0.6rem; font-weight: 700; font-size: 0.73rem; cursor: pointer; white-space: nowrap; height: 34px; }
 
         .btn { width: 100%; height: 35px; border: none; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
-        .btn-compact { width: auto; height: 31px; padding: 0 0.85rem; border: none; border-radius: 8px; font-size: 0.75rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; }
+        .btn-compact { width: auto; height: 32px; padding: 0 0.9rem; border: none; border-radius: 8px; font-size: 0.76rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; }
         .btn-primary { background: var(--accent); color: #fff; }
         .btn-success { background: var(--success); color: #fff; }
         .btn-dark { background: var(--primary); color: #fff; }
@@ -173,14 +188,6 @@
         .specialty-group-card.unassigned .specialty-count { background: var(--warning); color: #0f172a; }
         .specialty-group-body { padding: 0.25rem 0.5rem; }
 
-        .accordion-box { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 0.75rem; background: #fff; }
-        .accordion-head {
-            background: #f8fafc; padding: 0.55rem 0.75rem; cursor: pointer;
-            display: flex; justify-content: space-between; align-items: center;
-            font-weight: 800; font-size: 0.82rem; color: var(--primary); user-select: none;
-        }
-        .accordion-body { padding: 0.5rem; border-top: 1px solid var(--border); }
-
         .compact-row {
             display: flex; justify-content: space-between; align-items: center; gap: 0.35rem;
             padding: 0.38rem 0.3rem; border-bottom: 1px solid #f1f5f9; flex-wrap: wrap;
@@ -195,8 +202,8 @@
         .mini-select { width: auto; height: 25px; padding: 0 0.3rem; font-size: 0.69rem; border-radius: 6px; max-width: 130px; }
 
         .cred-result { background: #ecfdf5; border: 1px solid #a7f3d0; padding: 0.5rem; border-radius: 8px; margin-top: 0.55rem; }
-        .chip { display: inline-flex; align-items: center; gap: 0.22rem; background: #f1f5f9; padding: 0.14rem 0.45rem; border-radius: 12px; font-size: 0.7rem; font-weight: 700; margin: 0.12rem; }
-        .chip button { border: none; background: none; color: var(--danger); font-weight: 800; cursor: pointer; }
+        .chip { display: inline-flex; align-items: center; gap: 0.25rem; background: #f1f5f9; padding: 0.2rem 0.55rem; border-radius: 12px; font-size: 0.72rem; font-weight: 700; margin: 0.15rem; border: 1px solid #e2e8f0; }
+        .chip button { border: none; background: none; color: var(--danger); font-weight: 800; cursor: pointer; font-size: 0.85rem; }
         .banner-student { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 0.45rem 0.7rem; border-radius: 8px; margin-bottom: 0.65rem; font-size: 0.78rem; font-weight: 700; }
         .empty-state { text-align: center; padding: 1rem 0.5rem; color: var(--muted); font-size: 0.76rem; }
         .hidden { display: none !important; }
@@ -216,22 +223,41 @@
 
         <div id="loggedUserBar" class="user-controls hidden">
             <span class="user-badge" id="headerRoleBadge"></span>
-            <button class="btn-dots" id="btnDotsMenu" aria-label="القائمة">
-                ⋮
+            <button class="btn-burger" id="btnBurgerMenu" aria-label="القائمة">
+                ☰
                 <span class="notif-dot hidden" id="pendingNotifDot"></span>
             </button>
 
-            <div class="dropdown-menu hidden" id="dotsDropdown">
+            <div class="dropdown-menu hidden" id="burgerDropdown">
                 <div id="staffMenuItems" class="hidden">
-                    <button class="menu-item active" data-tab="agendaSection"><span>📋 الدروس والمنشورات</span></button>
-                    <button class="menu-item" data-tab="publishSection"><span>➕ نشر واجب / درس</span></button>
-                    <button class="menu-item" data-tab="usersSection">
-                        <span>👥 الطلاب والمعلمات</span>
-                        <span class="badge-count hidden" id="pendingMenuBadge">0</span>
+                    <button class="menu-item active" data-tab="agendaSection">
+                        <span>📋 الدروس والمنشورات</span>
                     </button>
+                    <button class="menu-item" data-tab="publishSection">
+                        <span>➕ نشر واجب / درس</span>
+                    </button>
+                    <button class="menu-item" data-tab="studentsSection">
+                        <span>🎓 التلاميذ والاختصاصات</span>
+                        <span class="badge-count" id="menuStudentsCount">0</span>
+                    </button>
+                    <button class="menu-item" data-tab="teachersSection">
+                        <span>👩‍🏫 المعلمات والأساتذة</span>
+                        <span class="badge-count" id="menuTeachersCount">0</span>
+                    </button>
+                    <div id="adminOnlyMenuItems" class="hidden">
+                        <div class="menu-divider"></div>
+                        <button class="menu-item" data-tab="specialtiesSection">
+                            <span>🏷️ إدارة الاختصاصات</span>
+                        </button>
+                        <button class="menu-item" data-tab="adminSettingsSection">
+                            <span>⚙️ إعدادات المدير</span>
+                        </button>
+                    </div>
                     <div class="menu-divider"></div>
                 </div>
-                <button class="menu-item danger" id="btnGlobalLogout"><span>🚪 تسجيل خروج</span></button>
+                <button class="menu-item danger" id="btnGlobalLogout">
+                    <span>🚪 تسجيل خروج</span>
+                </button>
             </div>
         </div>
     </div>
@@ -288,7 +314,7 @@
         </div>
     </div>
 
-    <!-- القسم 2: نشر واجب جديد -->
+    <!-- القسم 2: نشر واجب جديد (إضافة اختصاص محصورة بالمدير فقط) -->
     <div id="publishSection" class="hidden">
         <div class="card">
             <div class="card-header"><span class="card-title">➕ نشر درس أو واجب جديد</span></div>
@@ -298,7 +324,7 @@
                         <label>الاختصاص / الصف</label>
                         <div class="input-row">
                             <select name="class_level" id="teacherClassSelect" required></select>
-                            <button type="button" class="btn-mini" onclick="addCustomFilter('class_level')">+ فئة</button>
+                            <button type="button" id="btnAddClassInPublish" class="btn-mini hidden" onclick="addCustomFilter('class_level')">+ اختصاص</button>
                         </div>
                     </div>
                     <div class="form-group"><label>المادة</label><input type="text" name="subject_name" placeholder="مثال: تمديدات كهربائية، تمريض..." required></div>
@@ -306,7 +332,7 @@
                         <label>النوع</label>
                         <div class="input-row">
                             <select name="task_type" id="teacherTypeSelect" required></select>
-                            <button type="button" class="btn-mini" onclick="addCustomFilter('task_type')">+ نوع</button>
+                            <button type="button" id="btnAddTypeInPublish" class="btn-mini hidden" onclick="addCustomFilter('task_type')">+ نوع</button>
                         </div>
                     </div>
                     <div class="form-group"><label>تاريخ التسليم</label><input type="date" name="due_date" required></div>
@@ -321,26 +347,24 @@
         </div>
     </div>
 
-    <!-- القسم 3: الطلاب والمعلمات والإعدادات -->
-    <div id="usersSection" class="hidden">
-        <!-- شريط توليد حساب تلميذ جديد (صغير ومرتب بسطر واحد) -->
+    <!-- القسم 3: التلاميذ والاختصاصات (مستقل بالكامل) -->
+    <div id="studentsSection" class="hidden">
+        <!-- شريط إضافة تلميذ سريع -->
         <div class="card" style="padding: 0.7rem 0.85rem;">
             <div class="card-header" style="margin-bottom: 0.5rem; padding-bottom: 0.35rem;">
                 <span class="card-title">⚡ إضافة تلميذ وتوليد حساب</span>
                 <div style="display:flex; align-items:center; gap:0.35rem;">
                     <span class="stats-pill" id="nextSeqBadge">التالي: st1001</span>
-                    <button type="button" class="mode-toggle-link" id="toggleBulkGenBtn">📋 إضافة عدة أسماء</button>
+                    <button type="button" class="mode-toggle-link" id="toggleBulkGenBtn">📋 عدة أسماء</button>
                 </div>
             </div>
 
-            <!-- الوضع السريع: سطر واحد مدمج -->
             <form id="singleStudentForm" class="quick-gen-bar">
                 <input type="text" id="singleStudentName" class="gen-name-input" placeholder="اسم التلميذ (مثال: علي نصر الدين)" required>
                 <select id="singleStudentClass"><option value="none">اختر الاختصاص...</option></select>
                 <button type="submit" class="btn-gen-sm" id="btnSingleGen">+ توليد</button>
             </form>
 
-            <!-- الوضع الجماعي: يفتح عند الحاجة فقط -->
             <form id="bulkStudentForm" class="hidden" style="margin-top:0.4rem;">
                 <div class="form-grid" style="margin-bottom:0.4rem;">
                     <select id="bulkStudentClass"><option value="none">— بدون تحديد اختصاص —</option></select>
@@ -357,49 +381,71 @@
         <!-- سجل التلاميذ مقسّم لخانات مستقلة لكل اختصاص -->
         <div class="card">
             <div class="card-header">
-                <span class="card-title">🎓 سجل التلاميذ حسب الاختصاص (<span id="studentsCountLabel">0</span>)</span>
+                <span class="card-title">🎓 التلاميذ حسب الاختصاص (<span id="studentsCountLabel">0</span>)</span>
             </div>
+
+            <!-- شريط إحصائيات عدد التلاميذ في كل اختصاص -->
+            <div id="specialtyStatsStrip" class="spec-summary-strip"></div>
+
             <div class="filters-compact" style="margin-bottom:0.55rem;">
                 <input type="text" id="searchStudentInput" placeholder="🔍 ابحث بالاسم أو اليوزر...">
                 <select id="filterStudentClass"><option value="all">كل خانات الاختصاصات</option></select>
             </div>
             <div id="studentsGroupedContainer"></div>
         </div>
+    </div>
 
-        <!-- قسم المعلمات والأساتذة -->
-        <div class="accordion-box">
-            <div class="accordion-head" onclick="toggleAccordion('teachersAccBody')">
-                <span>👩‍🏫 المعلمات والأساتذة (<span id="teachersCountLabel">0</span>)</span>
+    <!-- القسم 4: المعلمات والأساتذة (مستقل بالكامل) -->
+    <div id="teachersSection" class="hidden">
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">👩‍🏫 المعلمات والأساتذة (<span id="teachersCountLabel">0</span>)</span>
                 <span id="teachersPendingPill" class="tag tag-red hidden">0 طلب جديد</span>
             </div>
-            <div class="accordion-body" id="teachersAccBody">
-                <div id="teachersListContainer"></div>
-            </div>
+            <div id="teachersListContainer"></div>
         </div>
+    </div>
 
-        <!-- إعدادات المدير -->
-        <div id="adminOnlySettings" class="hidden">
-            <div class="card">
-                <div class="card-header">
-                    <span class="card-title">🏷️ إدارة الاختصاصات والصفوف</span>
-                    <button type="button" class="btn-xs btn-file" style="margin:0;" onclick="seedInstituteSpecialties()">⚡ إضافة كل اختصاصات المعاهد</button>
+    <!-- القسم 5: إدارة الاختصاصات (للمدير فقط) -->
+    <div id="specialtiesSection" class="hidden">
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">🏷️ إدارة الاختصاصات والصفوف (للمدير فقط)</span>
+                <button type="button" class="btn-xs btn-file" style="margin:0;" onclick="seedInstituteSpecialties()">⚡ إضافة كل اختصاصات المعاهد</button>
+            </div>
+
+            <form id="addSpecialtyDirectForm" class="input-row" style="margin-bottom:0.75rem;">
+                <input type="text" id="newSpecialtyInput" placeholder="اكتب اسم اختصاص جديد (مثال: كهرباء BT1)..." required>
+                <button type="submit" class="btn-gen-sm">+ إضافة اختصاص</button>
+            </form>
+
+            <p style="font-size:0.74rem; font-weight:700; color:var(--muted); margin-bottom:0.25rem;">الاختصاصات والصفوف المعتمدة:</p>
+            <div id="adminClassChips" style="margin-bottom:0.75rem;"></div>
+
+            <div style="border-top:1px solid #f1f5f9; padding-top:0.65rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
+                    <p style="font-size:0.74rem; font-weight:700; color:var(--muted);">تصنيفات المنشورات:</p>
+                    <button type="button" class="btn-xs btn-file" style="margin:0;" onclick="addCustomFilter('task_type')">+ تصنيف جديد</button>
                 </div>
-                <p style="font-size:0.72rem; font-weight:700; color:var(--muted);">الفئات والاختصاصات:</p>
-                <div id="adminClassChips" style="margin-bottom:0.45rem;"></div>
-                <p style="font-size:0.72rem; font-weight:700; color:var(--muted);">التصنيفات:</p>
                 <div id="adminTypeChips"></div>
             </div>
-            <div class="card">
-                <div class="card-header"><span class="card-title">⚙️ إعدادات حساب المدير</span></div>
-                <form id="adminSettingsForm">
-                    <div class="form-grid">
-                        <div class="form-group"><label>الاسم</label><input type="text" name="full_name" id="adminNewName" required></div>
-                        <div class="form-group"><label>اسم المستخدم</label><input type="text" name="username" id="adminNewUser" required></div>
-                        <div class="form-group"><label>كلمة مرور جديدة</label><input type="password" name="password" placeholder="اتركها فارغة لعدم التغيير"></div>
-                    </div>
-                    <button type="submit" class="btn-compact btn-dark">حفظ التغييرات</button>
-                </form>
+        </div>
+    </div>
+
+    <!-- القسم 6: إعدادات المدير (في قائمة الـ 3 شحطات للمدير فقط) -->
+    <div id="adminSettingsSection" class="hidden">
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">⚙️ إعدادات حساب المدير</span>
             </div>
+            <form id="adminSettingsForm">
+                <div class="form-grid">
+                    <div class="form-group"><label>الاسم</label><input type="text" name="full_name" id="adminNewName" required></div>
+                    <div class="form-group"><label>اسم المستخدم</label><input type="text" name="username" id="adminNewUser" required></div>
+                    <div class="form-group"><label>كلمة مرور جديدة</label><input type="password" name="password" placeholder="اتركها فارغة لعدم التغيير"></div>
+                </div>
+                <button type="submit" class="btn-compact btn-dark">حفظ التغييرات</button>
+            </form>
         </div>
     </div>
 </div>
@@ -410,6 +456,15 @@
     let allUsersData = [];
     let filtersData = { classes: [], types: [] };
     let completedIds = JSON.parse(localStorage.getItem('instituteCompletedTasks')) || [];
+
+    const ALL_SECTIONS = [
+        'agendaSection',
+        'publishSection',
+        'studentsSection',
+        'teachersSection',
+        'specialtiesSection',
+        'adminSettingsSection'
+    ];
 
     const INSTITUTE_SPECIALTIES = [
         "كهرباء (BP)", "كهرباء (BT1)", "كهرباء (BT2)", "كهرباء (BT3)", "كهرباء (TS1)", "كهرباء (TS2)",
@@ -422,35 +477,33 @@
         "إلكترونيك (BT1)", "إلكترونيك (BT2)", "إلكترونيك (BT3)"
     ];
 
-    const btnDots = document.getElementById('btnDotsMenu');
-    const dotsDropdown = document.getElementById('dotsDropdown');
+    const btnBurger = document.getElementById('btnBurgerMenu');
+    const burgerDropdown = document.getElementById('burgerDropdown');
 
-    btnDots.addEventListener('click', (e) => {
+    btnBurger.addEventListener('click', (e) => {
         e.stopPropagation();
-        dotsDropdown.classList.toggle('hidden');
-        btnDots.classList.toggle('open');
+        burgerDropdown.classList.toggle('hidden');
+        btnBurger.classList.toggle('open');
     });
 
     document.addEventListener('click', (e) => {
-        if (!dotsDropdown.contains(e.target) && e.target !== btnDots) {
-            dotsDropdown.classList.add('hidden');
-            btnDots.classList.remove('open');
+        if (!burgerDropdown.contains(e.target) && e.target !== btnBurger) {
+            burgerDropdown.classList.add('hidden');
+            btnBurger.classList.remove('open');
         }
     });
 
-    // التبديل بين التوليد السريع (تلميذ واحد) والتوليد الجماعي
     document.getElementById('toggleBulkGenBtn').addEventListener('click', function() {
         const singleF = document.getElementById('singleStudentForm');
         const bulkF = document.getElementById('bulkStudentForm');
-        const isBulkHidden = bulkF.classList.contains('hidden');
-        if (isBulkHidden) {
+        if (bulkF.classList.contains('hidden')) {
             singleF.classList.add('hidden');
             bulkF.classList.remove('hidden');
             this.textContent = '👤 تلميذ واحد';
         } else {
             bulkF.classList.add('hidden');
             singleF.classList.remove('hidden');
-            this.textContent = '📋 إضافة عدة أسماء';
+            this.textContent = '📋 عدة أسماء';
         }
     });
 
@@ -460,14 +513,20 @@
     };
 
     function switchSection(tabId) {
-        document.querySelectorAll('#staffMenuItems .menu-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
-        ['agendaSection', 'publishSection', 'usersSection'].forEach(id => document.getElementById(id).classList.add('hidden'));
+        // منع غير المدير من فتح أقسام المدير
+        if ((tabId === 'specialtiesSection' || tabId === 'adminSettingsSection') && (!currentUser || currentUser.role !== 'admin')) {
+            tabId = 'agendaSection';
+        }
+        document.querySelectorAll('#staffMenuItems .menu-item[data-tab]').forEach(b => {
+            b.classList.toggle('active', b.dataset.tab === tabId);
+        });
+        ALL_SECTIONS.forEach(id => document.getElementById(id).classList.add('hidden'));
         document.getElementById(tabId).classList.remove('hidden');
-        dotsDropdown.classList.add('hidden');
-        btnDots.classList.remove('open');
+        burgerDropdown.classList.add('hidden');
+        btnBurger.classList.remove('open');
     }
 
-    document.querySelectorAll('#staffMenuItems .menu-item').forEach(btn => {
+    document.querySelectorAll('#staffMenuItems .menu-item[data-tab]').forEach(btn => {
         btn.addEventListener('click', () => switchSection(btn.dataset.tab));
     });
 
@@ -505,7 +564,29 @@
         document.getElementById('adminTypeChips').innerHTML = filtersData.types.map(t => `<span class="chip">${t.filter_value} <button type="button" onclick="deleteFilter(${t.id}, '${t.filter_value}')">×</button></span>`).join('');
     }
 
+    // إضافة اختصاص من قسم إدارة الاختصاصات (للمدير فقط)
+    document.getElementById('addSpecialtyDirectForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!currentUser || currentUser.role !== 'admin') return;
+        const inp = document.getElementById('newSpecialtyInput');
+        const val = inp.value.trim();
+        if (!val) return;
+        const fd = new FormData();
+        fd.append('action', 'add_filter');
+        fd.append('filter_category', 'class_level');
+        fd.append('filter_value', val);
+        const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
+        const data = await res.json();
+        alert(data.message);
+        if (data.status === 'success') {
+            inp.value = '';
+            await loadDynamicFilters();
+            renderUsersLists();
+        }
+    });
+
     window.seedInstituteSpecialties = async function() {
+        if (!currentUser || currentUser.role !== 'admin') return;
         if (!confirm("هل تريد إضافة جميع اختصاصات المعاهد المهنية (كهرباء، تمريض، معلوماتية، محاسبة، تربية حضانية، ميكانيك، فندقية...)؟")) return;
         const existing = new Set(filtersData.classes.map(c => c.filter_value));
         let addedCount = 0;
@@ -526,7 +607,11 @@
     };
 
     window.addCustomFilter = async function(category) {
-        const val = prompt(category === 'class_level' ? "اسم الاختصاص أو الصف الجديد (مثال: كهرباء BT1):" : "اسم التصنيف الجديد:");
+        if (!currentUser || currentUser.role !== 'admin') {
+            alert("إضافة الاختصاصات والتصنيفات متاحة للمدير فقط.");
+            return;
+        }
+        const val = prompt(category === 'class_level' ? "اسم الاختصاص الجديد:" : "اسم التصنيف الجديد:");
         if (!val || !val.trim()) return;
         const fd = new FormData(); fd.append('action', 'add_filter'); fd.append('filter_category', category); fd.append('filter_value', val.trim());
         const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
@@ -536,10 +621,14 @@
     };
 
     window.deleteFilter = async function(id, name) {
+        if (!currentUser || currentUser.role !== 'admin') return;
         if (!confirm(`حذف (${name})؟`)) return;
         const fd = new FormData(); fd.append('action', 'delete_filter'); fd.append('filter_id', id);
         const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
-        if ((await res.json()).status === 'success') loadDynamicFilters();
+        if ((await res.json()).status === 'success') {
+            await loadDynamicFilters();
+            renderUsersLists();
+        }
     };
 
     async function checkSession() {
@@ -556,10 +645,9 @@
         const authBox = document.getElementById('authBox');
         const loggedUserBar = document.getElementById('loggedUserBar');
         const staffMenuItems = document.getElementById('staffMenuItems');
-        const agendaSection = document.getElementById('agendaSection');
-        const publishSection = document.getElementById('publishSection');
-        const usersSection = document.getElementById('usersSection');
-        const adminOnlySettings = document.getElementById('adminOnlySettings');
+        const adminOnlyMenuItems = document.getElementById('adminOnlyMenuItems');
+        const btnAddClassInPublish = document.getElementById('btnAddClassInPublish');
+        const btnAddTypeInPublish = document.getElementById('btnAddTypeInPublish');
         const banner = document.getElementById('studentLockedClassBanner');
         const chooseBox = document.getElementById('studentChooseClassBox');
         const filterClassEl = document.getElementById('filterClass');
@@ -567,22 +655,28 @@
         const filtersRow = document.getElementById('filtersRow');
 
         if (!currentUser) {
-            authBox.classList.remove('hidden'); loggedUserBar.classList.add('hidden');
-            staffMenuItems.classList.add('hidden'); agendaSection.classList.add('hidden');
-            publishSection.classList.add('hidden'); usersSection.classList.add('hidden');
+            authBox.classList.remove('hidden');
+            loggedUserBar.classList.add('hidden');
+            staffMenuItems.classList.add('hidden');
+            ALL_SECTIONS.forEach(id => document.getElementById(id).classList.add('hidden'));
             document.getElementById('topSubTitle').textContent = "بوابة تسجيل الدخول";
             return;
         }
 
-        authBox.classList.add('hidden'); loggedUserBar.classList.remove('hidden');
+        authBox.classList.add('hidden');
+        loggedUserBar.classList.remove('hidden');
         switchSection('agendaSection');
 
         if (currentUser.role === 'admin' || currentUser.role === 'teacher') {
             staffMenuItems.classList.remove('hidden');
-            banner.classList.add('hidden'); chooseBox.classList.add('hidden'); filterClassEl.classList.remove('hidden');
+            banner.classList.add('hidden');
+            chooseBox.classList.add('hidden');
+            filterClassEl.classList.remove('hidden');
 
             if (currentUser.role === 'admin') {
-                adminOnlySettings.classList.remove('hidden');
+                adminOnlyMenuItems.classList.remove('hidden');
+                btnAddClassInPublish.classList.remove('hidden');
+                btnAddTypeInPublish.classList.remove('hidden');
                 filterTeacherEl.classList.remove('hidden');
                 filtersRow.classList.remove('has-teacher-filter');
                 document.getElementById('topSubTitle').textContent = "إشراف الإدارة العامة";
@@ -591,16 +685,21 @@
                 document.getElementById('adminNewName').value = currentUser.full_name;
                 document.getElementById('adminNewUser').value = currentUser.username;
             } else {
-                adminOnlySettings.classList.add('hidden');
+                // المعلمات والأساتذة: إخفاء أزرار إضافة الاختصاص وإعدادات المدير بالكامل
+                adminOnlyMenuItems.classList.add('hidden');
+                btnAddClassInPublish.classList.add('hidden');
+                btnAddTypeInPublish.classList.add('hidden');
                 filterTeacherEl.classList.add('hidden');
                 filtersRow.classList.add('has-teacher-filter');
                 document.getElementById('topSubTitle').textContent = "بوابة الهيئة التعليمية";
                 document.getElementById('listHeading').textContent = "📋 الدروس التي قمتِ بنشرها";
                 document.getElementById('headerRoleBadge').textContent = `👩‍🏫 ${currentUser.full_name}`;
             }
-            loadUsersList(); loadTasks();
+            loadUsersList();
+            loadTasks();
         } else {
             staffMenuItems.classList.add('hidden');
+            adminOnlyMenuItems.classList.add('hidden');
             filterClassEl.classList.add('hidden');
             filterTeacherEl.classList.add('hidden');
             filtersRow.classList.add('has-teacher-filter');
@@ -608,13 +707,15 @@
             document.getElementById('listHeading').textContent = "📋 دروسك وواجباتك";
 
             if (currentUser.class_level) {
-                chooseBox.classList.add('hidden'); banner.classList.remove('hidden');
+                chooseBox.classList.add('hidden');
+                banner.classList.remove('hidden');
                 document.getElementById('studentClassBadgeText').textContent = currentUser.class_level;
                 document.getElementById('headerRoleBadge').textContent = `🎓 ${currentUser.full_name}`;
                 filtersRow.classList.remove('hidden');
                 loadTasks();
             } else {
-                banner.classList.add('hidden'); chooseBox.classList.remove('hidden');
+                banner.classList.add('hidden');
+                chooseBox.classList.remove('hidden');
                 filtersRow.classList.add('hidden');
                 document.getElementById('headerRoleBadge').textContent = `🎓 ${currentUser.full_name}`;
             }
@@ -654,7 +755,6 @@
         setTimeout(() => btn.textContent = old, 1200);
     };
 
-    // دالة موحدة لتوليد حسابات التلاميذ التسلسلية وعرضها بشكل مدمج
     async function generateStudentsBatch(namesArray, classLevel, triggerBtn, defaultBtnLabel) {
         if (!namesArray.length) return;
         triggerBtn.disabled = true; triggerBtn.textContent = "...";
@@ -707,7 +807,6 @@
         }
     }
 
-    // إرسال فورم التلميذ الواحد السريع
     document.getElementById('singleStudentForm').addEventListener('submit', async e => {
         e.preventDefault();
         const nameInput = document.getElementById('singleStudentName');
@@ -718,7 +817,6 @@
         nameInput.value = '';
     });
 
-    // إرسال فورم التوليد الجماعي
     document.getElementById('bulkStudentForm').addEventListener('submit', async e => {
         e.preventDefault();
         const namesArea = document.getElementById('bulkStudentNames');
@@ -757,7 +855,7 @@
     });
 
     document.getElementById('btnGlobalLogout').addEventListener('click', async () => {
-        dotsDropdown.classList.add('hidden'); btnDots.classList.remove('open');
+        burgerDropdown.classList.add('hidden'); btnBurger.classList.remove('open');
         await fetch('api.php?action=logout', { credentials: 'same-origin' });
         currentUser = null; tasksData = []; routeUserByRole();
     });
@@ -770,29 +868,38 @@
         renderUsersLists();
     }
 
+    window.filterBySpecialtyPill = function(specKey) {
+        const sel = document.getElementById('filterStudentClass');
+        sel.value = (sel.value === specKey) ? 'all' : specKey;
+        renderUsersLists();
+    };
+
     function renderUsersLists() {
         const siteUrl = window.location.origin + window.location.pathname;
         const teachers = allUsersData.filter(u => u.role === 'teacher');
         const students = allUsersData.filter(u => u.role === 'student');
 
+        // تحديث عدّادات القائمة الجانبية (☰)
+        document.getElementById('menuStudentsCount').textContent = students.length;
+        const menuTeachersBadge = document.getElementById('menuTeachersCount');
         const pendingTeachers = teachers.filter(u => u.status === 'pending');
         const notifDot = document.getElementById('pendingNotifDot');
-        const pendingMenuBadge = document.getElementById('pendingMenuBadge');
         const teachersPendingPill = document.getElementById('teachersPendingPill');
 
         if (pendingTeachers.length > 0 && currentUser.role === 'admin') {
             notifDot.classList.remove('hidden');
-            pendingMenuBadge.classList.remove('hidden');
-            pendingMenuBadge.textContent = pendingTeachers.length;
+            menuTeachersBadge.textContent = `${pendingTeachers.length} جديد`;
+            menuTeachersBadge.classList.add('red');
             teachersPendingPill.classList.remove('hidden');
             teachersPendingPill.textContent = `${pendingTeachers.length} بانتظار التفعيل`;
         } else {
             notifDot.classList.add('hidden');
-            pendingMenuBadge.classList.add('hidden');
+            menuTeachersBadge.textContent = teachers.length;
+            menuTeachersBadge.classList.remove('red');
             teachersPendingPill.classList.add('hidden');
         }
 
-        // 1. عرض المعلمات والأساتذة
+        // 1. قسم المعلمات والأساتذة المستقل
         document.getElementById('teachersCountLabel').textContent = teachers.length;
         const tBox = document.getElementById('teachersListContainer');
         if (!teachers.length) {
@@ -812,7 +919,25 @@
             `).join('');
         }
 
-        // 2. تقسيم التلاميذ تلقائياً إلى خانات مستقلة حسب الاختصاص
+        // 2. شريط إحصائيات عدد التلاميذ في كل اختصاص
+        const allGroupsCount = {};
+        students.forEach(st => {
+            const k = (st.class_level && st.class_level !== 'none') ? st.class_level : 'none';
+            allGroupsCount[k] = (allGroupsCount[k] || 0) + 1;
+        });
+        const statsStrip = document.getElementById('specialtyStatsStrip');
+        const statKeys = Object.keys(allGroupsCount);
+        if (statKeys.length) {
+            statsStrip.classList.remove('hidden');
+            statsStrip.innerHTML = statKeys.map(k => {
+                const label = k === 'none' ? 'غير محدد' : k;
+                return `<button type="button" class="spec-stat-pill" onclick="filterBySpecialtyPill('${k}')">${label} <span>${allGroupsCount[k]}</span></button>`;
+            }).join('');
+        } else {
+            statsStrip.classList.add('hidden');
+        }
+
+        // 3. تقسيم التلاميذ لخانات مستقلة حسب الاختصاص
         const searchQ = (document.getElementById('searchStudentInput').value || '').trim().toLowerCase();
         const classQ = document.getElementById('filterStudentClass').value;
 

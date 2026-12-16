@@ -117,6 +117,8 @@
         }
         .wa-chat-shell.student-chat-only {
             grid-template-columns: 1fr;
+            height: auto;
+            min-height: calc(100dvh - 76px);
         }
         .wa-sidebar {
             background: #fff;
@@ -197,6 +199,11 @@
             height: 100%;
             overflow: hidden;
         }
+        .wa-chat-shell.student-chat-only .wa-main-pane {
+            height: auto;
+            min-height: calc(100dvh - 76px);
+            overflow: visible;
+        }
         .wa-room-header {
             background: #f0f2f5;
             padding: 0.55rem 0.75rem;
@@ -224,6 +231,11 @@
             display: flex;
             flex-direction: column;
             gap: 0.55rem;
+        }
+        .wa-chat-shell.student-chat-only .wa-messages-area {
+            flex: 0 1 auto;
+            min-height: 240px;
+            max-height: 68dvh;
         }
 
         .wa-bubble {
@@ -339,10 +351,11 @@
             }
             .wa-chat-shell.student-chat-only {
                 min-height: calc(100dvh - 62px);
-                height: calc(100dvh - 62px);
+                height: auto;
             }
             .wa-sidebar { height: 100%; }
             .wa-main-pane { height: 100%; }
+            .wa-chat-shell.student-chat-only .wa-main-pane { height: auto; }
             .wa-chat-shell:not(.student-chat-only).mobile-room-open .wa-sidebar { display: none; }
             .wa-chat-shell:not(.student-chat-only):not(.mobile-room-open) .wa-main-pane { display: none; }
             .wa-back-mobile { display: inline-flex; align-items: center; }
@@ -1083,6 +1096,20 @@
     const ALLOW_TEACHERS_CHANGE_PASS = false;
     const DEFAULT_SUBJECT_SUGGESTIONS = ["إعلان", "محاسبة", "تسويق", "فرنسي", "إنكليزي", "رياضيات", "معلوماتية", "تمريض"];
     const TEACHER_CLASSES_MAP_KEY = 'instituteTeacherAssignedClassesMap';
+    const PENDING_TEACHER_REQUESTS_KEY = 'institutePendingTeacherRequests';
+
+    const ALL_SECTIONS = ['agendaSection', 'publishSection', 'studentsSection', 'teachersSection', 'specialtiesSection', 'adminSettingsSection'];
+
+    const INSTITUTE_SPECIALTIES = [
+        "كهرباء (BP)", "كهرباء (BT1)", "كهرباء (BT2)", "كهرباء (BT3)", "كهرباء (TS1)", "كهرباء (TS2)",
+        "تمريض (BP)", "تمريض (BT1)", "تمريض (BT2)", "تمريض (BT3)", "تمريض (TS1)", "تمريض (TS2)",
+        "معلوماتية إدارية (BT1)", "معلوماتية إدارية (BT2)", "معلوماتية إدارية (BT3)", "معلوماتية إدارية (TS1)", "معلوماتية إدارية (TS2)",
+        "محاسبة ومعلوماتية (BT1)", "محاسبة ومعلوماتية (BT2)", "محاسبة ومعلوماتية (BT3)", "محاسبة ومعلوماتية (TS1)", "محاسبة ومعلوماتية (TS2)",
+        "تربية حضانية (BT1)", "تربية حضانية (BT2)", "تربية حضانية (BT3)", "تربية حضانية (TS1)", "تربية حضانية (TS2)",
+        "ميكانيك سيارات (BP)", "ميكانيك سيارات (BT1)", "ميكانيك سيارات (BT2)", "ميكانيك سيارات (BT3)",
+        "فندقية وسياحة (BT1)", "فندقية وسياحة (BT2)", "فندقية وسياحة (BT3)",
+        "إلكترونيك (BT1)", "إلكترونيك (BT2)", "إلكترونيك (BT3)"
+    ];
 
     let currentUser = null;
     let tasksData = [];
@@ -1107,14 +1134,14 @@
     function saveTeacherClassesForUsername(username, classesArr) {
         if (!username) return;
         const map = getTeacherClassesMap();
-        map[String(username).trim()] = Array.from(new Set((classesArr || []).map(c => String(c).trim()).filter(Boolean)));
+        map[String(username).trim().toLowerCase()] = Array.from(new Set((classesArr || []).map(c => String(c).trim()).filter(Boolean)));
         localStorage.setItem(TEACHER_CLASSES_MAP_KEY, JSON.stringify(map));
     }
 
     function getAssignedClassesForTeacher(teacherObj) {
         if (!teacherObj) return [];
         const map = getTeacherClassesMap();
-        const uname = String(teacherObj.username || '').trim();
+        const uname = String(teacherObj.username || '').trim().toLowerCase();
         if (uname && Array.isArray(map[uname])) {
             return map[uname];
         }
@@ -1128,6 +1155,26 @@
             return [String(teacherObj.class_level).trim()];
         }
         return [];
+    }
+
+    function getStoredTeacherRequests() {
+        try { return JSON.parse(localStorage.getItem(PENDING_TEACHER_REQUESTS_KEY)) || []; }
+        catch (e) { return []; }
+    }
+
+    function saveStoredTeacherRequest(reqObj) {
+        const list = getStoredTeacherRequests();
+        const idx = list.findIndex(x => String(x.username || '').toLowerCase() === String(reqObj.username || '').toLowerCase());
+        if (idx >= 0) list[idx] = { ...list[idx], ...reqObj };
+        else list.push(reqObj);
+        localStorage.setItem(PENDING_TEACHER_REQUESTS_KEY, JSON.stringify(list));
+    }
+
+    function removeStoredTeacherRequest(username) {
+        const list = getStoredTeacherRequests().filter(
+            x => String(x.username || '').toLowerCase() !== String(username || '').toLowerCase()
+        );
+        localStorage.setItem(PENDING_TEACHER_REQUESTS_KEY, JSON.stringify(list));
     }
 
     function renderRegisterTeacherClassesPicker() {
@@ -1144,7 +1191,7 @@
 
         box.innerHTML = sourceClasses.map(cls => `
             <label class="class-check-chip">
-                <input type="checkbox" class="reg-teacher-class-cb" value="${cls.replace(/"/g, '&quot;')}">
+                <input type="checkbox" class="reg-teacher-class-cb" value="${String(cls).replace(/"/g, '&quot;')}">
                 <span>${cls}</span>
             </label>
         `).join('');
@@ -1152,9 +1199,12 @@
 
     window.editTeacherClassesByAdmin = async function(userId, username, fullName) {
         if (!currentUser || currentUser.role !== 'admin') return;
-        const teacherObj = allUsersData.find(u => Number(u.id) === Number(userId)) || { id: userId, username, full_name: fullName };
+        const teacherObj = allUsersData.find(u => String(u.id) === String(userId) || String(u.username || '').toLowerCase() === String(username || '').toLowerCase())
+            || { id: userId, username, full_name: fullName };
         const currentAssigned = getAssignedClassesForTeacher(teacherObj);
-        const allAvailable = filtersData.classes.map(c => c.filter_value);
+        const allAvailable = filtersData.classes.length
+            ? filtersData.classes.map(c => c.filter_value)
+            : INSTITUTE_SPECIALTIES;
 
         if (!allAvailable.length) {
             alert('أضف اختصاصات/صفوف أولاً من قسم إدارة الاختصاصات.');
@@ -1172,14 +1222,16 @@
 
         saveTeacherClassesForUsername(username, chosen);
 
-        const fd = new FormData();
-        fd.append('action', 'set_student_class');
-        fd.append('user_id', userId);
-        fd.append('class_level', chosen[0] || 'none');
-        fd.append('assigned_classes', JSON.stringify(chosen));
-        try {
-            await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
-        } catch (e) {}
+        if (!String(userId).startsWith('req_')) {
+            const fd = new FormData();
+            fd.append('action', 'set_student_class');
+            fd.append('user_id', userId);
+            fd.append('class_level', chosen[0] || 'none');
+            fd.append('assigned_classes', JSON.stringify(chosen));
+            try {
+                await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
+            } catch (e) {}
+        }
 
         await loadUsersList();
         renderWhatsAppChat();
@@ -1726,7 +1778,8 @@
 
     window.markAllStudentTasksRead = async function() {
         if (!currentUser || currentUser.role !== 'student') return;
-        const classTasks = tasksData.filter(t => t.class_level === currentUser.class_level);
+        const cleanStudentClass = String(currentUser.class_level || '').trim();
+        const classTasks = tasksData.filter(t => !cleanStudentClass || cleanStudentClass === 'none' || String(t.class_level || '').trim() === cleanStudentClass);
         const unread = classTasks.filter(t => isTaskUnread(t));
         classTasks.forEach(t => {
             t.is_unread = 0;
@@ -1749,7 +1802,8 @@
         }
 
         const subjects = getSavedStudentSubjects();
-        const classTasks = tasksData.filter(t => t.class_level === currentUser.class_level);
+        const cleanStudentClass = String(currentUser.class_level || '').trim();
+        const classTasks = tasksData.filter(t => !cleanStudentClass || cleanStudentClass === 'none' || String(t.class_level || '').trim() === cleanStudentClass);
         const unreadTasks = classTasks.filter(t => isTaskUnread(t));
 
         if (unreadTasks.length > 0) {
@@ -1839,19 +1893,6 @@
 
     renderEdgeStickers();
 
-    const ALL_SECTIONS = ['agendaSection', 'publishSection', 'studentsSection', 'teachersSection', 'specialtiesSection', 'adminSettingsSection'];
-
-    const INSTITUTE_SPECIALTIES = [
-        "كهرباء (BP)", "كهرباء (BT1)", "كهرباء (BT2)", "كهرباء (BT3)", "كهرباء (TS1)", "كهرباء (TS2)",
-        "تمريض (BP)", "تمريض (BT1)", "تمريض (BT2)", "تمريض (BT3)", "تمريض (TS1)", "تمريض (TS2)",
-        "معلوماتية إدارية (BT1)", "معلوماتية إدارية (BT2)", "معلوماتية إدارية (BT3)", "معلوماتية إدارية (TS1)", "معلوماتية إدارية (TS2)",
-        "محاسبة ومعلوماتية (BT1)", "محاسبة ومعلوماتية (BT2)", "محاسبة ومعلوماتية (BT3)", "محاسبة ومعلوماتية (TS1)", "محاسبة ومعلوماتية (TS2)",
-        "تربية حضانية (BT1)", "تربية حضانية (BT2)", "تربية حضانية (BT3)", "تربية حضانية (TS1)", "تربية حضانية (TS2)",
-        "ميكانيك سيارات (BP)", "ميكانيك سيارات (BT1)", "ميكانيك سيارات (BT2)", "ميكانيك سيارات (BT3)",
-        "فندقية وسياحة (BT1)", "فندقية وسياحة (BT2)", "فندقية وسياحة (BT3)",
-        "إلكترونيك (BT1)", "إلكترونيك (BT2)", "إلكترونيك (BT3)"
-    ];
-
     const btnBurger = document.getElementById('btnBurgerMenu');
     const burgerDropdown = document.getElementById('burgerDropdown');
 
@@ -1916,8 +1957,12 @@
         document.querySelectorAll('#staffMenuItems .menu-item[data-tab]').forEach(b => {
             b.classList.toggle('active', b.dataset.tab === tabId);
         });
-        ALL_SECTIONS.forEach(id => document.getElementById(id).classList.add('hidden'));
-        document.getElementById(id).classList.remove('hidden');
+        ALL_SECTIONS.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        });
+        const target = document.getElementById(tabId);
+        if (target) target.classList.remove('hidden');
         burgerDropdown.classList.add('hidden');
         btnBurger.classList.remove('open');
         if (tabId === 'publishSection' || tabId === 'agendaSection') {
@@ -1960,8 +2005,9 @@
         try {
             const res = await fetch('api.php?action=get_filters', { credentials: 'same-origin' });
             const data = await res.json();
-            if (data.status === 'success') { filtersData = data; populateFilterSelects(selectAfterAdd); }
+            if (data.status === 'success') { filtersData = data; }
         } catch (e) {}
+        populateFilterSelects(selectAfterAdd);
     }
 
     function populateFilterSelects(selectAfterAdd = null) {
@@ -2096,7 +2142,10 @@
             loggedUserBar.classList.add('hidden');
             staffMenuItems.classList.add('hidden');
             footerCredit.classList.add('hidden');
-            ALL_SECTIONS.forEach(id => document.getElementById(id).classList.add('hidden'));
+            ALL_SECTIONS.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
             document.getElementById('topSubTitle').textContent = "بوابة تسجيل الدخول";
             renderRegisterTeacherClassesPicker();
             return;
@@ -2142,7 +2191,7 @@
             const parsedSelf = parseStudentIdentity(currentUser.full_name);
             const displayStudentBadge = parsedSelf.number ? `🎓 #${parsedSelf.number} ${parsedSelf.cleanName}` : `🎓 ${parsedSelf.cleanName}`;
 
-            if (currentUser.class_level) {
+            if (currentUser.class_level && currentUser.class_level !== 'none') {
                 chooseBox.classList.add('hidden');
                 studentToolbar.classList.remove('hidden');
                 document.getElementById('studentClassBadgeText').textContent = currentUser.class_level;
@@ -2288,21 +2337,34 @@
             return;
         }
         const unameVal = (e.target.username.value || '').trim();
+        const fullNameVal = (e.target.full_name.value || '').trim();
         saveTeacherClassesForUsername(unameVal, selectedClasses);
+        saveStoredTeacherRequest({
+            id: 'req_' + Date.now(),
+            full_name: fullNameVal,
+            username: unameVal,
+            role: 'teacher',
+            status: 'pending',
+            assigned_classes: selectedClasses,
+            from_local_fallback: true
+        });
 
         const fd = new FormData(e.target);
         fd.append('action', 'register_teacher');
         fd.append('requested_classes', JSON.stringify(selectedClasses));
         fd.append('class_level', selectedClasses[0]);
 
-        const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
-        const data = await res.json();
-        alert(data.message);
-        if (data.status === 'pending_approval') {
-            e.target.reset();
-            document.querySelectorAll('.reg-teacher-class-cb').forEach(cb => cb.checked = false);
-            document.getElementById('tabLogin').click();
+        try {
+            const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
+            const data = await res.json();
+            alert(data.message);
+        } catch (err) {
+            alert('تم حفظ طلبك محلياً وسيظهر للمدير.');
         }
+
+        e.target.reset();
+        document.querySelectorAll('.reg-teacher-class-cb').forEach(cb => cb.checked = false);
+        document.getElementById('tabLogin').click();
     });
 
     document.getElementById('btnGlobalLogout').addEventListener('click', async () => {
@@ -2313,11 +2375,30 @@
     });
 
     async function loadUsersList() {
-        const res = await fetch('api.php?action=get_users', { credentials: 'same-origin' });
-        const data = await res.json();
-        allUsersData = (data.status === 'success' && data.users) ? data.users : [];
+        let serverUsers = [];
+        try {
+            const res = await fetch('api.php?action=get_users', { credentials: 'same-origin' });
+            const data = await res.json();
+            if (data.status === 'success' && Array.isArray(data.users)) {
+                serverUsers = data.users;
+            }
+        } catch (e) {}
+
+        const storedReqs = getStoredTeacherRequests();
+        const merged = [...serverUsers];
+        storedReqs.forEach(req => {
+            const exists = merged.some(u => String(u.username || '').toLowerCase() === String(req.username || '').toLowerCase());
+            if (!exists) {
+                merged.push(req);
+            } else {
+                removeStoredTeacherRequest(req.username);
+            }
+        });
+
+        allUsersData = merged;
+
         if (currentUser && currentUser.role === 'teacher') {
-            const selfRow = allUsersData.find(u => Number(u.id) === Number(currentUser.id) || u.username === currentUser.username);
+            const selfRow = allUsersData.find(u => String(u.id) === String(currentUser.id) || String(u.username || '').toLowerCase() === String(currentUser.username || '').toLowerCase());
             if (selfRow) {
                 currentUser = { ...currentUser, ...selfRow };
                 populateFilterSelects();
@@ -2382,10 +2463,10 @@
                         ${assignedHtml}
                     </div>
                     <div class="row-actions">
-                        ${isAdmin ? `<button type="button" class="btn-xs btn-file" style="margin:0;" onclick="editTeacherClassesByAdmin(${u.id}, '${safeUser}', '${safeName}')">📚 الصفوف</button>` : ''}
-                        ${allowPassBtn ? `<button type="button" class="btn-xs btn-pass" onclick="changeUserPassword(${u.id}, '${safeName}', '${safePass}')">🔑 باس</button>` : ''}
-                        ${u.status === 'pending' && isAdmin ? `<button class="btn-xs btn-done is-done" onclick="approveUser(${u.id})">✔️ تفعيل</button>` : ''}
-                        <button class="btn-xs btn-del" onclick="deleteUser(${u.id}, '${safeName}')">حذف</button>
+                        ${isAdmin ? `<button type="button" class="btn-xs btn-file" style="margin:0;" onclick="editTeacherClassesByAdmin('${String(u.id).replace(/'/g, "\\'")}', '${safeUser}', '${safeName}')">📚 الصفوف</button>` : ''}
+                        ${allowPassBtn && !u.from_local_fallback ? `<button type="button" class="btn-xs btn-pass" onclick="changeUserPassword(${u.id}, '${safeName}', '${safePass}')">🔑 باس</button>` : ''}
+                        ${u.status === 'pending' && isAdmin ? `<button class="btn-xs btn-done is-done" onclick="approveUser('${String(u.id).replace(/'/g, "\\'")}', '${safeUser}')">✔️ تفعيل</button>` : ''}
+                        <button class="btn-xs btn-del" onclick="deleteUser('${String(u.id).replace(/'/g, "\\'")}', '${safeName}', '${safeUser}')">حذف</button>
                     </div>
                 </div>`;
             }).join('');
@@ -2479,8 +2560,35 @@
     document.getElementById('searchStudentInput').addEventListener('input', renderUsersLists);
     document.getElementById('filterStudentClass').addEventListener('change', renderUsersLists);
 
-    window.approveUser = async id => { const fd = new FormData(); fd.append('action', 'approve_user'); fd.append('user_id', id); const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' }); alert((await res.json()).message); loadUsersList(); };
-    window.deleteUser = async (id, name) => { if (!confirm(`حذف (${name})؟`)) return; const fd = new FormData(); fd.append('action', 'delete_user'); fd.append('user_id', id); const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' }); alert((await res.json()).message); loadUsersList(); loadTasks(); };
+    window.approveUser = async (id, username = '') => {
+        if (String(id).startsWith('req_')) {
+            const list = getStoredTeacherRequests().map(item =>
+                String(item.id) === String(id) ? { ...item, status: 'active' } : item
+            );
+            localStorage.setItem(PENDING_TEACHER_REQUESTS_KEY, JSON.stringify(list));
+            loadUsersList();
+            return;
+        }
+        const fd = new FormData(); fd.append('action', 'approve_user'); fd.append('user_id', id);
+        const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
+        alert((await res.json()).message);
+        if (username) removeStoredTeacherRequest(username);
+        loadUsersList();
+    };
+
+    window.deleteUser = async (id, name, username = '') => {
+        if (!confirm(`حذف (${name})؟`)) return;
+        if (String(id).startsWith('req_')) {
+            removeStoredTeacherRequest(username);
+            loadUsersList();
+            return;
+        }
+        const fd = new FormData(); fd.append('action', 'delete_user'); fd.append('user_id', id);
+        const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
+        alert((await res.json()).message);
+        if (username) removeStoredTeacherRequest(username);
+        loadUsersList(); loadTasks();
+    };
 
     document.getElementById('adminSettingsForm').addEventListener('submit', async e => {
         e.preventDefault();
@@ -2566,7 +2674,7 @@
                     renderStudentCategoriesBar();
                     if (silent && nextMaxId > prevMaxId) {
                         const newestTask = tasksData.find(x => Number(x.id) === nextMaxId);
-                        if (newestTask && newestTask.class_level === currentUser.class_level && isTaskUnread(newestTask)) {
+                        if (newestTask && String(newestTask.class_level || '').trim() === String(currentUser.class_level || '').trim() && isTaskUnread(newestTask)) {
                             document.getElementById('studentNewAlertBanner').classList.remove('hidden');
                         }
                     }
@@ -2601,18 +2709,19 @@
         if (!currentUser || currentUser.role !== 'student') return;
         const list = document.getElementById('taskList');
         const counterBadge = document.getElementById('tasksCounterBadge');
-        const fClass = currentUser.class_level;
+        const fClass = String(currentUser.class_level || '').trim();
         const fType = document.getElementById('filterType').value;
         const fSub = document.getElementById('filterSubject').value.trim().toLowerCase();
         const fDate = document.getElementById('filterDate').value;
 
-        const filtered = tasksData.filter(t =>
-            (!fClass || t.class_level === fClass) &&
-            (selectedStudentCategory === 'all' || (t.subject_name || '').trim() === selectedStudentCategory) &&
-            (fType === 'all' || t.task_type === fType) &&
-            (!fSub || t.subject_name.toLowerCase().includes(fSub) || t.description.toLowerCase().includes(fSub)) &&
-            (!fDate || t.due_date === fDate)
-        );
+        const filtered = tasksData.filter(t => {
+            const cleanTaskClass = String(t.class_level || '').trim();
+            return (!fClass || fClass === 'none' || cleanTaskClass === fClass) &&
+                (selectedStudentCategory === 'all' || (t.subject_name || '').trim() === selectedStudentCategory) &&
+                (fType === 'all' || t.task_type === fType) &&
+                (!fSub || (t.subject_name || '').toLowerCase().includes(fSub) || (t.description || '').toLowerCase().includes(fSub)) &&
+                (!fDate || t.due_date === fDate);
+        });
 
         counterBadge.textContent = `${filtered.length} منشور`;
         if (!filtered.length) {
@@ -2656,7 +2765,17 @@
         setupAutoSeenOnViewport(list);
     }
 
-    checkSession();
+    (async function safeBoot() {
+        try {
+            renderRegisterTeacherClassesPicker();
+            await checkSession();
+        } catch (e) {
+            console.error('Boot error:', e);
+            const authBox = document.getElementById('authBox');
+            if (authBox) authBox.classList.remove('hidden');
+            renderRegisterTeacherClassesPicker();
+        }
+    })();
 </script>
 </body>
 </html>

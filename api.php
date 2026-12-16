@@ -636,13 +636,19 @@ if ($action === 'get_tasks') {
         }
 
         $stmt = $pdo->prepare("
-            SELECT tasks.*, users.full_name AS teacher_name 
+            SELECT 
+                tasks.*, 
+                users.full_name AS teacher_name,
+                CASE WHEN tv.id IS NULL THEN 1 ELSE 0 END AS is_unread
             FROM tasks 
             JOIN users ON tasks.teacher_id = users.id 
+            LEFT JOIN task_views tv 
+                ON tv.task_id = tasks.id 
+               AND tv.student_id = ?
             WHERE tasks.class_level = ?
             ORDER BY tasks.due_date ASC, tasks.created_at DESC
         ");
-        $stmt->execute([$studentClass]);
+        $stmt->execute([$_SESSION['user_id'], $studentClass]);
         echo json_encode(['status' => 'success', 'tasks' => $stmt->fetchAll(), 'student_class' => $studentClass]);
         exit;
     } elseif ($role === 'teacher') {

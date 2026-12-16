@@ -29,7 +29,6 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
         body { background: var(--bg); color: var(--text); font-size: 13px; line-height: 1.45; padding-bottom: 2.5rem; }
 
-        /* الشريط العلوي */
         .topbar { background: var(--primary); color: #fff; padding: 0.55rem 0.9rem; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
         .topbar-inner { max-width: 760px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; position: relative; }
         .brand { display: flex; align-items: center; gap: 0.5rem; }
@@ -50,7 +49,6 @@
         .btn-burger.open { background: var(--accent); border-color: var(--accent); }
         .notif-dot { position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; background: var(--danger); border-radius: 50%; border: 2px solid var(--primary); }
 
-        /* القائمة الجانبية المنسدلة */
         .dropdown-menu {
             position: absolute; top: 40px; left: 0; width: 235px;
             background: #fff; border-radius: 12px;
@@ -76,7 +74,6 @@
         .card-title { font-size: 0.88rem; font-weight: 800; color: var(--primary); }
         .stats-pill { font-size: 0.68rem; font-weight: 700; background: #f1f5f9; color: var(--muted); padding: 0.15rem 0.5rem; border-radius: 20px; }
 
-        /* أزرار الانتقال السريع بين الأيام */
         .quick-days-bar {
             display: flex;
             align-items: center;
@@ -177,7 +174,6 @@
         .btn-success { background: var(--success); color: #fff; }
         .btn-dark { background: var(--primary); color: #fff; }
 
-        /* مفكرة واقعية ذات غلاف جلدي وحلقات */
         .login-wrap { max-width: 390px; margin: 1.5rem auto; }
         .realistic-notebook {
             background: var(--cover-bg);
@@ -396,7 +392,6 @@
             font-weight: 600;
         }
 
-        /* بطاقة الواجب */
         .task-card {
             background: #fff; border: 1px solid var(--border); border-right: 4px solid var(--accent);
             border-radius: 10px; padding: 0.7rem 0.8rem; margin-bottom: 0.55rem;
@@ -557,7 +552,6 @@
 </header>
 
 <div class="container">
-    <!-- صفحة تسجيل الدخول بشكل مفكرة واقعية -->
     <div id="authBox" class="login-wrap">
         <div class="realistic-notebook">
             <div class="spiral-rings" aria-hidden="true">
@@ -616,7 +610,6 @@
         </div>
     </div>
 
-    <!-- القسم 1: الدروس والمنشورات -->
     <div id="agendaSection" class="hidden">
         <div class="card">
             <div class="card-header">
@@ -652,7 +645,6 @@
         </div>
     </div>
 
-    <!-- القسم 2: نشر واجب جديد -->
     <div id="publishSection" class="hidden">
         <div class="card">
             <div class="card-header"><span class="card-title">➕ نشر درس أو واجب جديد</span></div>
@@ -685,7 +677,6 @@
         </div>
     </div>
 
-    <!-- القسم 3: التلاميذ والاختصاصات -->
     <div id="studentsSection" class="hidden">
         <div class="card" style="padding: 0.7rem 0.85rem;">
             <div class="card-header" style="margin-bottom: 0.5rem; padding-bottom: 0.35rem;">
@@ -731,7 +722,6 @@
         </div>
     </div>
 
-    <!-- القسم 4: المعلمات والأساتذة -->
     <div id="teachersSection" class="hidden">
         <div class="card">
             <div class="card-header">
@@ -742,7 +732,6 @@
         </div>
     </div>
 
-    <!-- القسم 5: إدارة الاختصاصات -->
     <div id="specialtiesSection" class="hidden">
         <div class="card">
             <div class="card-header">
@@ -768,7 +757,6 @@
         </div>
     </div>
 
-    <!-- القسم 6: إعدادات المدير -->
     <div id="adminSettingsSection" class="hidden">
         <div class="card">
             <div class="card-header">
@@ -923,7 +911,6 @@
         if (el) el.classList.toggle('hidden');
     };
 
-    // تغيير كلمة المرور للمدير فقط، وتظهر للمدير في القائمة
     window.adminChangePassword = async function(userId, displayName, currentPass = '') {
         if (!currentUser || currentUser.role !== 'admin') {
             alert('تغيير كلمة المرور متاح للمدير فقط.');
@@ -1615,175 +1602,4 @@
 
     document.getElementById('taskForm').addEventListener('submit', async e => {
         e.preventDefault();
-        const btn = document.getElementById('btnPublish'); btn.disabled = true; btn.textContent = "جاري النشر...";
-        const fd = new FormData(e.target); fd.append('action', 'add_task');
-        try {
-            const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
-            const data = await res.json(); alert(data.message);
-            if (data.status === 'success') {
-                e.target.reset();
-                await loadDynamicFilters();
-                loadTasks();
-                switchSection('agendaSection');
-            }
-        } catch (err) { alert("حدث خطأ."); }
-        finally { btn.disabled = false; btn.textContent = "نشر في المفكرة"; }
-    });
-
-    async function recordStudentView(taskId) {
-        if (!currentUser || currentUser.role !== 'student') return;
-        const key = `${currentUser.id || currentUser.username}_${taskId}`;
-        if (recordedTaskViews.includes(key)) return;
-        recordedTaskViews.push(key);
-        localStorage.setItem('instituteRecordedTaskViews', JSON.stringify(recordedTaskViews));
-
-        try {
-            const fd = new FormData();
-            fd.append('action', 'mark_task_seen');
-            fd.append('task_id', taskId);
-            await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
-        } catch (e) {}
-    }
-
-    window.toggleTaskViewers = function(taskId) {
-        openViewersTaskIds[taskId] = !openViewersTaskIds[taskId];
-        renderTasks();
-    };
-
-    function getTaskViewersList(task) {
-        if (Array.isArray(task.seen_by)) return task.seen_by;
-        if (Array.isArray(task.viewers)) return task.viewers;
-        if (Array.isArray(task.views)) return task.views;
-        return [];
-    }
-
-    async function loadTasks() {
-        const list = document.getElementById('taskList');
-        list.innerHTML = '<div class="empty-state">جاري التحميل...</div>';
-        try {
-            const res = await fetch('api.php?action=get_tasks', { credentials: 'same-origin' });
-            const data = await res.json();
-            if (data.status === 'success') {
-                tasksData = data.tasks;
-                if (currentUser && currentUser.role === 'admin') {
-                    const fTeacher = document.getElementById('filterTeacher');
-                    const prevVal = fTeacher.value;
-                    const uniqueTeachers = [...new Set(tasksData.map(t => t.teacher_name).filter(Boolean))];
-                    fTeacher.innerHTML = '<option value="all">👩‍🏫 كل المعلمات والأساتذة</option>' +
-                        uniqueTeachers.map(name => `<option value="${name}">👩‍🏫 ${name}</option>`).join('');
-                    if (uniqueTeachers.includes(prevVal)) fTeacher.value = prevVal;
-                }
-                syncDayButtonsState();
-                renderTasks();
-            } else list.innerHTML = '';
-        } catch (err) { list.innerHTML = '<div class="empty-state">خطأ في الاتصال.</div>'; }
-    }
-
-    ['filterClass', 'filterType', 'filterTeacher'].forEach(id => document.getElementById(id).addEventListener('change', renderTasks));
-    document.getElementById('filterDate').addEventListener('change', () => {
-        syncDayButtonsState();
-        renderTasks();
-    });
-    document.getElementById('filterSubject').addEventListener('input', renderTasks);
-
-    window.toggleComplete = id => {
-        const s = String(id);
-        completedIds = completedIds.includes(s) ? completedIds.filter(x => x !== s) : [...completedIds, s];
-        localStorage.setItem('instituteCompletedTasks', JSON.stringify(completedIds));
-        renderTasks();
-    };
-
-    window.deleteTask = async id => {
-        if (!confirm("حذف هذا المنشور؟")) return;
-        const fd = new FormData(); fd.append('action', 'delete_task'); fd.append('task_id', id);
-        const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
-        if ((await res.json()).status === 'success') loadTasks();
-    };
-
-    function renderTasks() {
-        if (!currentUser) return;
-        const list = document.getElementById('taskList');
-        const counterBadge = document.getElementById('tasksCounterBadge');
-        const isStudent = currentUser.role === 'student';
-        const isAdmin = currentUser.role === 'admin';
-        const isStaff = isAdmin || currentUser.role === 'teacher';
-
-        const fClass = isStudent ? currentUser.class_level : document.getElementById('filterClass').value;
-        const fType = document.getElementById('filterType').value;
-        const fTeacher = isAdmin ? document.getElementById('filterTeacher').value : 'all';
-        const fSub = document.getElementById('filterSubject').value.trim().toLowerCase();
-        const fDate = document.getElementById('filterDate').value;
-
-        const filtered = tasksData.filter(t =>
-            (fClass === 'all' || t.class_level === fClass) &&
-            (fType === 'all' || t.task_type === fType) &&
-            (fTeacher === 'all' || t.teacher_name === fTeacher) &&
-            (!fSub || t.subject_name.toLowerCase().includes(fSub) || t.description.toLowerCase().includes(fSub)) &&
-            (!fDate || t.due_date === fDate)
-        );
-
-        counterBadge.textContent = `${filtered.length} منشور`;
-        if (!filtered.length) { list.innerHTML = '<div class="empty-state">لا توجد واجبات أو دروس مطابقة حالياً 📭</div>'; return; }
-
-        if (isStudent) {
-            filtered.forEach(t => recordStudentView(t.id));
-        }
-
-        list.innerHTML = filtered.map(task => {
-            const isDone = completedIds.includes(String(task.id));
-            const hasImg = task.file_path && /\.(jpg|jpeg|png|webp|gif)$/i.test(task.file_path);
-            const isExam = task.task_type.includes('امتحان');
-            const tagColor = isExam ? 'tag-red' : 'tag-blue';
-            const sentTime = task.created_at ? task.created_at.slice(0, 16) : '';
-            const waText = encodeURIComponent(`📚 *معهد الجنوب - ${task.task_type}*\n🎓 الاختصاص: ${task.class_level}\n📖 المادة: ${task.subject_name}\n📅 الموعد: ${task.due_date}\n📝 ${task.description}`);
-
-            const viewersArr = getTaskViewersList(task);
-            const viewsCount = typeof task.views_count === 'number' ? task.views_count : viewersArr.length;
-            const isViewersOpen = !!openViewersTaskIds[task.id];
-
-            const viewersHtml = isStaff && isViewersOpen ? `
-                <div class="viewers-box">
-                    <div class="viewers-title">👁️ التلاميذ الذين شاهدوا هذا المنشور (${viewsCount}):</div>
-                    ${viewersArr.length ? viewersArr.map(v => {
-                        const vName = v.full_name || v.student_name || v.name || 'تلميذ';
-                        const vTime = v.seen_at || v.viewed_at || v.created_at || '';
-                        const p = parseStudentIdentity(vName);
-                        return `<div class="viewer-item">
-                            <span>${p.number ? `<span class="student-num-badge">#${p.number}</span>` : ''} <strong>${p.cleanName}</strong></span>
-                            <span style="color:var(--muted);">${vTime ? String(vTime).slice(0, 16) : 'شوهد'}</span>
-                        </div>`;
-                    }).join('') : '<div style="font-size:0.71rem; color:var(--muted);">لم يسجّل أي تلميذ مشاهدة بعد.</div>'}
-                </div>
-            ` : '';
-
-            return `<div class="task-card ${isExam ? 'is-exam' : ''} ${isDone && !isStaff ? 'completed' : ''}" onclick="recordStudentView(${task.id})">
-                <div class="task-top">
-                    <div class="tags">
-                        <span class="tag ${tagColor}">${task.task_type}</span>
-                        <span class="tag tag-gray">${task.class_level}</span>
-                        <span class="tag tag-teacher">👩‍🏫 ${task.teacher_name}</span>
-                    </div>
-                    <span style="font-size:0.68rem; font-weight:700; color:var(--muted);">📅 ${task.due_date}</span>
-                </div>
-                <div class="task-subject">${task.subject_name}</div>
-                <div class="task-body">${task.description}</div>
-                ${task.file_path ? (hasImg ? `<a href="${task.file_path}" target="_blank"><img src="${task.file_path}" class="task-img"></a>` : `<a href="${task.file_path}" target="_blank" class="btn-xs btn-file">📄 ${task.file_name || 'تحميل المرفق'}</a>`) : ''}
-                ${task.attachment_url ? `<a href="${task.attachment_url}" target="_blank" class="btn-xs btn-file">🔗 فتح الرابط</a>` : ''}
-                <div class="task-footer">
-                    <span>🕒 نُشر: ${sentTime}</span>
-                    <div class="task-btns" onclick="event.stopPropagation()">
-                        ${isStaff ? `<button type="button" class="btn-xs btn-views" onclick="toggleTaskViewers(${task.id})">👁️ المشاهدات (${viewsCount})</button>` : ''}
-                        ${!isStaff ? `<button class="btn-xs btn-done ${isDone ? 'is-done' : ''}" onclick="toggleComplete(${task.id})">${isDone ? '✔️ منجز' : '⬜ إنجاز'}</button>` : ''}
-                        <a href="https://wa.me/?text=${waText}" target="_blank" class="btn-xs btn-wa">📲 مشاركة</a>
-                        ${isStaff ? `<button class="btn-xs btn-del" onclick="deleteTask(${task.id})">حذف</button>` : ''}
-                    </div>
-                </div>
-                ${viewersHtml}
-            </div>`;
-        }).join('');
-    }
-
-    checkSession();
-</script>
-</body>
-</html>
+        const

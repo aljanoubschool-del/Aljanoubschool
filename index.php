@@ -575,6 +575,43 @@
             border-top: 1px solid #e2e8f0; text-align: center; font-size: 0.66rem; color: var(--muted); font-weight: 600;
         }
 
+        .teacher-classes-picker {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.3rem;
+            max-height: 110px;
+            overflow-y: auto;
+            padding: 0.4rem;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+        }
+        .class-check-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.69rem;
+            font-weight: 700;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 0.12rem 0.48rem;
+            cursor: pointer;
+            user-select: none;
+        }
+        .class-check-chip input {
+            width: auto;
+            height: auto;
+            margin: 0;
+            cursor: pointer;
+        }
+        .teacher-assigned-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.22rem;
+            margin-top: 0.22rem;
+        }
+
         .tags { display: flex; gap: 0.25rem; flex-wrap: wrap; align-items: center; }
         .tag { padding: 0.06rem 0.42rem; border-radius: 12px; font-size: 0.65rem; font-weight: 700; }
         .tag-blue { background: #e0f2fe; color: #0369a1; }
@@ -741,7 +778,7 @@
 
                 <div class="auth-switch">
                     <button class="active" id="tabLogin">تسجيل الدخول</button>
-                    <button id="tabRegister">حساب معلمة / أستاذ</button>
+                    <button id="tabRegister">طلب حساب معلمة / أستاذ</button>
                 </div>
 
                 <form id="loginForm">
@@ -754,6 +791,10 @@
                     <div class="form-group"><label>الاسم الكامل للمعلمة / الأستاذ</label><input type="text" name="full_name" placeholder="مثال: أ. سارة محمد" required></div>
                     <div class="form-group"><label>اسم المستخدم</label><input type="text" name="username" placeholder="اختر اسم مستخدم" required></div>
                     <div class="form-group"><label>كلمة المرور</label><input type="password" name="password" placeholder="اختر كلمة مرور" required></div>
+                    <div class="form-group">
+                        <label>الصفوف / الاختصاصات التي تدرّسها (طلب للمدير)</label>
+                        <div id="registerTeacherClassesPicker" class="teacher-classes-picker"></div>
+                    </div>
                     <button type="submit" class="btn btn-primary">إرسال طلب للمدير</button>
                 </form>
 
@@ -1041,6 +1082,7 @@
 <script>
     const ALLOW_TEACHERS_CHANGE_PASS = false;
     const DEFAULT_SUBJECT_SUGGESTIONS = ["إعلان", "محاسبة", "تسويق", "فرنسي", "إنكليزي", "رياضيات", "معلوماتية", "تمريض"];
+    const TEACHER_CLASSES_MAP_KEY = 'instituteTeacherAssignedClassesMap';
 
     let currentUser = null;
     let tasksData = [];
@@ -1056,6 +1098,92 @@
     let studentPollTimer = null;
     let autoSeenObserver = null;
     let pendingSeenTimers = {};
+
+    function getTeacherClassesMap() {
+        try { return JSON.parse(localStorage.getItem(TEACHER_CLASSES_MAP_KEY)) || {}; }
+        catch (e) { return {}; }
+    }
+
+    function saveTeacherClassesForUsername(username, classesArr) {
+        if (!username) return;
+        const map = getTeacherClassesMap();
+        map[String(username).trim()] = Array.from(new Set((classesArr || []).map(c => String(c).trim()).filter(Boolean)));
+        localStorage.setItem(TEACHER_CLASSES_MAP_KEY, JSON.stringify(map));
+    }
+
+    function getAssignedClassesForTeacher(teacherObj) {
+        if (!teacherObj) return [];
+        const map = getTeacherClassesMap();
+        const uname = String(teacherObj.username || '').trim();
+        if (uname && Array.isArray(map[uname])) {
+            return map[uname];
+        }
+        if (Array.isArray(teacherObj.assigned_classes)) {
+            return teacherObj.assigned_classes;
+        }
+        if (typeof teacherObj.assigned_classes === 'string' && teacherObj.assigned_classes.trim()) {
+            return teacherObj.assigned_classes.split(',').map(s => s.trim()).filter(Boolean);
+        }
+        if (teacherObj.class_level && teacherObj.class_level !== 'none') {
+            return [String(teacherObj.class_level).trim()];
+        }
+        return [];
+    }
+
+    function renderRegisterTeacherClassesPicker() {
+        const box = document.getElementById('registerTeacherClassesPicker');
+        if (!box) return;
+        const sourceClasses = filtersData.classes.length
+            ? filtersData.classes.map(c => c.filter_value)
+            : INSTITUTE_SPECIALTIES;
+
+        if (!sourceClasses.length) {
+            box.innerHTML = '<span style="font-size:0.7rem; color:var(--muted);">لا توجد صفوف متاحة حالياً.</span>';
+            return;
+        }
+
+        box.innerHTML = sourceClasses.map(cls => `
+            <label class="class-check-chip">
+                <input type="checkbox" class="reg-teacher-class-cb" value="${cls.replace(/"/g, '&quot;')}">
+                <span>${cls}</span>
+            </label>
+        `).join('');
+    }
+
+    window.editTeacherClassesByAdmin = async function(userId, username, fullName) {
+        if (!currentUser || currentUser.role !== 'admin') return;
+        const teacherObj = allUsersData.find(u => Number(u.id) === Number(userId)) || { id: userId, username, full_name: fullName };
+        const currentAssigned = getAssignedClassesForTeacher(teacherObj);
+        const allAvailable = filtersData.classes.map(c => c.filter_value);
+
+        if (!allAvailable.length) {
+            alert('أضف اختصاصات/صفوف أولاً من قسم إدارة الاختصاصات.');
+            return;
+        }
+
+        const promptText = `أدخل الصفوف التي يدرّسها (${fullName}) مفصولة بفاصلة (,):\nالمتاحة: ${allAvailable.join(' ، ')}`;
+        const rawInput = prompt(promptText, currentAssigned.join(', '));
+        if (rawInput === null) return;
+
+        const chosen = rawInput
+            .split(/[,،]/)
+            .map(s => s.trim())
+            .filter(Boolean);
+
+        saveTeacherClassesForUsername(username, chosen);
+
+        const fd = new FormData();
+        fd.append('action', 'set_student_class');
+        fd.append('user_id', userId);
+        fd.append('class_level', chosen[0] || 'none');
+        fd.append('assigned_classes', JSON.stringify(chosen));
+        try {
+            await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
+        } catch (e) {}
+
+        await loadUsersList();
+        renderWhatsAppChat();
+    };
 
     window.toggleMiniComposer = function() {
         const pop = document.getElementById('miniComposePopover');
@@ -1086,10 +1214,23 @@
         return subj ? `${cls} • ${subj}` : cls;
     }
 
-    function getTeacherUnlockedRooms() {
+    function getTeacherAllowedClasses() {
         if (!currentUser || currentUser.role !== 'teacher') return [];
+        const assigned = getAssignedClassesForTeacher(currentUser);
+        if (assigned.length) return assigned;
+
         const fromTasks = tasksData
             .filter(t => t.teacher_name === currentUser.full_name)
+            .map(t => (t.class_level || '').trim())
+            .filter(Boolean);
+        return Array.from(new Set(fromTasks));
+    }
+
+    function getTeacherUnlockedRooms() {
+        if (!currentUser || currentUser.role !== 'teacher') return [];
+        const allowedClasses = getTeacherAllowedClasses();
+        const fromTasks = tasksData
+            .filter(t => t.teacher_name === currentUser.full_name && (!allowedClasses.length || allowedClasses.includes((t.class_level || '').trim())))
             .map(t => getTaskRoomKey(t))
             .filter(Boolean);
 
@@ -1098,7 +1239,11 @@
             saved = JSON.parse(localStorage.getItem(getTeacherStorageKey('instituteTeacherRooms'))) || [];
         } catch (e) { saved = []; }
 
-        const merged = Array.from(new Set([...fromTasks, ...saved]));
+        const filteredSaved = allowedClasses.length
+            ? saved.filter(r => allowedClasses.includes((r.split(' • ')[0] || '').trim()))
+            : saved;
+
+        const merged = Array.from(new Set([...fromTasks, ...filteredSaved]));
         localStorage.setItem(getTeacherStorageKey('instituteTeacherRooms'), JSON.stringify(merged));
         return merged;
     }
@@ -1152,9 +1297,7 @@
         if (currentUser && currentUser.role === 'student') {
             renderStudentCategoriesBar();
         } else if (currentUser && (currentUser.role === 'admin' || currentUser.role === 'teacher')) {
-            const visibleTasks = currentUser.role === 'teacher'
-                ? tasksData.filter(t => t.teacher_name === currentUser.full_name)
-                : tasksData;
+            const visibleTasks = getStaffVisibleTasks();
             const unreadCount = visibleTasks.filter(t => isTaskUnread(t)).length;
             document.getElementById('waTotalMsgBadge').textContent = unreadCount > 0
                 ? `${visibleTasks.length} (${unreadCount} جديد)`
@@ -1244,14 +1387,26 @@
         }
     };
 
+    function getStaffVisibleTasks() {
+        if (!currentUser) return [];
+        if (currentUser.role === 'admin') return tasksData;
+        const allowedClasses = getTeacherAllowedClasses();
+        return tasksData.filter(t => {
+            const isOwn = t.teacher_name === currentUser.full_name;
+            const inAllowedClass = allowedClasses.includes((t.class_level || '').trim());
+            return isOwn || inAllowedClass;
+        });
+    }
+
     function getSourceTaskForReuse() {
         if (!currentUser) return null;
         if (selectedWaRoom !== 'all' && !selectedWaRoom.startsWith('class:')) {
             const roomMatch = tasksData.find(t => getTaskRoomKey(t) === selectedWaRoom);
             if (roomMatch) return roomMatch;
         }
-        const ownTasks = tasksData.filter(t => t.teacher_name === currentUser.full_name);
-        return ownTasks.length ? ownTasks[0] : (tasksData[0] || null);
+        const visible = getStaffVisibleTasks();
+        const ownTasks = visible.filter(t => t.teacher_name === currentUser.full_name);
+        return ownTasks.length ? ownTasks[0] : (visible[0] || null);
     }
 
     window.fillFromLastTeacherTask = function() {
@@ -1259,7 +1414,7 @@
         if (!src) { alert('لا يوجد منشور سابق لنسخه حالياً.'); return; }
         const clsSel = document.getElementById('teacherClassSelect');
         const typeSel = document.getElementById('teacherTypeSelect');
-        if (src.class_level) clsSel.value = src.class_level;
+        if (src.class_level && Array.from(clsSel.options).some(o => o.value === src.class_level)) clsSel.value = src.class_level;
         if (src.task_type) typeSel.value = src.task_type;
         document.getElementById('publishSubjectInput').value = src.subject_name || '';
         document.getElementById('publishDescInput').value = src.description || '';
@@ -1271,7 +1426,8 @@
         if (!src) { alert('لا يوجد منشور سابق لنسخه حالياً.'); return; }
         document.getElementById('miniComposePopover').classList.remove('hidden');
         document.getElementById('fabComposeBtn').classList.add('open');
-        if (src.class_level) document.getElementById('waComposerClass').value = src.class_level;
+        const clsSel = document.getElementById('waComposerClass');
+        if (src.class_level && Array.from(clsSel.options).some(o => o.value === src.class_level)) clsSel.value = src.class_level;
         if (src.task_type) document.getElementById('waComposerType').value = src.task_type;
         document.getElementById('waComposerSubject').value = src.subject_name || '';
         document.getElementById('waComposerDesc').value = src.description || '';
@@ -1327,9 +1483,10 @@
         const searchQ = (document.getElementById('waChatSearchInput').value || '').trim().toLowerCase();
         const fType = document.getElementById('waFilterType').value;
 
-        const visibleTasks = isTeacher
-            ? tasksData.filter(t => t.teacher_name === currentUser.full_name)
-            : tasksData;
+        populateFilterSelects();
+
+        const visibleTasks = getStaffVisibleTasks();
+        const allowedClasses = isTeacher ? getTeacherAllowedClasses() : filtersData.classes.map(c => c.filter_value);
 
         const unreadCount = visibleTasks.filter(t => isTaskUnread(t)).length;
         document.getElementById('waTotalMsgBadge').textContent = unreadCount > 0
@@ -1345,10 +1502,15 @@
                 if (clsName) classMap[clsName] = { className: clsName, subjects: {}, total: 0, unread: 0 };
             });
         } else {
+            allowedClasses.forEach(clsName => {
+                const cleanCls = (clsName || '').trim();
+                if (cleanCls) classMap[cleanCls] = { className: cleanCls, subjects: {}, total: 0, unread: 0 };
+            });
             getTeacherUnlockedRooms().forEach(roomKey => {
                 const parts = roomKey.split(' • ');
                 const clsName = (parts[0] || 'عام').trim();
                 const subjName = (parts[1] || 'عام').trim();
+                if (allowedClasses.length && !allowedClasses.includes(clsName)) return;
                 if (!classMap[clsName]) classMap[clsName] = { className: clsName, subjects: {}, total: 0, unread: 0 };
                 if (!classMap[clsName].subjects[subjName]) {
                     classMap[clsName].subjects[subjName] = { name: subjName, roomKey: `${clsName} • ${subjName}`, tasks: [], unread: 0 };
@@ -1377,7 +1539,7 @@
                 <div class="wa-avatar" style="width:32px; height:32px; font-size:0.72rem;">الكل</div>
                 <div class="wa-chat-meta">
                     <div class="wa-chat-top">
-                        <span class="wa-chat-name">${isTeacher ? 'منشوراتي' : 'كل الصفوف'}</span>
+                        <span class="wa-chat-name">${isTeacher ? 'صفوفي المعتمدة' : 'كل الصفوف'}</span>
                         <span class="wa-unread-pill">${unreadCount > 0 ? `🔔 ${unreadCount}` : visibleTasks.length}</span>
                     </div>
                 </div>
@@ -1403,7 +1565,7 @@
                     <span style="font-size:0.73rem; font-weight:800; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">• ${subj.name}</span>
                     <span class="wa-unread-pill">${subj.unread > 0 ? `🔔 ${subj.unread}` : subj.tasks.length}</span>
                 </div>`;
-            }).join('') : `<div style="padding:0.35rem 1.05rem; font-size:0.68rem; color:var(--muted); background:#fcfcfd; border-bottom:1px solid #f1f5f9;">لا توجد مواد بعد</div>`;
+            }).join('') : `<div style="padding:0.35rem 1.05rem; font-size:0.68rem; color:var(--muted); background:#fcfcfd; border-bottom:1px solid #f1f5f9;">اضغط (+) لإرسال منشور لهذا الصف</div>`;
 
             return `<div>
                 <div class="class-group-head" onclick="toggleStaffClassExpand('${entry.className.replace(/'/g, "\\'")}')">
@@ -1418,12 +1580,14 @@
             </div>`;
         }).join('');
 
-        roomsListEl.innerHTML = allBtnHtml + (classesHtml || '<div class="empty-state">لا توجد صفوف مطابقة</div>');
+        const emptyRoomsNotice = (isTeacher && !classEntries.length)
+            ? '<div class="empty-state">لم يتم تحديد صفوفك بعد. راجع المدير لاعتماد الصفوف التي تدرّسها.</div>'
+            : '<div class="empty-state">لا توجد صفوف مطابقة</div>';
 
-        let activeTitle = 'كل المنشورات';
-        if (selectedWaRoom === 'all') {
-            activeTitle = isTeacher ? 'منشوراتي' : 'كل الصفوف';
-        } else if (!selectedWaRoom.startsWith('class:')) {
+        roomsListEl.innerHTML = allBtnHtml + (classesHtml || emptyRoomsNotice);
+
+        let activeTitle = isTeacher ? 'صفوفي المعتمدة' : 'كل المنشورات';
+        if (selectedWaRoom !== 'all' && !selectedWaRoom.startsWith('class:')) {
             activeTitle = selectedWaRoom;
         }
         document.getElementById('waActiveRoomTitle').textContent = activeTitle;
@@ -1438,11 +1602,17 @@
             return matchRoom && matchType && matchSearch;
         });
 
-        document.getElementById('waActiveRoomSub').textContent = `${roomMessages.length} منشور`;
+        document.getElementById('waActiveRoomSub').textContent = isTeacher && allowedClasses.length
+            ? `صفوفك: ${allowedClasses.join(' • ')} (${roomMessages.length} منشور)`
+            : `${roomMessages.length} منشور`;
+
         const msgBox = document.getElementById('waMessagesList');
 
         if (!roomMessages.length) {
-            msgBox.innerHTML = `<div class="empty-state" style="background:rgba(255,255,255,0.8); border-radius:10px;">لا توجد منشورات هنا بعد. اضغط على زر (+) لإضافة منشور أو مادة جديدة.</div>`;
+            const noClassMsg = (isTeacher && !allowedClasses.length)
+                ? 'لا توجد صفوف مخصصة لحسابك حالياً. تواصل مع المدير لتحديد الصفوف التي تدرّسها.'
+                : 'لا توجد منشورات هنا بعد. اضغط على زر (+) لإرسال رسالة أو مادة جديدة لصفك.';
+            msgBox.innerHTML = `<div class="empty-state" style="background:rgba(255,255,255,0.8); border-radius:10px;">${noClassMsg}</div>`;
             return;
         }
 
@@ -1747,7 +1917,7 @@
             b.classList.toggle('active', b.dataset.tab === tabId);
         });
         ALL_SECTIONS.forEach(id => document.getElementById(id).classList.add('hidden'));
-        document.getElementById(tabId).classList.remove('hidden');
+        document.getElementById(id).classList.remove('hidden');
         burgerDropdown.classList.add('hidden');
         btnBurger.classList.remove('open');
         if (tabId === 'publishSection' || tabId === 'agendaSection') {
@@ -1795,10 +1965,25 @@
     }
 
     function populateFilterSelects(selectAfterAdd = null) {
-        const classOpts = filtersData.classes.map(c => `<option value="${c.filter_value}">${c.filter_value}</option>`).join('');
+        renderRegisterTeacherClassesPicker();
+
+        const allClassList = filtersData.classes.map(c => c.filter_value);
+        const teacherClasses = (currentUser && currentUser.role === 'teacher')
+            ? getTeacherAllowedClasses()
+            : allClassList;
+
+        const effectiveTeacherClasses = teacherClasses.length ? teacherClasses : allClassList;
+        const classOpts = effectiveTeacherClasses.map(v => `<option value="${v}">${v}</option>`).join('');
+        const allClassOpts = allClassList.map(v => `<option value="${v}">${v}</option>`).join('');
+
         const tClass = document.getElementById('teacherClassSelect');
+        const prevTClass = tClass.value;
         tClass.innerHTML = classOpts;
-        if (selectAfterAdd && selectAfterAdd.category === 'class_level') tClass.value = selectAfterAdd.value;
+        if (selectAfterAdd && selectAfterAdd.category === 'class_level' && Array.from(tClass.options).some(o => o.value === selectAfterAdd.value)) {
+            tClass.value = selectAfterAdd.value;
+        } else if (prevTClass && Array.from(tClass.options).some(o => o.value === prevTClass)) {
+            tClass.value = prevTClass;
+        }
 
         const waClass = document.getElementById('waComposerClass');
         const prevWaClass = waClass.value;
@@ -1807,12 +1992,12 @@
 
         const sClass = document.getElementById('singleStudentClass');
         const prevS = sClass.value;
-        sClass.innerHTML = '<option value="none">اختر الاختصاص...</option>' + classOpts;
+        sClass.innerHTML = '<option value="none">اختر الاختصاص...</option>' + allClassOpts;
         if (prevS && prevS !== 'none') sClass.value = prevS;
 
-        document.getElementById('bulkStudentClass').innerHTML = '<option value="none">— بدون تحديد اختصاص —</option>' + classOpts;
-        document.getElementById('studentFirstClassSelect').innerHTML = classOpts;
-        document.getElementById('filterStudentClass').innerHTML = '<option value="all">كل خانات الاختصاصات</option><option value="none">📌 غير محدد الاختصاص</option>' + classOpts;
+        document.getElementById('bulkStudentClass').innerHTML = '<option value="none">— بدون تحديد اختصاص —</option>' + allClassOpts;
+        document.getElementById('studentFirstClassSelect').innerHTML = allClassOpts;
+        document.getElementById('filterStudentClass').innerHTML = '<option value="all">كل خانات الاختصاصات</option><option value="none">📌 غير محدد الاختصاص</option>' + allClassOpts;
 
         const typeOpts = filtersData.types.map(t => `<option value="${t.filter_value}">${t.filter_value}</option>`).join('');
         const tType = document.getElementById('teacherTypeSelect');
@@ -1913,6 +2098,7 @@
             footerCredit.classList.add('hidden');
             ALL_SECTIONS.forEach(id => document.getElementById(id).classList.add('hidden'));
             document.getElementById('topSubTitle').textContent = "بوابة تسجيل الدخول";
+            renderRegisterTeacherClassesPicker();
             return;
         }
 
@@ -1943,6 +2129,7 @@
                 document.getElementById('topSubTitle').textContent = "الهيئة التعليمية";
                 document.getElementById('headerRoleBadge').textContent = `👩‍🏫 ${currentUser.full_name}`;
             }
+            populateFilterSelects();
             loadUsersList();
             loadTasks();
         } else {
@@ -2081,6 +2268,7 @@
     document.getElementById('tabRegister').addEventListener('click', () => {
         document.getElementById('tabRegister').classList.add('active'); document.getElementById('tabLogin').classList.remove('active');
         document.getElementById('registerForm').classList.remove('hidden'); document.getElementById('loginForm').classList.add('hidden');
+        renderRegisterTeacherClassesPicker();
     });
 
     document.getElementById('loginForm').addEventListener('submit', async e => {
@@ -2094,11 +2282,27 @@
 
     document.getElementById('registerForm').addEventListener('submit', async e => {
         e.preventDefault();
-        const fd = new FormData(e.target); fd.append('action', 'register_teacher');
+        const selectedClasses = Array.from(document.querySelectorAll('.reg-teacher-class-cb:checked')).map(cb => cb.value);
+        if (!selectedClasses.length) {
+            alert('يرجى اختيار صف أو اختصاص واحد على الأقل تدرّسه.');
+            return;
+        }
+        const unameVal = (e.target.username.value || '').trim();
+        saveTeacherClassesForUsername(unameVal, selectedClasses);
+
+        const fd = new FormData(e.target);
+        fd.append('action', 'register_teacher');
+        fd.append('requested_classes', JSON.stringify(selectedClasses));
+        fd.append('class_level', selectedClasses[0]);
+
         const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
         const data = await res.json();
         alert(data.message);
-        if (data.status === 'pending_approval') { e.target.reset(); document.getElementById('tabLogin').click(); }
+        if (data.status === 'pending_approval') {
+            e.target.reset();
+            document.querySelectorAll('.reg-teacher-class-cb').forEach(cb => cb.checked = false);
+            document.getElementById('tabLogin').click();
+        }
     });
 
     document.getElementById('btnGlobalLogout').addEventListener('click', async () => {
@@ -2112,6 +2316,13 @@
         const res = await fetch('api.php?action=get_users', { credentials: 'same-origin' });
         const data = await res.json();
         allUsersData = (data.status === 'success' && data.users) ? data.users : [];
+        if (currentUser && currentUser.role === 'teacher') {
+            const selfRow = allUsersData.find(u => Number(u.id) === Number(currentUser.id) || u.username === currentUser.username);
+            if (selfRow) {
+                currentUser = { ...currentUser, ...selfRow };
+                populateFilterSelects();
+            }
+        }
         const nextStNum = getNextStudentNumber();
         document.getElementById('nextSeqBadge').textContent = `رقم التلميذ التالي: #${nextStNum}`;
         document.getElementById('singleStudentNumber').value = nextStNum;
@@ -2158,12 +2369,20 @@
             tBox.innerHTML = teachers.map((u, idx) => {
                 const safePass = (u.plain_pass || '').replace(/'/g, "\\'");
                 const safeName = (u.full_name || '').replace(/'/g, "\\'");
+                const safeUser = (u.username || '').replace(/'/g, "\\'");
+                const assignedList = getAssignedClassesForTeacher(u);
+                const assignedHtml = assignedList.length
+                    ? `<div class="teacher-assigned-pills">${assignedList.map(c => `<span class="tag tag-blue">🎓 ${c}</span>`).join('')}</div>`
+                    : `<div class="teacher-assigned-pills"><span class="tag tag-gray">لم تُحدّد صفوف بعد</span></div>`;
+
                 return `<div class="compact-row ${u.status === 'pending' ? 'is-pending' : ''}">
-                    <div class="row-info">
+                    <div class="row-info" style="flex:1;">
                         <span class="row-name">${idx + 1}. ${u.full_name} ${u.status === 'pending' ? '<span class="tag tag-red">⏳ جديد</span>' : ''}</span>
                         <span class="row-creds">اليوزر: <span class="code-pill">${u.username}</span>${isAdmin && u.plain_pass ? ` | الباس: <span class="code-pill">${u.plain_pass}</span>` : ''}</span>
+                        ${assignedHtml}
                     </div>
                     <div class="row-actions">
+                        ${isAdmin ? `<button type="button" class="btn-xs btn-file" style="margin:0;" onclick="editTeacherClassesByAdmin(${u.id}, '${safeUser}', '${safeName}')">📚 الصفوف</button>` : ''}
                         ${allowPassBtn ? `<button type="button" class="btn-xs btn-pass" onclick="changeUserPassword(${u.id}, '${safeName}', '${safePass}')">🔑 باس</button>` : ''}
                         ${u.status === 'pending' && isAdmin ? `<button class="btn-xs btn-done is-done" onclick="approveUser(${u.id})">✔️ تفعيل</button>` : ''}
                         <button class="btn-xs btn-del" onclick="deleteUser(${u.id}, '${safeName}')">حذف</button>

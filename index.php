@@ -227,4 +227,354 @@
             <div id="generatedStudentsResultTeacher" class="generated-credentials-box hidden"></div>
         </div>
         <details style="background:#fff; padding:0.9rem; border-radius:8px; border:1px solid #cbd5e1;">
-            <summary style="cursor:pointer; font-weight:700; color:var(--
+            <summary style="cursor:pointer; font-weight:700; color:var(--primary);">📋 قائمة التلاميذ</summary>
+            <div id="teacherStudentsList" style="margin-top:0.8rem;"></div>
+        </details>
+    </div>
+
+    <div id="staffPublishPanel" class="notebook-card hidden">
+        <div class="notebook-watermark"><span>📷 مفكرة معهد الجنوب</span><span>إضافة واجب جديد</span></div>
+        <h2>📸 نشر درس أو واجب جديد (<strong id="staffDisplayName"></strong>)</h2>
+        <form id="taskForm" enctype="multipart/form-data">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>الصف / المستوى</label>
+                    <div class="input-with-add">
+                        <select name="class_level" id="teacherClassSelect" required></select>
+                        <button type="button" class="btn-plus" onclick="addCustomFilter('class_level')">+ صف</button>
+                    </div>
+                </div>
+                <div class="form-group"><label>اسم المادة</label><input type="text" name="subject_name" required></div>
+                <div class="form-group">
+                    <label>نوع المهمة</label>
+                    <div class="input-with-add">
+                        <select name="task_type" id="teacherTypeSelect" required></select>
+                        <button type="button" class="btn-plus" onclick="addCustomFilter('task_type')">+ نوع</button>
+                    </div>
+                </div>
+                <div class="form-group"><label>تاريخ التسليم</label><input type="date" name="due_date" required></div>
+            </div>
+            <div class="form-grid">
+                <div class="form-group"><label>📸 رفع صورة أو ملف</label><input type="file" name="task_file"></div>
+                <div class="form-group"><label>🔗 رابط خارجي (اختياري)</label><input type="url" name="attachment_url"></div>
+            </div>
+            <div class="form-group" style="margin-bottom:1rem;"><label>تفاصيل الواجب</label><textarea name="description" rows="3" required></textarea></div>
+            <button type="submit" class="btn-submit" id="btnPublish">📸 حفظ ونشر</button>
+        </form>
+    </div>
+
+    <div id="agendaCard" class="notebook-card hidden">
+        <div class="notebook-watermark"><span>📷 مفكرة معهد الجنوب</span><span>سجل الدروس</span></div>
+        <h2 id="listHeading">📋 صفحات المفكرة</h2>
+        <div id="studentLockedClassBanner" class="student-class-banner hidden">
+            <strong>🎓 صفك المسجّل: <span id="studentClassBadgeText" style="background:#065f46; color:white; padding:0.15rem 0.65rem; border-radius:20px;"></span></strong>
+        </div>
+        <div id="studentChooseClassBox" class="student-choose-class-box hidden">
+            <h3 style="color:#92400e; margin-bottom:0.5rem;">🎓 اختر صفك الدراسي:</h3>
+            <div style="max-width:340px; margin:0 auto; display:flex; gap:0.5rem;">
+                <select id="studentFirstClassSelect"></select>
+                <button type="button" class="btn-submit" style="width:auto;" onclick="confirmStudentOwnClass()">✔️ تثبيت</button>
+            </div>
+        </div>
+        <div class="filters" id="filtersRow">
+            <select id="filterClass"><option value="all">جميع الصفوف</option></select>
+            <select id="filterType"><option value="all">جميع التصنيفات</option></select>
+            <input type="text" id="filterSubject" placeholder="🔍 ابحث باسم المادة...">
+            <input type="date" id="filterDate">
+        </div>
+        <div id="taskList" class="task-list"></div>
+    </div>
+</div>
+
+<script>
+    let currentUser = null;
+    let tasksData = [];
+    let filtersData = { classes: [], types: [] };
+    let completedIds = JSON.parse(localStorage.getItem('instituteCompletedTasks')) || [];
+
+    const authBox = document.getElementById('authBox');
+    const adminPanel = document.getElementById('adminPanel');
+    const teacherStudentsPanel = document.getElementById('teacherStudentsPanel');
+    const staffPublishPanel = document.getElementById('staffPublishPanel');
+    const agendaCard = document.getElementById('agendaCard');
+    const loggedUserBar = document.getElementById('loggedUserBar');
+
+    async function loadDynamicFilters(selectAfterAdd = null) {
+        try {
+            const res = await fetch('api.php?action=get_filters', { credentials: 'same-origin' });
+            const data = await res.json();
+            if (data.status === 'success') {
+                filtersData = data;
+                populateFilterSelects(selectAfterAdd);
+            }
+        } catch (e) {}
+    }
+
+    function populateFilterSelects(selectAfterAdd = null) {
+        const classOptionsHtml = filtersData.classes.map(c => `<option value="${c.filter_value}">${c.filter_value}</option>`).join('');
+        const tClassSel = document.getElementById('teacherClassSelect');
+        tClassSel.innerHTML = classOptionsHtml;
+        if (selectAfterAdd && selectAfterAdd.category === 'class_level') tClassSel.value = selectAfterAdd.value;
+
+        const optionalClassHtml = '<option value="none">— بدون تحديد فئة الآن —</option>' + classOptionsHtml;
+        document.getElementById('adminQuickStudentClass').innerHTML = optionalClassHtml;
+        document.getElementById('teacherQuickStudentClass').innerHTML = optionalClassHtml;
+        document.getElementById('studentFirstClassSelect').innerHTML = classOptionsHtml;
+
+        const tTypeSel = document.getElementById('teacherTypeSelect');
+        tTypeSel.innerHTML = filtersData.types.map(t => `<option value="${t.filter_value}">${t.filter_value}</option>`).join('');
+        if (selectAfterAdd && selectAfterAdd.category === 'task_type') tTypeSel.value = selectAfterAdd.value;
+
+        document.getElementById('filterClass').innerHTML = '<option value="all">جميع الصفوف</option>' + classOptionsHtml;
+        document.getElementById('filterType').innerHTML = '<option value="all">جميع التصنيفات</option>' + filtersData.types.map(t => `<option value="${t.filter_value}">${t.filter_value}</option>`).join('');
+
+        document.getElementById('adminClassChips').innerHTML = filtersData.classes.map(c => `<span class="filter-chip">${c.filter_value} <button type="button" onclick="deleteFilter(${c.id}, '${c.filter_value}')">×</button></span>`).join('');
+        document.getElementById('adminTypeChips').innerHTML = filtersData.types.map(t => `<span class="filter-chip">${t.filter_value} <button type="button" onclick="deleteFilter(${t.id}, '${t.filter_value}')">×</button></span>`).join('');
+    }
+
+    window.addCustomFilter = async function(category) {
+        const val = prompt(category === 'class_level' ? "اسم الصف الجديد:" : "اسم التصنيف الجديد:");
+        if (!val || !val.trim()) return;
+        const fd = new FormData(); fd.append('action', 'add_filter'); fd.append('filter_category', category); fd.append('filter_value', val.trim());
+        const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
+        const data = await res.json();
+        alert(data.message);
+        if (data.status === 'success') await loadDynamicFilters({ category, value: data.value });
+    };
+
+    window.deleteFilter = async function(id, name) {
+        if (!confirm(`حذف (${name})؟`)) return;
+        const fd = new FormData(); fd.append('action', 'delete_filter'); fd.append('filter_id', id);
+        const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
+        const data = await res.json();
+        if (data.status === 'success') loadDynamicFilters();
+    };
+
+    async function checkSession() {
+        await loadDynamicFilters();
+        try {
+            const res = await fetch('api.php?action=check_session', { credentials: 'same-origin' });
+            const data = await res.json();
+            currentUser = (data.status === 'logged_in') ? data.user : null;
+        } catch (e) { currentUser = null; }
+        routeUserByRole();
+    }
+
+    function routeUserByRole() {
+        const banner = document.getElementById('studentLockedClassBanner');
+        const chooseBox = document.getElementById('studentChooseClassBox');
+        const filterClassEl = document.getElementById('filterClass');
+
+        if (!currentUser) {
+            authBox.classList.remove('hidden'); adminPanel.classList.add('hidden');
+            teacherStudentsPanel.classList.add('hidden'); staffPublishPanel.classList.add('hidden');
+            agendaCard.classList.add('hidden'); loggedUserBar.classList.add('hidden');
+            banner.classList.add('hidden'); chooseBox.classList.add('hidden');
+            document.getElementById('headerStatusDot').textContent = "LOCKED • بوابة الدخول";
+            document.getElementById('headerMainTitle').textContent = "📷 مفكرة معهد الجنوب";
+            document.getElementById('headerSubTitle').textContent = "يرجى تسجيل الدخول للانتقال إلى صفحتك";
+            return;
+        }
+
+        authBox.classList.add('hidden'); loggedUserBar.classList.remove('hidden'); agendaCard.classList.remove('hidden');
+
+        if (currentUser.role === 'admin') {
+            adminPanel.classList.remove('hidden'); teacherStudentsPanel.classList.add('hidden');
+            staffPublishPanel.classList.remove('hidden'); agendaCard.classList.remove('student-card');
+            banner.classList.add('hidden'); chooseBox.classList.add('hidden'); filterClassEl.classList.remove('hidden');
+            document.getElementById('headerStatusDot').textContent = "ADMIN MODE";
+            document.getElementById('headerMainTitle').textContent = "👑 لوحة إدارة معهد الجنوب";
+            document.getElementById('headerRoleBadge').textContent = `👑 ${currentUser.full_name}`;
+            document.getElementById('adminDisplayName').textContent = currentUser.full_name;
+            document.getElementById('staffDisplayName').textContent = currentUser.full_name;
+            document.getElementById('adminNewName').value = currentUser.full_name;
+            document.getElementById('adminNewUser').value = currentUser.username;
+            loadUsersList(); loadTasks();
+        } else if (currentUser.role === 'teacher') {
+            adminPanel.classList.add('hidden'); teacherStudentsPanel.classList.remove('hidden');
+            staffPublishPanel.classList.remove('hidden'); agendaCard.classList.remove('student-card');
+            banner.classList.add('hidden'); chooseBox.classList.add('hidden'); filterClassEl.classList.remove('hidden');
+            document.getElementById('headerStatusDot').textContent = "TEACHER MODE";
+            document.getElementById('headerMainTitle').textContent = "👨‍🏫 بوابة الأساتذة";
+            document.getElementById('headerRoleBadge').textContent = `👨‍🏫 ${currentUser.full_name}`;
+            document.getElementById('staffDisplayName').textContent = currentUser.full_name;
+            loadUsersList(); loadTasks();
+        } else {
+            adminPanel.classList.add('hidden'); teacherStudentsPanel.classList.add('hidden');
+            staffPublishPanel.classList.add('hidden'); agendaCard.classList.add('student-card');
+            filterClassEl.classList.add('hidden');
+            document.getElementById('headerMainTitle').textContent = "🎓 مفكرة التلميذ";
+            if (currentUser.class_level) {
+                chooseBox.classList.add('hidden'); banner.classList.remove('hidden');
+                document.getElementById('studentClassBadgeText').textContent = currentUser.class_level;
+                document.getElementById('headerRoleBadge').textContent = `🎓 ${currentUser.full_name} (${currentUser.class_level})`;
+                document.getElementById('filtersRow').classList.remove('hidden');
+                loadTasks();
+            } else {
+                banner.classList.add('hidden'); chooseBox.classList.remove('hidden');
+                document.getElementById('filtersRow').classList.add('hidden');
+                document.getElementById('headerRoleBadge').textContent = `🎓 ${currentUser.full_name}`;
+            }
+        }
+    }
+
+    window.confirmStudentOwnClass = async function() {
+        const cls = document.getElementById('studentFirstClassSelect').value;
+        const fd = new FormData(); fd.append('action', 'set_student_class'); fd.append('class_level', cls);
+        const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
+        const data = await res.json();
+        if (data.status === 'success') { currentUser.class_level = data.class_level; routeUserByRole(); }
+    };
+
+    window.updateStudentClassByStaff = async function(userId, newClass) {
+        const fd = new FormData(); fd.append('action', 'set_student_class'); fd.append('user_id', userId); fd.append('class_level', newClass);
+        const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
+        const data = await res.json();
+        if (data.status === 'success') loadUsersList();
+    };
+
+    async function handleQuickStudentAdd(formEl, resultBoxId) {
+        const fd = new FormData(formEl); fd.append('action', 'quick_add_students');
+        const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
+        const data = await res.json();
+        if (data.status === 'success') {
+            formEl.reset();
+            const resBox = document.getElementById(resultBoxId);
+            resBox.classList.remove('hidden');
+            const siteUrl = window.location.origin + window.location.pathname;
+            resBox.innerHTML = `<div style="font-weight:800; color:#065f46; margin-bottom:0.5rem;">✅ ${data.message}</div>` +
+                data.created.map(st => {
+                    const wa = encodeURIComponent(`🎓 *مفكرة معهد الجنوب*\nمرحباً *${st.full_name}*\n🔗 ${siteUrl}\n👤 اليوزر: ${st.username}\n🔑 الباسورد: ${st.password}`);
+                    return `<div class="cred-item"><div><strong>🎓 ${st.full_name}</strong><br>اليوزر: <span class="cred-code">${st.username}</span> | الباسورد: <span class="cred-code">${st.password}</span></div><a href="https://wa.me/?text=${wa}" target="_blank" class="btn-copy-wa">📲 واتساب</a></div>`;
+                }).join('');
+            loadUsersList();
+        } else alert(data.message);
+    }
+
+    document.getElementById('quickStudentFormAdmin').addEventListener('submit', e => { e.preventDefault(); handleQuickStudentAdd(e.target, 'generatedStudentsResultAdmin'); });
+    document.getElementById('quickStudentFormTeacher').addEventListener('submit', e => { e.preventDefault(); handleQuickStudentAdd(e.target, 'generatedStudentsResultTeacher'); });
+
+    document.getElementById('tabLogin').addEventListener('click', () => {
+        document.getElementById('tabLogin').classList.add('active'); document.getElementById('tabRegister').classList.remove('active');
+        document.getElementById('loginForm').classList.remove('hidden'); document.getElementById('registerForm').classList.add('hidden');
+    });
+    document.getElementById('tabRegister').addEventListener('click', () => {
+        document.getElementById('tabRegister').classList.add('active'); document.getElementById('tabLogin').classList.remove('active');
+        document.getElementById('registerForm').classList.remove('hidden'); document.getElementById('loginForm').classList.add('hidden');
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const fd = new FormData(e.target); fd.append('action', 'login');
+        const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
+        const data = await res.json();
+        if (data.status === 'success') { currentUser = data.user; e.target.reset(); routeUserByRole(); }
+        else alert(data.message);
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const fd = new FormData(e.target); fd.append('action', 'register_teacher');
+        const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
+        const data = await res.json();
+        alert(data.message);
+        if (data.status === 'pending_approval') { e.target.reset(); document.getElementById('tabLogin').click(); }
+    });
+
+    document.getElementById('btnGlobalLogout').addEventListener('click', async () => {
+        await fetch('api.php?action=logout', { credentials: 'same-origin' });
+        currentUser = null; tasksData = []; routeUserByRole();
+    });
+
+    async function loadUsersList() {
+        const res = await fetch('api.php?action=get_users', { credentials: 'same-origin' });
+        const data = await res.json();
+        const siteUrl = window.location.origin + window.location.pathname;
+        const renderRow = u => {
+            const wa = u.plain_pass ? encodeURIComponent(`🎓 *مفكرة معهد الجنوب*\nمرحباً *${u.full_name}*\n🔗 ${siteUrl}\n👤 اليوزر: ${u.username}\n🔑 الباسورد: ${u.plain_pass}`) : '';
+            const clsSel = u.role === 'student' ? `<select class="inline-class-select" onchange="updateStudentClassByStaff(${u.id}, this.value)"><option value="none">بدون صف</option>${filtersData.classes.map(c => `<option value="${c.filter_value}" ${u.class_level === c.filter_value ? 'selected' : ''}>${c.filter_value}</option>`).join('')}</select>` : '';
+            return `<div class="teacher-row ${u.status}"><div><strong>${u.full_name}</strong><div style="margin-top:0.25rem; display:flex; gap:0.4rem; flex-wrap:wrap;"><span class="status-pill pill-role">${u.role === 'teacher' ? '👨‍🏫 أستاذ' : '🎓 تلميذ'}</span><span style="font-size:0.85rem;">اليوزر: <span class="cred-code">${u.username}</span>${u.plain_pass ? ` | الباسورد: <span class="cred-code">${u.plain_pass}</span>` : ''}</span></div></div><div class="admin-actions">${clsSel}${wa ? `<a href="https://wa.me/?text=${wa}" target="_blank" class="btn-copy-wa">📲 واتساب</a>` : ''}${u.status === 'pending' && currentUser.role === 'admin' ? `<button class="btn-sm btn-approve" onclick="approveUser(${u.id})">✔️ موافقة</button>` : ''}<button class="btn-sm btn-reject" onclick="deleteUser(${u.id}, '${u.full_name}')">🗑️ حذف</button></div></div>`;
+        };
+        const targetId = currentUser.role === 'admin' ? 'usersManagementList' : 'teacherStudentsList';
+        document.getElementById(targetId).innerHTML = (data.status === 'success' && data.users.length) ? data.users.map(renderRow).join('') : '<div class="status-msg">لا يوجد حسابات بعد.</div>';
+    }
+
+    window.approveUser = async id => { const fd = new FormData(); fd.append('action', 'approve_user'); fd.append('user_id', id); const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' }); alert((await res.json()).message); loadUsersList(); };
+    window.deleteUser = async (id, name) => { if (!confirm(`حذف (${name})؟`)) return; const fd = new FormData(); fd.append('action', 'delete_user'); fd.append('user_id', id); const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' }); alert((await res.json()).message); loadUsersList(); loadTasks(); };
+
+    document.getElementById('adminSettingsForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const fd = new FormData(e.target); fd.append('action', 'update_admin_credentials');
+        const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
+        const data = await res.json(); alert(data.message);
+        if (data.status === 'success') checkSession();
+    });
+
+    document.getElementById('taskForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const btn = document.getElementById('btnPublish'); btn.disabled = true; btn.textContent = "⏳ جاري النشر...";
+        const fd = new FormData(e.target); fd.append('action', 'add_task');
+        try {
+            const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
+            const data = await res.json(); alert(data.message);
+            if (data.status === 'success') { e.target.reset(); await loadDynamicFilters(); loadTasks(); }
+        } catch (err) { alert("حدث خطأ."); }
+        finally { btn.disabled = false; btn.textContent = "📸 حفظ ونشر"; }
+    });
+
+    async function loadTasks() {
+        const list = document.getElementById('taskList');
+        list.innerHTML = '<div class="status-msg">جاري التحميل...</div>';
+        try {
+            const res = await fetch('api.php?action=get_tasks', { credentials: 'same-origin' });
+            const data = await res.json();
+            if (data.status === 'success') { tasksData = data.tasks; renderTasks(); }
+            else list.innerHTML = '';
+        } catch (err) { list.innerHTML = '<div class="status-msg">خطأ في الاتصال.</div>'; }
+    }
+
+    ['filterClass', 'filterType', 'filterDate'].forEach(id => document.getElementById(id).addEventListener('change', renderTasks));
+    document.getElementById('filterSubject').addEventListener('input', renderTasks);
+
+    window.toggleComplete = id => {
+        const s = String(id);
+        completedIds = completedIds.includes(s) ? completedIds.filter(x => x !== s) : [...completedIds, s];
+        localStorage.setItem('instituteCompletedTasks', JSON.stringify(completedIds));
+        renderTasks();
+    };
+
+    window.deleteTask = async id => {
+        if (!confirm("حذف هذا الواجب؟")) return;
+        const fd = new FormData(); fd.append('action', 'delete_task'); fd.append('task_id', id);
+        const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
+        if ((await res.json()).status === 'success') loadTasks();
+    };
+
+    function renderTasks() {
+        if (!currentUser) return;
+        const list = document.getElementById('taskList');
+        const isStudent = currentUser.role === 'student';
+        const fClass = isStudent ? currentUser.class_level : document.getElementById('filterClass').value;
+        const fType = document.getElementById('filterType').value;
+        const fSub = document.getElementById('filterSubject').value.trim().toLowerCase();
+        const fDate = document.getElementById('filterDate').value;
+
+        const filtered = tasksData.filter(t => (fClass === 'all' || t.class_level === fClass) && (fType === 'all' || t.task_type === fType) && (!fSub || t.subject_name.toLowerCase().includes(fSub)) && (!fDate || t.due_date === fDate));
+        if (!filtered.length) { list.innerHTML = '<div class="status-msg">لا توجد واجبات حالياً 📭</div>'; return; }
+
+        const isStaff = currentUser.role === 'admin' || currentUser.role === 'teacher';
+        const siteBaseUrl = window.location.origin + window.location.pathname.replace('index.php', '');
+
+        list.innerHTML = filtered.map(task => {
+            const isDone = completedIds.includes(String(task.id));
+            const fullFileUrl = task.file_path ? (siteBaseUrl + task.file_path) : '';
+            const hasImg = task.file_path && /\.(jpg|jpeg|png|webp|gif)$/i.test(task.file_path);
+            const waText = encodeURIComponent(`📷 *مفكرة معهد الجنوب - ${task.task_type}*\n🎓 الصف: ${task.class_level}\n📚 المادة: ${task.subject_name}\n📅 الموعد: ${task.due_date}\n📝 ${task.description}`);
+            return `<div class="task-item ${isDone && !isStaff ? 'completed' : ''}"><div class="task-content"><div class="polaroid-stamp">📷 مفكرة معهد الجنوب</div><div class="task-header"><span class="badge badge-type">${task.task_type}</span><span class="badge badge-grade">${task.class_level}</span><span class="task-title">${task.subject_name}</span></div><p class="task-desc">${task.description}</p><div class="attachments-box">${task.file_path ? (hasImg ? `<a href="${task.file_path}" target="_blank" class="polaroid-frame"><img src="${task.file_path}"><div class="polaroid-caption">📷 اضغط للتكبير</div></a>` : `<a href="${task.file_path}" target="_blank" class="attachment-link attachment-file">📄 ${task.file_name || 'مرفق'}</a>`) : ''}${task.attachment_url ? `<a href="${task.attachment_url}" target="_blank" class="attachment-link">🔗 رابط خارجي</a>` : ''}</div><div class="task-meta"><span>📅 ${task.due_date}</span><span>👨‍🏫 ${task.teacher_name}</span></div></div><div class="task-actions">${!isStaff ? `<button class="btn-action btn-check ${isDone ? 'done' : ''}" onclick="toggleComplete(${task.id})">${isDone ? '✔️ تم' : '⬜ منجز'}</button>` : ''}<a href="https://wa.me/?text=${waText}" target="_blank" class="btn-action btn-wa">📲 واتساب</a>${isStaff ? `<button class="btn-action btn-delete" onclick="deleteTask(${task.id})">🗑️ حذف</button>` : ''}</div></div>`;
+        }).join('');
+    }
+
+    checkSession();
+</script>
+</body>
+</html>

@@ -245,7 +245,6 @@
             margin-bottom: 0.2rem; display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; flex-wrap: wrap;
         }
 
-        /* Compact Floating + Button & Mini Composer Popover */
         .fab-compose-btn {
             position: absolute;
             bottom: 16px;
@@ -1109,13 +1108,19 @@
         localStorage.setItem(getStudentStorageKey('instituteStudentSubjects'), JSON.stringify(list));
     }
 
-    function getSeenTaskIdsForStudent() {
-        try { return JSON.parse(localStorage.getItem(getStudentStorageKey('instituteSeenTasks'))) || []; }
-        catch (e) { return []; }
+    function isTaskUnreadForStudent(task) {
+        if (typeof task.is_unread !== 'undefined' && task.is_unread !== null) {
+            return Number(task.is_unread) === 1;
+        }
+        const key = `${currentUser ? (currentUser.id || currentUser.username) : 'guest'}_${task.id}`;
+        return !recordedTaskViews.includes(key);
     }
 
-    function saveSeenTaskIdsForStudent(ids) {
-        localStorage.setItem(getStudentStorageKey('instituteSeenTasks'), JSON.stringify([...new Set(ids.map(String))]));
+    function setTaskReadLocally(taskId) {
+        const target = tasksData.find(t => String(t.id) === String(taskId));
+        if (target) {
+            target.is_unread = 0;
+        }
     }
 
     function syncStudentSubjectsAndNotifications(tasks) {
@@ -1127,11 +1132,6 @@
             if (subj) subjectSet.add(subj);
         });
         saveStudentSubjects(Array.from(subjectSet));
-
-        const seenIds = getSeenTaskIdsForStudent();
-        if (seenIds.length === 0 && tasks.length > 0) {
-            saveSeenTaskIdsForStudent(tasks.map(t => String(t.id)));
-        }
     }
 
     function renderTeacherSubjectSuggestions() {
@@ -1458,22 +1458,24 @@
         renderTasks();
     };
 
-    window.markTaskReadForStudent = function(taskId) {
+    window.markTaskReadForStudent = async function(taskId) {
         if (!currentUser || currentUser.role !== 'student') return;
-        const seen = getSeenTaskIdsForStudent();
-        if (!seen.includes(String(taskId))) {
-            seen.push(String(taskId));
-            saveSeenTaskIdsForStudent(seen);
-            renderStudentCategoriesBar();
-            renderTasks();
-        }
-    };
-
-    window.markAllStudentTasksRead = function() {
-        if (!currentUser || currentUser.role !== 'student') return;
-        saveSeenTaskIdsForStudent(tasksData.map(t => String(t.id)));
+        setTaskReadLocally(taskId);
         renderStudentCategoriesBar();
         renderTasks();
+        await recordStudentView(taskId);
+    };
+
+    window.markAllStudentTasksRead = async function() {
+        if (!currentUser || currentUser.role !== 'student') return;
+        const classTasks = tasksData.filter(t => t.class_level === currentUser.class_level);
+        const unread = classTasks.filter(t => isTaskUnreadForStudent(t));
+        classTasks.forEach(t => { t.is_unread = 0; });
+        renderStudentCategoriesBar();
+        renderTasks();
+        for (const t of unread) {
+            await recordStudentView(t.id);
+        }
     };
 
     function renderStudentCategoriesBar() {
@@ -1488,9 +1490,8 @@
         }
 
         const subjects = getSavedStudentSubjects();
-        const seenIds = getSeenTaskIdsForStudent();
         const classTasks = tasksData.filter(t => t.class_level === currentUser.class_level);
-        const unreadTasks = classTasks.filter(t => !seenIds.includes(String(t.id)));
+        const unreadTasks = classTasks.filter(t => isTaskUnreadForStudent(t));
 
         if (unreadTasks.length > 0) {
             banner.classList.remove('hidden');
@@ -2210,11 +2211,14 @@
     async function recordStudentView(taskId) {
         if (!currentUser || currentUser.role !== 'student') return;
         const key = `${currentUser.id || currentUser.username}_${taskId}`;
-        if (recordedTaskViews.includes(key)) return;
-        recordedTaskViews.push(key);
-        localStorage.setItem('instituteRecordedTaskViews', JSON.stringify(recordedTaskViews));
+        if (!recordedTaskViews.includes(key)) {
+            recordedTaskViews.push(key);
+            localStorage.setItem('instituteRecordedTaskViews', JSON.stringify(recordedTaskViews));
+        }
         try {
-            const fd = new FormData(); fd.append('action', 'mark_task_seen'); fd.append('task_id', taskId);
+            const fd = new FormData();
+            fd.append('action', 'mark_task_seen');
+            fd.append('task_id', taskId);
             await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
         } catch (e) {}
     }
@@ -2257,7 +2261,7 @@
                     renderStudentCategoriesBar();
                     if (silent && nextMaxId > prevMaxId) {
                         const newestTask = tasksData.find(x => Number(x.id) === nextMaxId);
-                        if (newestTask && newestTask.class_level === currentUser.class_level) {
+                        if (newestTask && newestTask.class_level === currentUser.class_level && isTaskUnreadForStudent(newestTask)) {
                             document.getElementById('studentNewAlertBanner').classList.remove('hidden');
                         }
                     }
@@ -2296,7 +2300,6 @@
         const fType = document.getElementById('filterType').value;
         const fSub = document.getElementById('filterSubject').value.trim().toLowerCase();
         const fDate = document.getElementById('filterDate').value;
-        const seenIds = getSeenTaskIdsForStudent();
 
         const filtered = tasksData.filter(t =>
             (!fClass || t.class_level === fClass) &&
@@ -2309,17 +2312,21 @@
         counterBadge.textContent = `${filtered.length} منشور`;
         if (!filtered.length) { list.innerHTML = '<div class="empty-state">لا توجد واجبات أو دروس مطابقة حالياً 📭</div>'; return; }
 
-        filtered.forEach(t => recordStudentView(t.id));
+        filtered.forEach(t => {
+            if (isTaskUnreadForStudent(t)) {
+                recordStudentView(t.id);
+            }
+        });
 
         list.innerHTML = filtered.map(task => {
             const isDone = completedIds.includes(String(task.id));
-            const isUnread = !seenIds.includes(String(task.id));
+            const isUnread = isTaskUnreadForStudent(task);
             const hasImg = task.file_path && /\.(jpg|jpeg|png|webp|gif)$/i.test(task.file_path);
             const isExam = task.task_type.includes('امتحان');
             const sentTime = task.created_at ? task.created_at.slice(0, 16) : '';
             const waText = encodeURIComponent(`📚 *معهد الجنوب - ${task.task_type}*\n🎓 الاختصاص: ${task.class_level}\n📖 المادة: ${task.subject_name}\n📅 الموعد: ${task.due_date}\n📝 ${task.description}`);
 
-            return `<div class="task-card ${isExam ? 'is-exam' : ''} ${isDone ? 'completed' : ''} ${isUnread ? 'is-unread-student' : ''}" onclick="recordStudentView(${task.id}); markTaskReadForStudent(${task.id})">
+            return `<div class="task-card ${isExam ? 'is-exam' : ''} ${isDone ? 'completed' : ''} ${isUnread ? 'is-unread-student' : ''}" onclick="markTaskReadForStudent(${task.id})">
                 <div class="task-top">
                     <div class="tags">
                         ${isUnread ? '<span class="tag tag-new-alert">🔔 جديد</span>' : ''}

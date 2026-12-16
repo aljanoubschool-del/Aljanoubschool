@@ -103,7 +103,6 @@
         .card-title { font-size: 0.92rem; font-weight: 800; color: var(--text); }
         .stats-pill { font-size: 0.68rem; font-weight: 700; background: #f0f2f5; color: var(--muted); padding: 0.15rem 0.55rem; border-radius: 20px; }
 
-        /* Full-Height Staff Messaging Stream Layout */
         .wa-chat-shell {
             display: grid;
             grid-template-columns: 295px 1fr;
@@ -115,6 +114,9 @@
             flex: 1 1 auto;
             min-height: calc(100dvh - 66px);
             height: calc(100dvh - 66px);
+        }
+        .wa-chat-shell.student-chat-only {
+            grid-template-columns: 1fr;
         }
         .wa-sidebar {
             background: #fff;
@@ -233,6 +235,8 @@
             box-shadow: 0 1px 2px rgba(11, 20, 26, 0.13);
             border: 1px solid rgba(0,0,0,0.04);
             position: relative;
+            cursor: pointer;
+            transition: background 0.15s ease;
         }
         .wa-bubble.own-msg {
             align-self: flex-end;
@@ -240,9 +244,21 @@
             border-radius: 12px 0 12px 12px;
         }
         .wa-bubble.is-exam { border-right: 4px solid var(--danger); }
+        .wa-bubble.is-unread-bubble {
+            background: #f0fdf4;
+            box-shadow: 0 2px 8px rgba(22, 163, 74, 0.16);
+        }
+        .wa-bubble.completed-bubble { opacity: 0.65; }
         .wa-bubble-sender {
             font-size: 0.72rem; font-weight: 800; color: var(--primary);
             margin-bottom: 0.2rem; display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; flex-wrap: wrap;
+        }
+
+        .student-chat-toolbar {
+            background: rgba(255, 255, 255, 0.92);
+            border-bottom: 1px solid #d1d7db;
+            padding: 0.45rem 0.7rem;
+            flex-shrink: 0;
         }
 
         .fab-compose-btn {
@@ -318,15 +334,19 @@
         }
 
         @media (max-width: 720px) {
-            .wa-chat-shell {
+            .wa-chat-shell:not(.student-chat-only) {
                 grid-template-columns: 1fr;
+                min-height: calc(100dvh - 62px);
+                height: calc(100dvh - 62px);
+            }
+            .wa-chat-shell.student-chat-only {
                 min-height: calc(100dvh - 62px);
                 height: calc(100dvh - 62px);
             }
             .wa-sidebar { height: 100%; }
             .wa-main-pane { height: 100%; }
-            .wa-chat-shell.mobile-room-open .wa-sidebar { display: none; }
-            .wa-chat-shell:not(.mobile-room-open) .wa-main-pane { display: none; }
+            .wa-chat-shell:not(.student-chat-only).mobile-room-open .wa-sidebar { display: none; }
+            .wa-chat-shell:not(.student-chat-only):not(.mobile-room-open) .wa-main-pane { display: none; }
             .wa-back-mobile { display: inline-flex; align-items: center; }
             .wa-bubble { max-width: 95%; }
         }
@@ -370,13 +390,13 @@
             border: 1px solid #86efac;
             color: #064e3b;
             border-radius: 10px;
-            padding: 0.5rem 0.7rem;
-            margin-bottom: 0.65rem;
+            padding: 0.42rem 0.65rem;
+            margin-bottom: 0.45rem;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 0.5rem;
-            font-size: 0.76rem;
+            font-size: 0.73rem;
             font-weight: 800;
         }
         .btn-mark-all-read {
@@ -384,8 +404,8 @@
             color: #fff;
             border: none;
             border-radius: 7px;
-            padding: 0.22rem 0.6rem;
-            font-size: 0.69rem;
+            padding: 0.2rem 0.55rem;
+            font-size: 0.68rem;
             font-weight: 700;
             cursor: pointer;
             white-space: nowrap;
@@ -393,10 +413,10 @@
 
         .subject-categories-bar {
             display: flex;
-            gap: 0.35rem;
+            gap: 0.32rem;
             overflow-x: auto;
-            padding-bottom: 0.35rem;
-            margin-bottom: 0.65rem;
+            padding-bottom: 0.25rem;
+            margin-bottom: 0.4rem;
             scrollbar-width: thin;
         }
         .subject-cat-btn {
@@ -404,26 +424,25 @@
             color: var(--text);
             border: 1px solid #cbd5e1;
             border-radius: 20px;
-            padding: 0.28rem 0.7rem;
-            font-size: 0.74rem;
+            padding: 0.22rem 0.62rem;
+            font-size: 0.71rem;
             font-weight: 800;
             cursor: pointer;
             white-space: nowrap;
             display: inline-flex;
             align-items: center;
-            gap: 0.35rem;
+            gap: 0.3rem;
             transition: all 0.14s ease;
         }
         .subject-cat-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
         .subject-cat-btn.has-alert { border-color: var(--danger); background: #fef2f2; }
         .subject-cat-btn.active.has-alert { background: var(--primary); border-color: var(--warning); }
-        .cat-count-sub { font-size: 0.65rem; opacity: 0.75; }
-        .cat-alert-badge { background: var(--danger); color: #fff; font-size: 0.64rem; font-weight: 800; padding: 0.02rem 0.4rem; border-radius: 10px; }
+        .cat-count-sub { font-size: 0.64rem; opacity: 0.75; }
+        .cat-alert-badge { background: var(--danger); color: #fff; font-size: 0.62rem; font-weight: 800; padding: 0.02rem 0.38rem; border-radius: 10px; }
 
         .tag-new-alert { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
-        .task-card.is-unread-student { background: #f0fdf4; border-left: 3px solid var(--wa-teal); }
 
-        .filters-compact { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-bottom: 0.65rem; }
+        .filters-compact { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; }
         input, select, textarea {
             width: 100%; height: 34px; padding: 0.2rem 0.55rem;
             border: 1px solid #cbd5e1; border-radius: 8px;
@@ -558,13 +577,6 @@
             border-top: 1px solid #e2e8f0; text-align: center; font-size: 0.66rem; color: var(--muted); font-weight: 600;
         }
 
-        .task-card {
-            background: #fff; border: 1px solid var(--border); border-right: 4px solid var(--wa-teal);
-            border-radius: 10px; padding: 0.7rem 0.8rem; margin-bottom: 0.55rem;
-        }
-        .task-card.is-exam { border-right-color: var(--danger); }
-        .task-card.completed { opacity: 0.55; background: #f8fafc; }
-        .task-top { display: flex; justify-content: space-between; align-items: center; gap: 0.3rem; margin-bottom: 0.25rem; flex-wrap: wrap; }
         .tags { display: flex; gap: 0.25rem; flex-wrap: wrap; align-items: center; }
         .tag { padding: 0.06rem 0.42rem; border-radius: 12px; font-size: 0.65rem; font-weight: 700; }
         .tag-blue { background: #e0f2fe; color: #0369a1; }
@@ -628,7 +640,6 @@
         .cred-result { background: #ecfdf5; border: 1px solid #a7f3d0; padding: 0.5rem; border-radius: 8px; margin-top: 0.55rem; }
         .chip { display: inline-flex; align-items: center; gap: 0.25rem; background: #f1f5f9; padding: 0.2rem 0.55rem; border-radius: 12px; font-size: 0.72rem; font-weight: 700; margin: 0.15rem; border: 1px solid #e2e8f0; }
         .chip button { border: none; background: none; color: var(--danger); font-weight: 800; cursor: pointer; font-size: 0.85rem; }
-        .banner-student { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 0.45rem 0.7rem; border-radius: 8px; margin-bottom: 0.65rem; font-size: 0.78rem; font-weight: 700; }
         .empty-state { text-align: center; padding: 1rem 0.5rem; color: var(--muted); font-size: 0.76rem; }
         .hidden { display: none !important; }
 
@@ -826,36 +837,43 @@
             </section>
         </div>
 
-        <!-- Student Agenda View -->
-        <div id="studentAgendaCard" class="card hidden" style="flex:1 1 auto; margin-bottom:0;">
-            <div class="card-header">
-                <span class="card-title" id="listHeading">📋 موادك ودروسك</span>
-                <span class="stats-pill" id="tasksCounterBadge">0 منشور</span>
-            </div>
-
-            <div id="studentLockedClassBanner" class="banner-student hidden">🎓 اختصاصك / صفك: <span id="studentClassBadgeText"></span></div>
-            <div id="studentChooseClassBox" class="card hidden" style="background:#fffbeb; border-color:#fde68a; text-align:center;">
-                <p style="font-weight:700; color:#92400e; margin-bottom:0.45rem; font-size:0.8rem;">🎓 اختر اختصاصك / صفك الدراسي لعرض دروسك:</p>
-                <div style="max-width:260px; margin:0 auto; display:flex; gap:0.35rem;">
-                    <select id="studentFirstClassSelect"></select>
-                    <button type="button" class="btn-compact btn-primary" onclick="confirmStudentOwnClass()">تثبيت</button>
+        <!-- Student Chat-Style Stream View -->
+        <div id="studentAgendaCard" class="wa-chat-shell student-chat-only hidden">
+            <section class="wa-main-pane">
+                <div class="wa-room-header">
+                    <div class="wa-room-info">
+                        <div>
+                            <div class="wa-room-title" id="listHeading">📋 موادك ودروسك • <span id="studentClassBadgeText"></span></div>
+                            <div class="wa-room-sub" id="tasksCounterBadge">0 منشور</div>
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-            <div id="studentNewAlertBanner" class="student-notif-banner hidden">
-                <span id="studentNewAlertText">🔔 وصلك منشورات جديدة!</span>
-                <button type="button" class="btn-mark-all-read" onclick="markAllStudentTasksRead()">تم الاطلاع</button>
-            </div>
+                <div id="studentChooseClassBox" class="card hidden" style="background:#fffbeb; border-color:#fde68a; text-align:center; margin:0.6rem;">
+                    <p style="font-weight:700; color:#92400e; margin-bottom:0.45rem; font-size:0.8rem;">🎓 اختر اختصاصك / صفك الدراسي لعرض دروسك:</p>
+                    <div style="max-width:260px; margin:0 auto; display:flex; gap:0.35rem;">
+                        <select id="studentFirstClassSelect"></select>
+                        <button type="button" class="btn-compact btn-primary" onclick="confirmStudentOwnClass()">تثبيت</button>
+                    </div>
+                </div>
 
-            <div id="studentSubjectsBar" class="subject-categories-bar hidden"></div>
+                <div class="student-chat-toolbar" id="studentChatToolbar">
+                    <div id="studentNewAlertBanner" class="student-notif-banner hidden">
+                        <span id="studentNewAlertText">🔔 وصلك منشورات جديدة!</span>
+                        <button type="button" class="btn-mark-all-read" onclick="markAllStudentTasksRead()">تم الاطلاع</button>
+                    </div>
 
-            <div class="filters-compact" id="studentFiltersRow">
-                <select id="filterType"><option value="all">كل التصنيفات</option></select>
-                <input type="text" onfocus="(this.type='date')" onblur="if(!this.value)this.type='text'" id="filterDate" placeholder="📅 التاريخ">
-                <input type="text" id="filterSubject" style="grid-column: span 2;" placeholder="🔍 ابحث باسم المادة أو الكلمة...">
-            </div>
+                    <div id="studentSubjectsBar" class="subject-categories-bar hidden"></div>
 
-            <div id="taskList"></div>
+                    <div class="filters-compact" id="studentFiltersRow">
+                        <select id="filterType"><option value="all">كل التصنيفات</option></select>
+                        <input type="text" onfocus="(this.type='date')" onblur="if(!this.value)this.type='text'" id="filterDate" placeholder="📅 التاريخ">
+                        <input type="text" id="filterSubject" style="grid-column: span 2;" placeholder="🔍 ابحث باسم المادة أو الإعلان...">
+                    </div>
+                </div>
+
+                <div class="wa-messages-area" id="taskList" style="padding-bottom:1.2rem;"></div>
+            </section>
         </div>
     </div>
 
@@ -1108,7 +1126,7 @@
         localStorage.setItem(getStudentStorageKey('instituteStudentSubjects'), JSON.stringify(list));
     }
 
-    function isTaskUnreadForStudent(task) {
+    function isTaskUnread(task) {
         if (typeof task.is_unread !== 'undefined' && task.is_unread !== null) {
             return Number(task.is_unread) === 1;
         }
@@ -1237,6 +1255,15 @@
         return getTaskRoomKey(task) === roomKey;
     }
 
+    window.markStaffBubbleRead = async function(taskId) {
+        if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) return;
+        const target = tasksData.find(t => String(t.id) === String(taskId));
+        if (!target || !isTaskUnread(target)) return;
+        setTaskReadLocally(taskId);
+        renderWhatsAppChat();
+        await recordUserView(taskId);
+    };
+
     function renderWhatsAppChat() {
         if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) return;
         const isTeacher = currentUser.role === 'teacher';
@@ -1248,23 +1275,27 @@
             ? tasksData.filter(t => t.teacher_name === currentUser.full_name)
             : tasksData;
 
-        document.getElementById('waTotalMsgBadge').textContent = `${visibleTasks.length} منشور`;
+        const unreadCount = visibleTasks.filter(t => isTaskUnread(t)).length;
+        document.getElementById('waTotalMsgBadge').textContent = unreadCount > 0
+            ? `${visibleTasks.length} (${unreadCount} جديد)`
+            : `${visibleTasks.length} منشور`;
+
         const roomsListEl = document.getElementById('waChatRoomsList');
 
         const classMap = {};
         if (isAdmin) {
             filtersData.classes.forEach(c => {
                 const clsName = (c.filter_value || '').trim();
-                if (clsName) classMap[clsName] = { className: clsName, subjects: {}, total: 0 };
+                if (clsName) classMap[clsName] = { className: clsName, subjects: {}, total: 0, unread: 0 };
             });
         } else {
             getTeacherUnlockedRooms().forEach(roomKey => {
                 const parts = roomKey.split(' • ');
                 const clsName = (parts[0] || 'عام').trim();
                 const subjName = (parts[1] || 'عام').trim();
-                if (!classMap[clsName]) classMap[clsName] = { className: clsName, subjects: {}, total: 0 };
+                if (!classMap[clsName]) classMap[clsName] = { className: clsName, subjects: {}, total: 0, unread: 0 };
                 if (!classMap[clsName].subjects[subjName]) {
-                    classMap[clsName].subjects[subjName] = { name: subjName, roomKey: `${clsName} • ${subjName}`, tasks: [] };
+                    classMap[clsName].subjects[subjName] = { name: subjName, roomKey: `${clsName} • ${subjName}`, tasks: [], unread: 0 };
                 }
             });
         }
@@ -1272,12 +1303,17 @@
         visibleTasks.forEach(t => {
             const clsName = (t.class_level || 'عام').trim();
             const subjName = (t.subject_name || 'عام').trim();
-            if (!classMap[clsName]) classMap[clsName] = { className: clsName, subjects: {}, total: 0 };
+            const taskIsUnread = isTaskUnread(t);
+            if (!classMap[clsName]) classMap[clsName] = { className: clsName, subjects: {}, total: 0, unread: 0 };
             if (!classMap[clsName].subjects[subjName]) {
-                classMap[clsName].subjects[subjName] = { name: subjName, roomKey: `${clsName} • ${subjName}`, tasks: [] };
+                classMap[clsName].subjects[subjName] = { name: subjName, roomKey: `${clsName} • ${subjName}`, tasks: [], unread: 0 };
             }
             classMap[clsName].subjects[subjName].tasks.push(t);
             classMap[clsName].total += 1;
+            if (taskIsUnread) {
+                classMap[clsName].unread += 1;
+                classMap[clsName].subjects[subjName].unread += 1;
+            }
         });
 
         const allBtnHtml = `
@@ -1286,7 +1322,7 @@
                 <div class="wa-chat-meta">
                     <div class="wa-chat-top">
                         <span class="wa-chat-name">${isTeacher ? 'منشوراتي' : 'كل الصفوف'}</span>
-                        <span class="wa-unread-pill">${visibleTasks.length}</span>
+                        <span class="wa-unread-pill">${unreadCount > 0 ? `🔔 ${unreadCount}` : visibleTasks.length}</span>
                     </div>
                 </div>
             </div>
@@ -1309,7 +1345,7 @@
                 const isSubjActive = selectedWaRoom === subj.roomKey;
                 return `<div class="class-subj-item ${isSubjActive ? 'active' : ''}" onclick="event.stopPropagation(); selectWaRoom('${subj.roomKey.replace(/'/g, "\\'")}')">
                     <span style="font-size:0.73rem; font-weight:800; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">• ${subj.name}</span>
-                    <span class="wa-unread-pill">${subj.tasks.length}</span>
+                    <span class="wa-unread-pill">${subj.unread > 0 ? `🔔 ${subj.unread}` : subj.tasks.length}</span>
                 </div>`;
             }).join('') : `<div style="padding:0.35rem 1.05rem; font-size:0.68rem; color:var(--muted); background:#fcfcfd; border-bottom:1px solid #f1f5f9;">لا توجد مواد بعد</div>`;
 
@@ -1317,6 +1353,7 @@
                 <div class="class-group-head" onclick="toggleStaffClassExpand('${entry.className.replace(/'/g, "\\'")}')">
                     <span>🎓 ${entry.className}</span>
                     <span style="display:flex; align-items:center; gap:0.3rem;">
+                        ${entry.unread > 0 ? `<span class="cat-alert-badge">🔔 ${entry.unread}</span>` : ''}
                         <span class="badge-count">${entry.total}</span>
                         <span style="font-size:0.68rem; color:var(--muted);">${isExpanded ? '▾' : '▸'}</span>
                     </span>
@@ -1357,6 +1394,7 @@
         msgBox.innerHTML = orderedChronological.map(task => {
             const isOwn = task.teacher_name === currentUser.full_name;
             const isExam = (task.task_type || '').includes('امتحان');
+            const isUnread = isTaskUnread(task);
             const hasImg = task.file_path && /\.(jpg|jpeg|png|webp|gif)$/i.test(task.file_path);
             const sentTime = task.created_at ? task.created_at.slice(0, 16) : '';
             const waText = encodeURIComponent(`📚 *معهد الجنوب - ${task.task_type}*\n🎓 الاختصاص: ${task.class_level}\n📖 المادة: ${task.subject_name}\n📅 الموعد: ${task.due_date}\n📝 ${task.description}`);
@@ -1379,22 +1417,23 @@
                 </div>
             ` : '';
 
-            return `<div class="wa-bubble ${isOwn ? 'own-msg' : ''} ${isExam ? 'is-exam' : ''}">
+            return `<div class="wa-bubble ${isOwn ? 'own-msg' : ''} ${isExam ? 'is-exam' : ''} ${isUnread ? 'is-unread-bubble' : ''}" onclick="markStaffBubbleRead(${task.id})">
                 <div class="wa-bubble-sender">
                     <span>${isAdmin ? `📚 ${task.subject_name}` : `👩‍🏫 ${task.teacher_name}`}</span>
                     <div class="tags">
+                        ${isUnread ? '<span class="tag tag-new-alert">🔔 جديد</span>' : ''}
                         <span class="tag ${isExam ? 'tag-red' : 'tag-blue'}">${task.task_type}</span>
                         <span class="tag tag-gray">${task.class_level} • ${task.subject_name}</span>
                     </div>
                 </div>
                 <div class="task-subject">${task.subject_name} • <span style="font-size:0.7rem; color:var(--muted);">📅 ${task.due_date}</span></div>
                 <div class="task-body">${task.description}</div>
-                ${task.file_path ? (hasImg ? `<a href="${task.file_path}" target="_blank"><img src="${task.file_path}" class="task-img"></a>` : `<a href="${task.file_path}" target="_blank" class="btn-xs btn-file">📄 ${task.file_name || 'تحميل المرفق'}</a>`) : ''}
-                ${task.attachment_url ? `<a href="${task.attachment_url}" target="_blank" class="btn-xs btn-file">🔗 فتح الرابط</a>` : ''}
+                ${task.file_path ? (hasImg ? `<a href="${task.file_path}" target="_blank" onclick="event.stopPropagation(); markStaffBubbleRead(${task.id})"><img src="${task.file_path}" class="task-img"></a>` : `<a href="${task.file_path}" target="_blank" class="btn-xs btn-file" onclick="event.stopPropagation(); markStaffBubbleRead(${task.id})">📄 ${task.file_name || 'تحميل المرفق'}</a>`) : ''}
+                ${task.attachment_url ? `<a href="${task.attachment_url}" target="_blank" class="btn-xs btn-file" onclick="event.stopPropagation(); markStaffBubbleRead(${task.id})">🔗 فتح الرابط</a>` : ''}
                 <div class="task-footer">
                     <span>🕒 ${sentTime}</span>
-                    <div class="task-btns">
-                        <button type="button" class="btn-xs btn-views" onclick="toggleTaskViewers(${task.id})">👁️ (${viewsCount})</button>
+                    <div class="task-btns" onclick="event.stopPropagation()">
+                        <button type="button" class="btn-xs btn-views" onclick="markStaffBubbleRead(${task.id}); toggleTaskViewers(${task.id})">👁️ (${viewsCount})</button>
                         <a href="https://wa.me/?text=${waText}" target="_blank" class="btn-xs btn-wa">📲</a>
                         <button type="button" class="btn-xs btn-del" onclick="deleteTask(${task.id})">حذف</button>
                     </div>
@@ -1460,21 +1499,23 @@
 
     window.markTaskReadForStudent = async function(taskId) {
         if (!currentUser || currentUser.role !== 'student') return;
+        const target = tasksData.find(t => String(t.id) === String(taskId));
+        if (!target || !isTaskUnread(target)) return;
         setTaskReadLocally(taskId);
         renderStudentCategoriesBar();
         renderTasks();
-        await recordStudentView(taskId);
+        await recordUserView(taskId);
     };
 
     window.markAllStudentTasksRead = async function() {
         if (!currentUser || currentUser.role !== 'student') return;
         const classTasks = tasksData.filter(t => t.class_level === currentUser.class_level);
-        const unread = classTasks.filter(t => isTaskUnreadForStudent(t));
+        const unread = classTasks.filter(t => isTaskUnread(t));
         classTasks.forEach(t => { t.is_unread = 0; });
         renderStudentCategoriesBar();
         renderTasks();
         for (const t of unread) {
-            await recordStudentView(t.id);
+            await recordUserView(t.id);
         }
     };
 
@@ -1491,7 +1532,7 @@
 
         const subjects = getSavedStudentSubjects();
         const classTasks = tasksData.filter(t => t.class_level === currentUser.class_level);
-        const unreadTasks = classTasks.filter(t => isTaskUnreadForStudent(t));
+        const unreadTasks = classTasks.filter(t => isTaskUnread(t));
 
         if (unreadTasks.length > 0) {
             banner.classList.remove('hidden');
@@ -1809,8 +1850,8 @@
         const btnAddTypeInPublish = document.getElementById('btnAddTypeInPublish');
         const staffWaShell = document.getElementById('staffWhatsAppShell');
         const studentAgendaCard = document.getElementById('studentAgendaCard');
-        const banner = document.getElementById('studentLockedClassBanner');
         const chooseBox = document.getElementById('studentChooseClassBox');
+        const studentToolbar = document.getElementById('studentChatToolbar');
         const footerCredit = document.getElementById('mainFooterCredit');
 
         selectedStudentCategory = 'all';
@@ -1862,24 +1903,21 @@
             staffWaShell.classList.add('hidden');
             studentAgendaCard.classList.remove('hidden');
             document.getElementById('topSubTitle').textContent = "مفكرة التلميذ";
-            document.getElementById('listHeading').textContent = "📋 موادك ودروسك";
 
             const parsedSelf = parseStudentIdentity(currentUser.full_name);
             const displayStudentBadge = parsedSelf.number ? `🎓 #${parsedSelf.number} ${parsedSelf.cleanName}` : `🎓 ${parsedSelf.cleanName}`;
 
             if (currentUser.class_level) {
                 chooseBox.classList.add('hidden');
-                banner.classList.remove('hidden');
+                studentToolbar.classList.remove('hidden');
                 document.getElementById('studentClassBadgeText').textContent = currentUser.class_level;
                 document.getElementById('headerRoleBadge').textContent = displayStudentBadge;
-                document.getElementById('studentFiltersRow').classList.remove('hidden');
                 renderStudentCategoriesBar();
                 loadTasks();
                 startStudentLivePolling();
             } else {
-                banner.classList.add('hidden');
                 chooseBox.classList.remove('hidden');
-                document.getElementById('studentFiltersRow').classList.add('hidden');
+                studentToolbar.classList.add('hidden');
                 document.getElementById('headerRoleBadge').textContent = displayStudentBadge;
             }
         }
@@ -2208,8 +2246,8 @@
         finally { btn.disabled = false; btn.textContent = "🚀 نشر في المفكرة"; }
     });
 
-    async function recordStudentView(taskId) {
-        if (!currentUser || currentUser.role !== 'student') return;
+    async function recordUserView(taskId) {
+        if (!currentUser) return;
         const key = `${currentUser.id || currentUser.username}_${taskId}`;
         if (!recordedTaskViews.includes(key)) {
             recordedTaskViews.push(key);
@@ -2261,7 +2299,7 @@
                     renderStudentCategoriesBar();
                     if (silent && nextMaxId > prevMaxId) {
                         const newestTask = tasksData.find(x => Number(x.id) === nextMaxId);
-                        if (newestTask && newestTask.class_level === currentUser.class_level && isTaskUnreadForStudent(newestTask)) {
+                        if (newestTask && newestTask.class_level === currentUser.class_level && isTaskUnread(newestTask)) {
                             document.getElementById('studentNewAlertBanner').classList.remove('hidden');
                         }
                     }
@@ -2310,45 +2348,44 @@
         );
 
         counterBadge.textContent = `${filtered.length} منشور`;
-        if (!filtered.length) { list.innerHTML = '<div class="empty-state">لا توجد واجبات أو دروس مطابقة حالياً 📭</div>'; return; }
+        if (!filtered.length) {
+            list.innerHTML = '<div class="empty-state" style="background:rgba(255,255,255,0.85); border-radius:10px;">لا توجد واجبات أو دروس أو إعلانات مطابقة حالياً 📭</div>';
+            return;
+        }
 
-        filtered.forEach(t => {
-            if (isTaskUnreadForStudent(t)) {
-                recordStudentView(t.id);
-            }
-        });
-
-        list.innerHTML = filtered.map(task => {
+        const orderedChronological = [...filtered].reverse();
+        list.innerHTML = orderedChronological.map(task => {
             const isDone = completedIds.includes(String(task.id));
-            const isUnread = isTaskUnreadForStudent(task);
+            const isUnread = isTaskUnread(task);
             const hasImg = task.file_path && /\.(jpg|jpeg|png|webp|gif)$/i.test(task.file_path);
-            const isExam = task.task_type.includes('امتحان');
+            const isExam = (task.task_type || '').includes('امتحان');
             const sentTime = task.created_at ? task.created_at.slice(0, 16) : '';
             const waText = encodeURIComponent(`📚 *معهد الجنوب - ${task.task_type}*\n🎓 الاختصاص: ${task.class_level}\n📖 المادة: ${task.subject_name}\n📅 الموعد: ${task.due_date}\n📝 ${task.description}`);
 
-            return `<div class="task-card ${isExam ? 'is-exam' : ''} ${isDone ? 'completed' : ''} ${isUnread ? 'is-unread-student' : ''}" onclick="markTaskReadForStudent(${task.id})">
-                <div class="task-top">
+            return `<div class="wa-bubble ${isExam ? 'is-exam' : ''} ${isDone ? 'completed-bubble' : ''} ${isUnread ? 'is-unread-bubble' : ''}" onclick="markTaskReadForStudent(${task.id})">
+                <div class="wa-bubble-sender">
+                    <span>👩‍🏫 ${task.teacher_name}</span>
                     <div class="tags">
                         ${isUnread ? '<span class="tag tag-new-alert">🔔 جديد</span>' : ''}
                         <span class="tag ${isExam ? 'tag-red' : 'tag-blue'}">${task.task_type}</span>
-                        <span class="tag tag-gray">${task.class_level}</span>
-                        <span class="tag tag-teacher">👩‍🏫 ${task.teacher_name}</span>
+                        <span class="tag tag-gray">${task.class_level} • ${task.subject_name}</span>
                     </div>
-                    <span style="font-size:0.68rem; font-weight:700; color:var(--muted);">📅 ${task.due_date}</span>
                 </div>
-                <div class="task-subject">${task.subject_name}</div>
+                <div class="task-subject">${task.subject_name} • <span style="font-size:0.7rem; color:var(--muted);">📅 ${task.due_date}</span></div>
                 <div class="task-body">${task.description}</div>
-                ${task.file_path ? (hasImg ? `<a href="${task.file_path}" target="_blank"><img src="${task.file_path}" class="task-img"></a>` : `<a href="${task.file_path}" target="_blank" class="btn-xs btn-file">📄 ${task.file_name || 'تحميل المرفق'}</a>`) : ''}
-                ${task.attachment_url ? `<a href="${task.attachment_url}" target="_blank" class="btn-xs btn-file">🔗 فتح الرابط</a>` : ''}
+                ${task.file_path ? (hasImg ? `<a href="${task.file_path}" target="_blank" onclick="event.stopPropagation(); markTaskReadForStudent(${task.id})"><img src="${task.file_path}" class="task-img"></a>` : `<a href="${task.file_path}" target="_blank" class="btn-xs btn-file" onclick="event.stopPropagation(); markTaskReadForStudent(${task.id})">📄 ${task.file_name || 'تحميل المرفق'}</a>`) : ''}
+                ${task.attachment_url ? `<a href="${task.attachment_url}" target="_blank" class="btn-xs btn-file" onclick="event.stopPropagation(); markTaskReadForStudent(${task.id})">🔗 فتح الرابط</a>` : ''}
                 <div class="task-footer">
                     <span>🕒 نُشر: ${sentTime}</span>
                     <div class="task-btns" onclick="event.stopPropagation()">
-                        <button class="btn-xs btn-done ${isDone ? 'is-done' : ''}" onclick="toggleComplete(${task.id})">${isDone ? '✔️ منجز' : '⬜ إنجاز'}</button>
+                        <button class="btn-xs btn-done ${isDone ? 'is-done' : ''}" onclick="markTaskReadForStudent(${task.id}); toggleComplete(${task.id})">${isDone ? '✔️ منجز' : '⬜ إنجاز'}</button>
                         <a href="https://wa.me/?text=${waText}" target="_blank" class="btn-xs btn-wa">📲 مشاركة</a>
                     </div>
                 </div>
             </div>`;
         }).join('');
+
+        list.scrollTop = list.scrollHeight;
     }
 
     checkSession();

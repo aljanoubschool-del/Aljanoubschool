@@ -227,21 +227,20 @@
         }
 
         .wa-bubble {
-            max-width: 88%;
+            width: 100%;
+            max-width: 680px;
             align-self: flex-start;
             background: var(--wa-bubble-in);
-            border-radius: 0 12px 12px 12px;
-            padding: 0.55rem 0.72rem;
+            border-radius: 10px 0 10px 10px;
+            padding: 0.6rem 0.78rem;
             box-shadow: 0 1px 2px rgba(11, 20, 26, 0.13);
-            border: 1px solid rgba(0,0,0,0.04);
+            border: 1px solid rgba(0,0,0,0.05);
             position: relative;
             cursor: pointer;
             transition: background 0.15s ease;
         }
         .wa-bubble.own-msg {
-            align-self: flex-end;
             background: var(--wa-bubble-out);
-            border-radius: 12px 0 12px 12px;
         }
         .wa-bubble.is-exam { border-right: 4px solid var(--danger); }
         .wa-bubble.is-unread-bubble {
@@ -250,12 +249,12 @@
         }
         .wa-bubble.completed-bubble { opacity: 0.65; }
         .wa-bubble-sender {
-            font-size: 0.72rem; font-weight: 800; color: var(--primary);
-            margin-bottom: 0.2rem; display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; flex-wrap: wrap;
+            font-size: 0.73rem; font-weight: 800; color: var(--primary);
+            margin-bottom: 0.22rem; display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; flex-wrap: wrap;
         }
 
         .student-chat-toolbar {
-            background: rgba(255, 255, 255, 0.92);
+            background: #f8fafc;
             border-bottom: 1px solid #d1d7db;
             padding: 0.45rem 0.7rem;
             flex-shrink: 0;
@@ -348,7 +347,7 @@
             .wa-chat-shell:not(.student-chat-only).mobile-room-open .wa-sidebar { display: none; }
             .wa-chat-shell:not(.student-chat-only):not(.mobile-room-open) .wa-main-pane { display: none; }
             .wa-back-mobile { display: inline-flex; align-items: center; }
-            .wa-bubble { max-width: 95%; }
+            .wa-bubble { max-width: 100%; }
         }
 
         .btn-reuse-last {
@@ -420,7 +419,7 @@
             scrollbar-width: thin;
         }
         .subject-cat-btn {
-            background: #f8fafc;
+            background: #ffffff;
             color: var(--text);
             border: 1px solid #cbd5e1;
             border-radius: 20px;
@@ -584,12 +583,12 @@
         .tag-red { background: #fee2e2; color: #991b1b; }
         .tag-teacher { background: #fef3c7; color: #92400e; }
 
-        .task-subject { font-size: 0.88rem; font-weight: 800; color: var(--text); margin-bottom: 0.18rem; }
-        .task-body { font-size: 0.79rem; color: #1f2937; white-space: pre-line; margin-bottom: 0.4rem; background: rgba(255,255,255,0.65); padding: 0.32rem 0.5rem; border-radius: 6px; }
-        .task-img { max-width: 100%; max-height: 155px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 0.35rem; display: block; }
+        .task-subject { font-size: 0.88rem; font-weight: 800; color: var(--text); margin-bottom: 0.22rem; }
+        .task-body { font-size: 0.8rem; color: #1f2937; white-space: pre-line; margin-bottom: 0.42rem; background: rgba(255,255,255,0.72); padding: 0.36rem 0.52rem; border-radius: 6px; }
+        .task-img { max-width: 100%; max-height: 165px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 0.35rem; display: block; }
         .task-footer {
             display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.3rem;
-            padding-top: 0.3rem; border-top: 1px solid rgba(0,0,0,0.06); font-size: 0.68rem; color: var(--muted);
+            padding-top: 0.32rem; border-top: 1px solid rgba(0,0,0,0.06); font-size: 0.68rem; color: var(--muted);
         }
         .task-btns { display: flex; gap: 0.25rem; flex-wrap: wrap; }
         .btn-xs {
@@ -843,7 +842,7 @@
                 <div class="wa-room-header">
                     <div class="wa-room-info">
                         <div>
-                            <div class="wa-room-title" id="listHeading">📋 موادك ودروسك • <span id="studentClassBadgeText"></span></div>
+                            <div class="wa-room-title" id="listHeading">📋 منشورات الصف • <span id="studentClassBadgeText"></span></div>
                             <div class="wa-room-sub" id="tasksCounterBadge">0 منشور</div>
                         </div>
                     </div>
@@ -1426,7 +1425,7 @@
                         <span class="tag tag-gray">${task.class_level} • ${task.subject_name}</span>
                     </div>
                 </div>
-                <div class="task-subject">${task.subject_name} • <span style="font-size:0.7rem; color:var(--muted);">📅 ${task.due_date}</span></div>
+                <div class="task-subject">${task.task_type} • ${task.subject_name} • <span style="font-size:0.7rem; color:var(--muted);">📅 ${task.due_date}</span></div>
                 <div class="task-body">${task.description}</div>
                 ${task.file_path ? (hasImg ? `<a href="${task.file_path}" target="_blank" onclick="event.stopPropagation(); markStaffBubbleRead(${task.id})"><img src="${task.file_path}" class="task-img"></a>` : `<a href="${task.file_path}" target="_blank" class="btn-xs btn-file" onclick="event.stopPropagation(); markStaffBubbleRead(${task.id})">📄 ${task.file_name || 'تحميل المرفق'}</a>`) : ''}
                 ${task.attachment_url ? `<a href="${task.attachment_url}" target="_blank" class="btn-xs btn-file" onclick="event.stopPropagation(); markStaffBubbleRead(${task.id})">🔗 فتح الرابط</a>` : ''}
@@ -2371,7 +2370,7 @@
                         <span class="tag tag-gray">${task.class_level} • ${task.subject_name}</span>
                     </div>
                 </div>
-                <div class="task-subject">${task.subject_name} • <span style="font-size:0.7rem; color:var(--muted);">📅 ${task.due_date}</span></div>
+                <div class="task-subject">${task.task_type} • ${task.subject_name} • <span style="font-size:0.7rem; color:var(--muted);">📅 ${task.due_date}</span></div>
                 <div class="task-body">${task.description}</div>
                 ${task.file_path ? (hasImg ? `<a href="${task.file_path}" target="_blank" onclick="event.stopPropagation(); markTaskReadForStudent(${task.id})"><img src="${task.file_path}" class="task-img"></a>` : `<a href="${task.file_path}" target="_blank" class="btn-xs btn-file" onclick="event.stopPropagation(); markTaskReadForStudent(${task.id})">📄 ${task.file_name || 'تحميل المرفق'}</a>`) : ''}
                 ${task.attachment_url ? `<a href="${task.attachment_url}" target="_blank" class="btn-xs btn-file" onclick="event.stopPropagation(); markTaskReadForStudent(${task.id})">🔗 فتح الرابط</a>` : ''}

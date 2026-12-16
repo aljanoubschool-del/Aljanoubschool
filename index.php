@@ -7,53 +7,58 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
         :root {
-            --primary: #1b2a4a;
-            --accent: #2563eb;
-            --accent-dark: #1d4ed8;
-            --accent-soft: #eff6ff;
-            --accent-border: #bfdbfe;
-            --bg: #e6ecf2;
+            --primary: #075e54;
+            --primary-dark: #054640;
+            --wa-teal: #128c7e;
+            --wa-green: #25d366;
+            --wa-bubble-in: #ffffff;
+            --wa-bubble-out: #d9fdd3;
+            --wa-bg: #efeae2;
+            --accent: #0284c7;
+            --accent-dark: #0369a1;
+            --accent-soft: #e0f2fe;
+            --accent-border: #bae6fd;
+            --bg: #dadbd3;
             --card: #ffffff;
             --border: #e2e8f0;
-            --text: #1e293b;
-            --muted: #64748b;
-            --success: #10b981;
-            --success-dark: #059669;
-            --danger: #ef4444;
+            --text: #111b21;
+            --muted: #667781;
+            --success: #16a34a;
+            --danger: #dc2626;
             --warning: #f59e0b;
-            --cover-bg: linear-gradient(145deg, #24375c 0%, #162238 100%);
+            --cover-bg: linear-gradient(145deg, #075e54 0%, #053b35 100%);
             --paper: #fffdf8;
             --ruled: #e7eef7;
             --margin-line: #f59e0b;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
-        body { background: var(--bg); color: var(--text); font-size: 13px; line-height: 1.45; padding-bottom: 2.5rem; }
+        body { background: var(--bg); color: var(--text); font-size: 13px; line-height: 1.45; padding-bottom: 1.2rem; }
 
-        .topbar { background: var(--primary); color: #fff; padding: 0.55rem 0.9rem; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
-        .topbar-inner { max-width: 760px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; position: relative; }
+        .topbar { background: var(--primary); color: #fff; padding: 0.55rem 0.9rem; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.14); }
+        .topbar-inner { max-width: 980px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; position: relative; }
         .brand { display: flex; align-items: center; gap: 0.5rem; }
-        .brand-logo { width: 30px; height: 30px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; font-weight: 800; flex-shrink: 0; }
+        .brand-logo { width: 32px; height: 32px; background: var(--wa-green); color: #062e29; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; font-weight: 800; flex-shrink: 0; }
         .brand-title { font-size: 0.95rem; font-weight: 800; line-height: 1.15; }
-        .brand-sub { font-size: 0.65rem; color: rgba(255,255,255,0.75); }
+        .brand-sub { font-size: 0.65rem; color: rgba(255,255,255,0.8); }
 
         .user-controls { display: flex; align-items: center; gap: 0.45rem; position: relative; }
-        .user-badge { background: rgba(255,255,255,0.14); padding: 0.18rem 0.55rem; border-radius: 20px; font-size: 0.7rem; font-weight: 700; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .user-badge { background: rgba(255,255,255,0.16); padding: 0.18rem 0.58rem; border-radius: 20px; font-size: 0.7rem; font-weight: 700; max-width: 155px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .btn-burger {
-            width: 34px; height: 34px; border-radius: 8px;
-            background: rgba(255,255,255,0.14); color: #fff;
-            border: 1px solid rgba(255,255,255,0.2);
+            width: 34px; height: 34px; border-radius: 50%;
+            background: rgba(255,255,255,0.16); color: #fff;
+            border: 1px solid rgba(255,255,255,0.22);
             font-size: 1.15rem; font-weight: 800; line-height: 1;
             display: flex; align-items: center; justify-content: center;
             cursor: pointer; position: relative;
         }
-        .btn-burger.open { background: var(--accent); border-color: var(--accent); }
-        .notif-dot { position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; background: var(--danger); border-radius: 50%; border: 2px solid var(--primary); }
+        .btn-burger.open { background: var(--wa-teal); border-color: #fff; }
+        .notif-dot { position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; background: #ef4444; border-radius: 50%; border: 2px solid var(--primary); }
 
         .dropdown-menu {
-            position: absolute; top: 40px; left: 0; width: 235px;
+            position: absolute; top: 42px; left: 0; width: 245px;
             background: #fff; border-radius: 12px;
-            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
+            box-shadow: 0 12px 30px rgba(17, 27, 33, 0.24);
             border: 1px solid var(--border); padding: 0.35rem; z-index: 200;
         }
         .menu-item {
@@ -62,24 +67,201 @@
             border-radius: 8px; font-size: 0.8rem; font-weight: 700; color: var(--text);
             cursor: pointer; text-align: right; margin-bottom: 0.1rem;
         }
-        .menu-item:hover { background: #f1f5f9; }
-        .menu-item.active { background: var(--accent-soft); color: var(--accent); }
+        .menu-item:hover { background: #f0f2f5; }
+        .menu-item.active { background: #e7f8ee; color: var(--primary-dark); }
         .menu-divider { height: 1px; background: var(--border); margin: 0.3rem 0; }
         .menu-item.danger { color: var(--danger); }
-        .badge-count { background: #e2e8f0; color: var(--primary); font-size: 0.66rem; padding: 0.05rem 0.45rem; border-radius: 10px; font-weight: 800; }
+        .badge-count { background: #e2e8f0; color: var(--text); font-size: 0.66rem; padding: 0.05rem 0.45rem; border-radius: 10px; font-weight: 800; }
         .badge-count.red { background: var(--danger); color: #fff; }
 
-        .container { max-width: 760px; margin: 0.75rem auto 0; padding: 0 0.7rem; }
-        .card { background: var(--card); border-radius: 14px; padding: 0.9rem; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05); border: 1px solid var(--border); margin-bottom: 0.75rem; }
-        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.7rem; padding-bottom: 0.45rem; border-bottom: 1px solid #f1f5f9; gap: 0.4rem; flex-wrap: wrap; }
-        .card-title { font-size: 0.92rem; font-weight: 800; color: var(--primary); }
-        .stats-pill { font-size: 0.68rem; font-weight: 700; background: #f1f5f9; color: var(--muted); padding: 0.15rem 0.5rem; border-radius: 20px; }
+        .container { max-width: 980px; margin: 0.65rem auto 0; padding: 0 0.6rem; }
+        .card { background: var(--card); border-radius: 12px; padding: 0.85rem; box-shadow: 0 2px 10px rgba(17, 27, 33, 0.06); border: 1px solid var(--border); margin-bottom: 0.75rem; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem; padding-bottom: 0.45rem; border-bottom: 1px solid #f0f2f5; gap: 0.4rem; flex-wrap: wrap; }
+        .card-title { font-size: 0.92rem; font-weight: 800; color: var(--text); }
+        .stats-pill { font-size: 0.68rem; font-weight: 700; background: #f0f2f5; color: var(--muted); padding: 0.15rem 0.55rem; border-radius: 20px; }
 
-        /* كاتيكوريز المواد المحفوظة عند التلميذ + إشعارات */
+        /* WhatsApp Staff Chat Layout */
+        .wa-chat-shell {
+            display: grid;
+            grid-template-columns: 270px 1fr;
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 18px rgba(17, 27, 33, 0.12);
+            border: 1px solid #d1d7db;
+            min-height: 74vh;
+        }
+        .wa-sidebar {
+            background: #fff;
+            border-left: 1px solid #e9edef;
+            display: flex;
+            flex-direction: column;
+            max-height: 78vh;
+        }
+        .wa-sidebar-head {
+            background: #f0f2f5;
+            padding: 0.55rem 0.7rem;
+            border-bottom: 1px solid #e9edef;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+        .wa-sidebar-title { font-size: 0.82rem; font-weight: 800; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
+        .wa-chat-list { overflow-y: auto; flex: 1; }
+        .wa-chat-item {
+            padding: 0.6rem 0.7rem;
+            border-bottom: 1px solid #f0f2f5;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            transition: background 0.12s ease;
+        }
+        .wa-chat-item:hover { background: #f5f6f6; }
+        .wa-chat-item.active { background: #e9edef; }
+        .wa-avatar {
+            width: 38px; height: 38px; border-radius: 50%;
+            background: var(--wa-teal); color: #fff;
+            font-weight: 800; font-size: 0.82rem;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .wa-chat-meta { flex: 1; min-width: 0; }
+        .wa-chat-top { display: flex; justify-content: space-between; align-items: center; gap: 0.25rem; }
+        .wa-chat-name { font-size: 0.8rem; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .wa-chat-time { font-size: 0.64rem; color: var(--muted); font-weight: 700; flex-shrink: 0; }
+        .wa-chat-preview { font-size: 0.71rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 0.1rem; }
+        .wa-unread-pill { background: var(--wa-green); color: #062e29; font-size: 0.64rem; font-weight: 800; padding: 0.03rem 0.42rem; border-radius: 10px; }
+
+        .wa-main-pane {
+            display: flex;
+            flex-direction: column;
+            background-color: var(--wa-bg);
+            background-image: radial-gradient(rgba(17, 27, 33, 0.045) 1px, transparent 0);
+            background-size: 18px 18px;
+            max-height: 78vh;
+        }
+        .wa-room-header {
+            background: #f0f2f5;
+            padding: 0.55rem 0.75rem;
+            border-bottom: 1px solid #d1d7db;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+        }
+        .wa-room-info { display: flex; align-items: center; gap: 0.5rem; }
+        .wa-back-mobile {
+            display: none;
+            background: var(--primary); color: #fff; border: none;
+            border-radius: 7px; padding: 0.25rem 0.55rem; font-size: 0.72rem; font-weight: 800; cursor: pointer;
+        }
+        .wa-room-title { font-size: 0.86rem; font-weight: 800; color: var(--text); }
+        .wa-room-sub { font-size: 0.67rem; color: var(--muted); font-weight: 700; }
+
+        .wa-messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0.7rem 0.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+
+        .wa-bubble {
+            max-width: 88%;
+            align-self: flex-start;
+            background: var(--wa-bubble-in);
+            border-radius: 0 12px 12px 12px;
+            padding: 0.55rem 0.72rem;
+            box-shadow: 0 1px 2px rgba(11, 20, 26, 0.13);
+            border: 1px solid rgba(0,0,0,0.04);
+            position: relative;
+        }
+        .wa-bubble.own-msg {
+            align-self: flex-end;
+            background: var(--wa-bubble-out);
+            border-radius: 12px 0 12px 12px;
+        }
+        .wa-bubble.is-exam { border-right: 4px solid var(--danger); }
+        .wa-bubble-sender {
+            font-size: 0.72rem; font-weight: 800; color: var(--primary);
+            margin-bottom: 0.2rem; display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; flex-wrap: wrap;
+        }
+
+        .wa-composer-box {
+            background: #f0f2f5;
+            padding: 0.55rem 0.65rem;
+            border-top: 1px solid #d1d7db;
+        }
+        .wa-composer-top {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.35rem;
+            margin-bottom: 0.4rem;
+        }
+        .wa-composer-bottom {
+            display: flex;
+            gap: 0.4rem;
+            align-items: flex-end;
+        }
+        .wa-send-btn {
+            width: 44px; height: 42px; border-radius: 50%; border: none;
+            background: var(--wa-teal); color: #fff; font-size: 1rem; font-weight: 800;
+            cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+        }
+        .wa-send-btn:hover { background: var(--primary-dark); }
+
+        @media (max-width: 720px) {
+            .wa-chat-shell { grid-template-columns: 1fr; min-height: auto; max-height: none; }
+            .wa-sidebar { max-height: 70vh; }
+            .wa-main-pane { max-height: 78vh; }
+            .wa-chat-shell.mobile-room-open .wa-sidebar { display: none; }
+            .wa-chat-shell:not(.mobile-room-open) .wa-main-pane { display: none; }
+            .wa-back-mobile { display: inline-flex; align-items: center; }
+            .wa-composer-top { grid-template-columns: 1fr 1fr; }
+            .wa-bubble { max-width: 95%; }
+        }
+
+        .btn-reuse-last {
+            background: var(--accent-soft);
+            color: var(--accent-dark);
+            border: 1px solid var(--accent-border);
+            border-radius: 8px;
+            padding: 0.2rem 0.55rem;
+            font-size: 0.69rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .btn-reuse-last:hover { background: #dbeafe; }
+
+        .suggested-subjects-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem;
+            margin-top: 0.28rem;
+        }
+        .subj-quick-chip {
+            background: #fff;
+            color: var(--text);
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 0.08rem 0.48rem;
+            font-size: 0.67rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .subj-quick-chip:hover {
+            background: #e7f8ee;
+            border-color: var(--wa-teal);
+            color: var(--primary-dark);
+        }
+
         .student-notif-banner {
-            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
-            border: 1px solid #93c5fd;
-            color: #1e3a8a;
+            background: linear-gradient(135deg, #e7f8ee 0%, #d1fae5 100%);
+            border: 1px solid #86efac;
+            color: #064e3b;
             border-radius: 10px;
             padding: 0.5rem 0.7rem;
             margin-bottom: 0.65rem;
@@ -91,7 +273,7 @@
             font-weight: 800;
         }
         .btn-mark-all-read {
-            background: #2563eb;
+            background: var(--primary);
             color: #fff;
             border: none;
             border-radius: 7px;
@@ -112,7 +294,7 @@
         }
         .subject-cat-btn {
             background: #f8fafc;
-            color: var(--primary);
+            color: var(--text);
             border: 1px solid #cbd5e1;
             border-radius: 20px;
             padding: 0.28rem 0.7rem;
@@ -125,118 +307,71 @@
             gap: 0.35rem;
             transition: all 0.14s ease;
         }
-        .subject-cat-btn.active {
-            background: var(--primary);
-            color: #fff;
-            border-color: var(--primary);
-        }
-        .subject-cat-btn.has-alert {
-            border-color: var(--danger);
-            background: #fef2f2;
-        }
-        .subject-cat-btn.active.has-alert {
-            background: var(--primary);
-            border-color: var(--warning);
-        }
-        .cat-alert-badge {
-            background: var(--danger);
-            color: #fff;
-            font-size: 0.64rem;
-            font-weight: 800;
-            padding: 0.02rem 0.4rem;
-            border-radius: 10px;
-        }
+        .subject-cat-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .subject-cat-btn.has-alert { border-color: var(--danger); background: #fef2f2; }
+        .subject-cat-btn.active.has-alert { background: var(--primary); border-color: var(--warning); }
+        .cat-count-sub { font-size: 0.65rem; opacity: 0.75; }
+        .cat-alert-badge { background: var(--danger); color: #fff; font-size: 0.64rem; font-weight: 800; padding: 0.02rem 0.4rem; border-radius: 10px; }
 
-        .tag-new-alert {
-            background: #fee2e2;
-            color: #b91c1c;
-            border: 1px solid #fca5a5;
-        }
-        .task-card.is-unread-student {
-            background: #f8fbff;
-            border-left: 3px solid var(--danger);
-        }
+        .tag-new-alert { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+        .task-card.is-unread-student { background: #f0fdf4; border-left: 3px solid var(--wa-teal); }
 
-        .filters-compact { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-bottom: 0.75rem; }
-        .filters-compact.has-teacher-filter .span-full { grid-column: span 2; }
+        .filters-compact { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-bottom: 0.65rem; }
         input, select, textarea {
-            width: 100%; height: 38px; padding: 0.3rem 0.65rem;
-            border: 1px solid #cbd5e1; border-radius: 9px;
-            font-size: 0.8rem; background: #f8fafc; color: var(--text); outline: none;
-            transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+            width: 100%; height: 36px; padding: 0.25rem 0.6rem;
+            border: 1px solid #cbd5e1; border-radius: 8px;
+            font-size: 0.78rem; background: #fff; color: var(--text); outline: none;
         }
-        textarea { height: auto; min-height: 78px; padding: 0.5rem 0.65rem; resize: vertical; }
-        input:focus, select:focus, textarea:focus {
-            background: #fff;
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-        }
+        textarea { height: auto; min-height: 54px; padding: 0.42rem 0.6rem; resize: vertical; }
+        input:focus, select:focus, textarea:focus { border-color: var(--wa-teal); }
 
-        .publish-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; margin-bottom: 0.55rem; }
-        @media (max-width: 480px) { .publish-grid-2 { grid-template-columns: 1fr 1fr; gap: 0.45rem; } }
-        .form-group { display: flex; flex-direction: column; margin-bottom: 0.55rem; }
-        .publish-grid-2 .form-group { margin-bottom: 0; }
-        label { font-size: 0.75rem; font-weight: 700; color: var(--primary); margin-bottom: 0.22rem; }
-        .input-row { display: flex; gap: 0.3rem; align-items: center; }
-        .btn-mini { background: #e2e8f0; color: var(--primary); border: none; border-radius: 8px; padding: 0 0.55rem; font-weight: 700; font-size: 0.72rem; cursor: pointer; white-space: nowrap; height: 38px; }
+        .input-row { display: flex; gap: 0.25rem; align-items: center; }
+        .btn-mini { background: #e2e8f0; color: var(--text); border: none; border-radius: 8px; padding: 0 0.5rem; font-weight: 700; font-size: 0.72rem; cursor: pointer; white-space: nowrap; height: 36px; }
 
         .file-picker-box {
-            position: relative; display: flex; align-items: center; justify-content: space-between;
-            gap: 0.5rem; min-height: 40px; padding: 0.35rem 0.6rem;
-            border: 1.5px dashed #93c5fd; border-radius: 10px; background: #f8fbff;
-            cursor: pointer; transition: all 0.15s ease;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 0.4rem; height: 36px; padding: 0.2rem 0.55rem;
+            border: 1px dashed #94a3b8; border-radius: 8px; background: #fff;
+            cursor: pointer;
         }
-        .file-picker-box:hover, .file-picker-box.has-file { background: var(--accent-soft); border-color: var(--accent); border-style: solid; }
-        .file-picker-label { font-size: 0.76rem; font-weight: 700; color: var(--primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .file-picker-tag { background: var(--accent); color: #fff; font-size: 0.69rem; font-weight: 700; padding: 0.16rem 0.55rem; border-radius: 7px; flex-shrink: 0; }
+        .file-picker-box.has-file { background: #e7f8ee; border-color: var(--wa-teal); border-style: solid; }
+        .file-picker-label { font-size: 0.72rem; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .file-picker-tag { background: var(--wa-teal); color: #fff; font-size: 0.66rem; font-weight: 700; padding: 0.1rem 0.45rem; border-radius: 6px; flex-shrink: 0; }
         .hidden-file-input { display: none; }
 
-        .btn-publish-main {
-            width: 100%; height: 42px; border: none; border-radius: 10px;
-            background: linear-gradient(135deg, var(--success) 0%, var(--success-dark) 100%);
-            color: #fff; font-size: 0.86rem; font-weight: 800; cursor: pointer;
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25); transition: transform 0.12s ease, opacity 0.15s ease;
-        }
-        .btn-publish-main:active { transform: scale(0.99); }
-
         .quick-gen-bar { display: grid; grid-template-columns: 82px 1.3fr 1fr auto; gap: 0.35rem; align-items: center; }
-        @media (max-width: 520px) {
-            .quick-gen-bar { grid-template-columns: 85px 1fr; }
-            .quick-gen-bar .gen-spec-select { grid-column: span 1; }
-            .quick-gen-bar .btn-gen-sm { grid-column: span 1; }
-        }
+        @media (max-width: 520px) { .quick-gen-bar { grid-template-columns: 85px 1fr; } }
         .btn-gen-sm {
             height: 36px; padding: 0 0.85rem; border: none; border-radius: 8px;
-            background: var(--accent); color: #fff; font-size: 0.78rem; font-weight: 700;
+            background: var(--wa-teal); color: #fff; font-size: 0.78rem; font-weight: 700;
             cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem;
         }
-        .btn-gen-sm:hover { background: var(--accent-dark); }
+        .btn-gen-sm:hover { background: var(--primary-dark); }
         .mode-toggle-link {
-            background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border);
+            background: #e7f8ee; color: var(--primary-dark); border: 1px solid #86efac;
             padding: 0.15rem 0.5rem; border-radius: 6px; font-size: 0.7rem; font-weight: 700; cursor: pointer;
         }
 
         .student-num-badge {
-            display: inline-block; background: var(--accent-soft); color: var(--accent-dark);
+            display: inline-block; background: #e7f8ee; color: var(--primary-dark);
             font-family: monospace; font-size: 0.71rem; font-weight: 800;
-            padding: 0.04rem 0.38rem; border-radius: 5px; margin-left: 0.25rem; border: 1px solid var(--accent-border);
+            padding: 0.04rem 0.38rem; border-radius: 5px; margin-left: 0.25rem; border: 1px solid #86efac;
         }
 
         .spec-summary-strip { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.65rem; padding-bottom: 0.55rem; border-bottom: 1px dashed #e2e8f0; }
         .spec-stat-pill {
             background: #f8fafc; border: 1px solid #cbd5e1; padding: 0.2rem 0.55rem; border-radius: 20px;
-            font-size: 0.71rem; font-weight: 700; color: var(--primary); cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem;
+            font-size: 0.71rem; font-weight: 700; color: var(--text); cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem;
         }
-        .spec-stat-pill:hover { background: var(--accent-soft); border-color: var(--accent); }
-        .spec-stat-pill span { background: var(--accent); color: #fff; padding: 0 0.38rem; border-radius: 10px; font-size: 0.66rem; }
+        .spec-stat-pill span { background: var(--wa-teal); color: #fff; padding: 0 0.38rem; border-radius: 10px; font-size: 0.66rem; }
 
         .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.55rem; margin-bottom: 0.55rem; }
-
-        .btn { width: 100%; height: 36px; border: none; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: 0.15s ease; }
+        .form-group { display: flex; flex-direction: column; margin-bottom: 0.5rem; }
+        label { font-size: 0.74rem; font-weight: 700; color: var(--text); margin-bottom: 0.2rem; }
+        .btn { width: 100%; height: 36px; border: none; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
         .btn-compact { width: auto; height: 34px; padding: 0 0.9rem; border: none; border-radius: 8px; font-size: 0.76rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; }
-        .btn-primary { background: var(--accent); color: #fff; }
-        .btn-primary:hover { background: var(--accent-dark); }
-        .btn-success { background: var(--success); color: #fff; }
+        .btn-primary { background: var(--wa-teal); color: #fff; }
+        .btn-primary:hover { background: var(--primary-dark); }
         .btn-dark { background: var(--primary); color: #fff; }
 
         .login-wrap { max-width: 390px; margin: 1.5rem auto; }
@@ -283,20 +418,16 @@
 
         .sticker-bar { position: relative; display: flex; align-items: center; justify-content: center; gap: 0.45rem; margin-bottom: 0.65rem; }
         .sticker-pick-btn {
-            background: #ffffff; color: var(--primary); border: 1px solid #cbd5e1;
+            background: #ffffff; color: var(--text); border: 1px solid #cbd5e1;
             border-radius: 20px; padding: 0.24rem 0.7rem; font-size: 0.76rem; font-weight: 800;
             cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem;
-            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.06); transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
         }
-        .sticker-pick-btn:hover { transform: translateY(-1px); border-color: var(--accent); background: var(--accent-soft); }
-
         .edge-sticker {
             position: absolute; z-index: 6; width: 34px; height: 34px; border-radius: 50%;
             background: #ffffff; border: 1.5px solid #e2e8f0; box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
             display: inline-flex; align-items: center; justify-content: center; font-size: 1.15rem;
-            cursor: pointer; user-select: none; transition: transform 0.15s ease;
+            cursor: pointer; user-select: none;
         }
-        .edge-sticker:hover { transform: scale(1.12) rotate(0deg) !important; border-color: var(--danger); }
         .edge-pos-0 { top: -14px; left: 16px; transform: rotate(-10deg); }
         .edge-pos-1 { bottom: -14px; left: 20px; transform: rotate(8deg); }
         .edge-pos-2 { top: 28%; left: -15px; transform: rotate(-12deg); }
@@ -312,7 +443,7 @@
             flex: 1; padding: 0.36rem; border: none; background: transparent;
             border-radius: 6px; font-weight: 700; font-size: 0.74rem; color: var(--muted); cursor: pointer;
         }
-        .notebook-inner-sheet .auth-switch button.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+        .notebook-inner-sheet .auth-switch button.active { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
         .notebook-inner-sheet .form-group { position: relative; margin-bottom: 0.5rem; }
         .notebook-inner-sheet input { background: rgba(255, 255, 255, 0.94); }
         .notebook-sheet-foot {
@@ -321,29 +452,29 @@
         }
 
         .task-card {
-            background: #fff; border: 1px solid var(--border); border-right: 4px solid var(--accent);
+            background: #fff; border: 1px solid var(--border); border-right: 4px solid var(--wa-teal);
             border-radius: 10px; padding: 0.7rem 0.8rem; margin-bottom: 0.55rem;
         }
         .task-card.is-exam { border-right-color: var(--danger); }
         .task-card.completed { opacity: 0.55; background: #f8fafc; }
-        .task-top { display: flex; justify-content: space-between; align-items: center; gap: 0.3rem; margin-bottom: 0.28rem; flex-wrap: wrap; }
+        .task-top { display: flex; justify-content: space-between; align-items: center; gap: 0.3rem; margin-bottom: 0.25rem; flex-wrap: wrap; }
         .tags { display: flex; gap: 0.25rem; flex-wrap: wrap; align-items: center; }
-        .tag { padding: 0.08rem 0.45rem; border-radius: 12px; font-size: 0.67rem; font-weight: 700; }
-        .tag-blue { background: var(--accent-soft); color: var(--accent-dark); }
-        .tag-gray { background: #f1f5f9; color: #334155; }
+        .tag { padding: 0.06rem 0.42rem; border-radius: 12px; font-size: 0.65rem; font-weight: 700; }
+        .tag-blue { background: #e0f2fe; color: #0369a1; }
+        .tag-gray { background: #f0f2f5; color: #334155; }
         .tag-red { background: #fee2e2; color: #991b1b; }
         .tag-teacher { background: #fef3c7; color: #92400e; }
 
-        .task-subject { font-size: 0.9rem; font-weight: 800; color: var(--primary); margin-bottom: 0.2rem; }
-        .task-body { font-size: 0.8rem; color: #334155; white-space: pre-line; margin-bottom: 0.45rem; background: #f8fafc; padding: 0.38rem 0.55rem; border-radius: 6px; }
-        .task-img { max-width: 100%; max-height: 165px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 0.4rem; display: block; }
+        .task-subject { font-size: 0.88rem; font-weight: 800; color: var(--text); margin-bottom: 0.18rem; }
+        .task-body { font-size: 0.79rem; color: #1f2937; white-space: pre-line; margin-bottom: 0.4rem; background: rgba(255,255,255,0.65); padding: 0.32rem 0.5rem; border-radius: 6px; }
+        .task-img { max-width: 100%; max-height: 155px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 0.35rem; display: block; }
         .task-footer {
-            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.35rem;
-            padding-top: 0.35rem; border-top: 1px solid #f1f5f9; font-size: 0.7rem; color: var(--muted);
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.3rem;
+            padding-top: 0.3rem; border-top: 1px solid rgba(0,0,0,0.06); font-size: 0.68rem; color: var(--muted);
         }
-        .task-btns { display: flex; gap: 0.28rem; flex-wrap: wrap; }
+        .task-btns { display: flex; gap: 0.25rem; flex-wrap: wrap; }
         .btn-xs {
-            padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.69rem; font-weight: 700;
+            padding: 0.18rem 0.48rem; border-radius: 6px; font-size: 0.68rem; font-weight: 700;
             border: none; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.18rem;
         }
         .btn-wa { background: #dcfce7; color: #166534; }
@@ -353,15 +484,15 @@
         .btn-done { background: #f1f5f9; color: var(--text); }
         .btn-done.is-done { background: var(--success); color: #fff; }
         .btn-del { background: #fee2e2; color: var(--danger); }
-        .btn-file { background: var(--accent-soft); color: var(--accent); margin-bottom: 0.35rem; }
+        .btn-file { background: #e0f2fe; color: #0369a1; margin-bottom: 0.3rem; }
 
-        .viewers-box { margin-top: 0.5rem; background: #faf5ff; border: 1px solid #e9d5ff; border-radius: 8px; padding: 0.45rem 0.6rem; }
-        .viewers-title { font-size: 0.73rem; font-weight: 800; color: #6b21a8; margin-bottom: 0.3rem; }
-        .viewer-item { display: flex; justify-content: space-between; align-items: center; gap: 0.3rem; padding: 0.22rem 0; border-bottom: 1px dashed #e9d5ff; font-size: 0.72rem; }
+        .viewers-box { margin-top: 0.45rem; background: #faf5ff; border: 1px solid #e9d5ff; border-radius: 8px; padding: 0.4rem 0.55rem; }
+        .viewers-title { font-size: 0.72rem; font-weight: 800; color: #6b21a8; margin-bottom: 0.25rem; }
+        .viewer-item { display: flex; justify-content: space-between; align-items: center; gap: 0.3rem; padding: 0.2rem 0; border-bottom: 1px dashed #e9d5ff; font-size: 0.71rem; }
         .viewer-item:last-child { border-bottom: none; }
 
         .specialty-group-card {
-            border: 1px solid #cbd5e1; border-right: 4px solid var(--accent);
+            border: 1px solid #cbd5e1; border-right: 4px solid var(--wa-teal);
             border-radius: 9px; background: #fff; margin-bottom: 0.6rem; overflow: hidden;
         }
         .specialty-group-card.unassigned { border-right-color: var(--warning); }
@@ -369,9 +500,8 @@
             background: #f8fafc; padding: 0.45rem 0.7rem; display: flex; justify-content: space-between;
             align-items: center; cursor: pointer; border-bottom: 1px solid #e2e8f0; user-select: none;
         }
-        .specialty-group-head:hover { background: var(--accent-soft); }
-        .specialty-title { font-size: 0.81rem; font-weight: 800; color: var(--primary); }
-        .specialty-count { background: var(--accent); color: #fff; font-size: 0.66rem; font-weight: 700; padding: 0.06rem 0.45rem; border-radius: 10px; }
+        .specialty-title { font-size: 0.81rem; font-weight: 800; color: var(--text); }
+        .specialty-count { background: var(--wa-teal); color: #fff; font-size: 0.66rem; font-weight: 700; padding: 0.06rem 0.45rem; border-radius: 10px; }
         .specialty-group-card.unassigned .specialty-count { background: var(--warning); color: #0f172a; }
         .specialty-group-body { padding: 0.25rem 0.5rem; }
 
@@ -382,7 +512,7 @@
         .compact-row:last-child { border-bottom: none; }
         .compact-row.is-pending { background: #fffbeb; border-radius: 6px; padding: 0.38rem 0.5rem; }
         .row-info { display: flex; flex-direction: column; min-width: 130px; }
-        .row-name { font-weight: 800; font-size: 0.79rem; color: var(--primary); display: flex; align-items: center; flex-wrap: wrap; gap: 0.2rem; }
+        .row-name { font-weight: 800; font-size: 0.79rem; color: var(--text); display: flex; align-items: center; flex-wrap: wrap; gap: 0.2rem; }
         .row-creds { font-size: 0.69rem; color: var(--muted); }
         .code-pill { font-family: monospace; background: #e2e8f0; padding: 0.05rem 0.32rem; border-radius: 4px; font-weight: 700; color: #0f172a; }
         .row-actions { display: flex; gap: 0.25rem; align-items: center; }
@@ -394,6 +524,15 @@
         .banner-student { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 0.45rem 0.7rem; border-radius: 8px; margin-bottom: 0.65rem; font-size: 0.78rem; font-weight: 700; }
         .empty-state { text-align: center; padding: 1rem 0.5rem; color: var(--muted); font-size: 0.76rem; }
         .hidden { display: none !important; }
+
+        .site-footer-credit {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #4b5563;
+            margin-top: 0.85rem;
+            font-weight: 700;
+            line-height: 1.5;
+        }
     </style>
 </head>
 <body>
@@ -418,10 +557,10 @@
             <div class="dropdown-menu hidden" id="burgerDropdown">
                 <div id="staffMenuItems" class="hidden">
                     <button class="menu-item active" data-tab="agendaSection">
-                        <span>📋 الدروس والمنشورات</span>
+                        <span>💬 شات الاختصاصات والمنشورات</span>
                     </button>
                     <button class="menu-item" data-tab="publishSection">
-                        <span>➕ نشر واجب / درس</span>
+                        <span>➕ نموذج نشر مفصّل</span>
                     </button>
                     <button class="menu-item" data-tab="studentsSection">
                         <span>🎓 التلاميذ والاختصاصات</span>
@@ -501,15 +640,78 @@
                     <button type="submit" class="btn btn-primary">إرسال طلب للمدير</button>
                 </form>
 
-                <div class="notebook-sheet-foot">معهد الجنوب • المفكرة الإلكترونية</div>
+                <div class="notebook-sheet-foot">
+                    <div>The Programmer: Ali Hassan Nasr El Dine — Haddad TS</div>
+                    <div>معهد الجنوب • The Programmer: Ali Hassan Nasr El Dine — TS Management and Marketing</div>
+                </div>
             </div>
         </div>
     </div>
 
     <div id="agendaSection" class="hidden">
-        <div class="card">
+        <!-- WhatsApp Chat View for Staff (Admin & Teachers) -->
+        <div id="staffWhatsAppShell" class="wa-chat-shell hidden">
+            <aside class="wa-sidebar">
+                <div class="wa-sidebar-head">
+                    <div class="wa-sidebar-title">
+                        <span>💬 دردشات الاختصاصات</span>
+                        <span class="stats-pill" id="waTotalMsgBadge">0</span>
+                    </div>
+                    <input type="text" id="waChatSearchInput" placeholder="بحث عن اختصاص أو رسالة...">
+                </div>
+                <div class="wa-chat-list" id="waChatRoomsList"></div>
+            </aside>
+
+            <section class="wa-main-pane">
+                <div class="wa-room-header">
+                    <div class="wa-room-info">
+                        <button type="button" class="wa-back-mobile" onclick="closeMobileChatRoom()">→ الدردشات</button>
+                        <div>
+                            <div class="wa-room-title" id="waActiveRoomTitle">كل الاختصاصات</div>
+                            <div class="wa-room-sub" id="waActiveRoomSub">رسائل الدروس والواجبات</div>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:0.3rem; align-items:center; flex-wrap:wrap;">
+                        <select id="waFilterType" style="width:auto; height:30px; font-size:0.71rem; padding:0 0.4rem;">
+                            <option value="all">كل التصنيفات</option>
+                        </select>
+                        <select id="waFilterTeacher" class="hidden" style="width:auto; height:30px; font-size:0.71rem; padding:0 0.4rem;">
+                            <option value="all">كل المعلمين</option>
+                        </select>
+                        <button type="button" class="btn-reuse-last" onclick="fillComposerFromLastTask()">♻️ نسخ آخر رسالة</button>
+                    </div>
+                </div>
+
+                <div class="wa-messages-area" id="waMessagesList"></div>
+
+                <form id="waComposerForm" class="wa-composer-box" enctype="multipart/form-data">
+                    <div class="wa-composer-top">
+                        <select name="class_level" id="waComposerClass" required></select>
+                        <select name="task_type" id="waComposerType" required></select>
+                        <input type="text" name="subject_name" id="waComposerSubject" list="commonSubjectsDatalist" placeholder="المادة (مثال: فرنسي...)" required>
+                    </div>
+                    <div class="wa-composer-top" style="margin-bottom:0.35rem;">
+                        <input type="date" name="due_date" id="waComposerDate" title="تاريخ التسليم" required>
+                        <label class="file-picker-box" id="waFileBox" for="waFileInput">
+                            <span class="file-picker-label" id="waFileLabel">مرفق اختياري</span>
+                            <span class="file-picker-tag">📎</span>
+                        </label>
+                        <input type="file" name="task_file" id="waFileInput" class="hidden-file-input">
+                        <input type="url" name="attachment_url" id="waComposerUrl" dir="ltr" placeholder="رابط خارجي (اختياري)">
+                    </div>
+                    <div class="suggested-subjects-row" id="waSuggestedChips" style="margin-bottom:0.35rem;"></div>
+                    <div class="wa-composer-bottom">
+                        <textarea name="description" id="waComposerDesc" rows="2" placeholder="اكتب رسالة الدرس أو الواجب أو الامتحان هنا..." required></textarea>
+                        <button type="submit" class="wa-send-btn" id="waSendBtn" title="إرسال">➤</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+
+        <!-- Student Agenda View -->
+        <div id="studentAgendaCard" class="card hidden">
             <div class="card-header">
-                <span class="card-title" id="listHeading">📋 سجل الدروس والواجبات</span>
+                <span class="card-title" id="listHeading">📋 موادك ودروسك</span>
                 <span class="stats-pill" id="tasksCounterBadge">0 منشور</span>
             </div>
 
@@ -522,21 +724,17 @@
                 </div>
             </div>
 
-            <!-- إشعار المنشورات الجديدة للتلميذ -->
             <div id="studentNewAlertBanner" class="student-notif-banner hidden">
                 <span id="studentNewAlertText">🔔 وصلك منشورات جديدة!</span>
                 <button type="button" class="btn-mark-all-read" onclick="markAllStudentTasksRead()">تم الاطلاع</button>
             </div>
 
-            <!-- شريط كاتيكوريز المواد المحفوظة عند التلميذ -->
             <div id="studentSubjectsBar" class="subject-categories-bar hidden"></div>
 
-            <div class="filters-compact" id="filtersRow">
-                <select id="filterClass"><option value="all">كل الاختصاصات والصفوف</option></select>
+            <div class="filters-compact" id="studentFiltersRow">
                 <select id="filterType"><option value="all">كل التصنيفات</option></select>
-                <select id="filterTeacher" class="hidden"><option value="all">👩‍🏫 كل المعلمات والأساتذة</option></select>
                 <input type="text" onfocus="(this.type='date')" onblur="if(!this.value)this.type='text'" id="filterDate" placeholder="📅 التاريخ">
-                <input type="text" id="filterSubject" class="span-full" placeholder="🔍 ابحث باسم المادة أو الكلمة...">
+                <input type="text" id="filterSubject" style="grid-column: span 2;" placeholder="🔍 ابحث باسم المادة أو الكلمة...">
             </div>
 
             <div id="taskList"></div>
@@ -547,10 +745,10 @@
         <div class="card">
             <div class="card-header">
                 <span class="card-title">➕ نشر درس أو واجب جديد</span>
-                <span class="stats-pill">نشر سريع</span>
+                <button type="button" class="btn-reuse-last" id="btnReuseLastTask" onclick="fillFromLastTeacherTask()">♻️ نسخ آخر منشور</button>
             </div>
             <form id="taskForm" enctype="multipart/form-data">
-                <div class="publish-grid-2">
+                <div class="form-grid">
                     <div class="form-group">
                         <label>الاختصاص / الصف</label>
                         <div class="input-row">
@@ -567,23 +765,25 @@
                     </div>
                 </div>
 
-                <div class="publish-grid-2">
+                <div class="form-grid">
                     <div class="form-group">
-                        <label>المادة (تُحفظ كاتيكوري للتلميذ)</label>
-                        <input type="text" name="subject_name" placeholder="مثال: فرنسي، تمديدات..." required>
+                        <label>المادة</label>
+                        <input type="text" name="subject_name" id="publishSubjectInput" list="commonSubjectsDatalist" placeholder="مثال: فرنسي، تمديدات..." required>
+                        <datalist id="commonSubjectsDatalist"></datalist>
+                        <div class="suggested-subjects-row" id="suggestedSubjectsChips"></div>
                     </div>
                     <div class="form-group">
                         <label>تاريخ التسليم</label>
-                        <input type="date" name="due_date" required>
+                        <input type="date" name="due_date" id="publishDueDateInput" required>
                     </div>
                 </div>
 
                 <div class="form-group">
                     <label>تفاصيل المطلوب</label>
-                    <textarea name="description" rows="3" placeholder="اكتب تفاصيل الواجب أو الدرس أو الملاحظات هنا..." required></textarea>
+                    <textarea name="description" id="publishDescInput" rows="3" placeholder="اكتب تفاصيل الواجب أو الدرس أو الملاحظات هنا..." required></textarea>
                 </div>
 
-                <div class="publish-grid-2">
+                <div class="form-grid">
                     <div class="form-group">
                         <label>مرفق (صورة / ملف)</label>
                         <label class="file-picker-box" id="taskFileBox" for="taskFileInput">
@@ -594,11 +794,11 @@
                     </div>
                     <div class="form-group">
                         <label>رابط خارجي (اختياري)</label>
-                        <input type="url" name="attachment_url" dir="ltr" placeholder="https://...">
+                        <input type="url" name="attachment_url" id="publishUrlInput" dir="ltr" placeholder="https://...">
                     </div>
                 </div>
 
-                <button type="submit" class="btn-publish-main" id="btnPublish">🚀 نشر في المفكرة</button>
+                <button type="submit" class="btn btn-primary" id="btnPublish">🚀 نشر في المفكرة</button>
             </form>
         </div>
     </div>
@@ -614,7 +814,7 @@
             </div>
 
             <form id="singleStudentForm" class="quick-gen-bar">
-                <input type="text" id="singleStudentNumber" placeholder="رقم التلميذ" title="رقم التلميذ (يتولد تلقائياً أو عدّله)" style="text-align:center; font-weight:800;">
+                <input type="text" id="singleStudentNumber" placeholder="رقم التلميذ" style="text-align:center; font-weight:800;">
                 <input type="text" id="singleStudentName" class="gen-name-input" placeholder="اسم التلميذ (مثال: علي نصر الدين)" required>
                 <select id="singleStudentClass" class="gen-spec-select"><option value="none">اختر الاختصاص...</option></select>
                 <button type="submit" class="btn-gen-sm" id="btnSingleGen">+ توليد</button>
@@ -623,7 +823,7 @@
             <form id="bulkStudentForm" class="hidden" style="margin-top:0.4rem;">
                 <div class="form-grid" style="margin-bottom:0.4rem;">
                     <select id="bulkStudentClass"><option value="none">— بدون تحديد اختصاص —</option></select>
-                    <textarea id="bulkStudentNames" rows="2" placeholder="اكتب كل اسم في سطر مستقل (سيأخذ كل تلميذ رقمه التسلسلي تلقائياً)..."></textarea>
+                    <textarea id="bulkStudentNames" rows="2" placeholder="اكتب كل اسم في سطر مستقل..."></textarea>
                 </div>
                 <div style="display:flex; justify-content:flex-end;">
                     <button type="submit" class="btn-gen-sm" id="btnBulkGen">⚡ توليد للجميع</button>
@@ -698,10 +898,16 @@
             </form>
         </div>
     </div>
+
+    <footer id="mainFooterCredit" class="site-footer-credit hidden">
+        <div>The Programmer: Ali Hassan Nasr El Dine — Haddad TS</div>
+        <div>معهد الجنوب • The Programmer: Ali Hassan Nasr El Dine — TS Management and Marketing</div>
+    </footer>
 </div>
 
 <script>
     const ALLOW_TEACHERS_CHANGE_PASS = false;
+    const DEFAULT_SUBJECT_SUGGESTIONS = ["فرنسي", "إنكليزي", "رياضيات", "فيزياء", "محاسبة", "معلوماتية", "تمريض", "تمديدات كهربائية"];
 
     let currentUser = null;
     let tasksData = [];
@@ -712,6 +918,8 @@
     let edgeStickers = JSON.parse(localStorage.getItem('instituteEdgeStickers')) || [];
     let openViewersTaskIds = {};
     let selectedStudentCategory = 'all';
+    let selectedWaRoom = 'all';
+    let studentPollTimer = null;
 
     function getStudentStorageKey(prefix) {
         const uid = currentUser ? (currentUser.id || currentUser.username || 'guest') : 'guest';
@@ -719,11 +927,8 @@
     }
 
     function getSavedStudentSubjects() {
-        try {
-            return JSON.parse(localStorage.getItem(getStudentStorageKey('instituteStudentSubjects'))) || [];
-        } catch (e) {
-            return [];
-        }
+        try { return JSON.parse(localStorage.getItem(getStudentStorageKey('instituteStudentSubjects'))) || []; }
+        catch (e) { return []; }
     }
 
     function saveStudentSubjects(list) {
@@ -731,11 +936,8 @@
     }
 
     function getSeenTaskIdsForStudent() {
-        try {
-            return JSON.parse(localStorage.getItem(getStudentStorageKey('instituteSeenTasks'))) || [];
-        } catch (e) {
-            return [];
-        }
+        try { return JSON.parse(localStorage.getItem(getStudentStorageKey('instituteSeenTasks'))) || []; }
+        catch (e) { return []; }
     }
 
     function saveSeenTaskIdsForStudent(ids) {
@@ -744,22 +946,275 @@
 
     function syncStudentSubjectsAndNotifications(tasks) {
         if (!currentUser || currentUser.role !== 'student') return;
-
         const savedSubjects = getSavedStudentSubjects();
         const subjectSet = new Set(savedSubjects);
         tasks.forEach(t => {
             const subj = (t.subject_name || '').trim();
             if (subj) subjectSet.add(subj);
         });
-        const mergedSubjects = Array.from(subjectSet);
-        saveStudentSubjects(mergedSubjects);
+        saveStudentSubjects(Array.from(subjectSet));
 
         const seenIds = getSeenTaskIdsForStudent();
         if (seenIds.length === 0 && tasks.length > 0) {
-            // أول مرة يدخل التلميذ على صفه نعتبر الموجود سابقاً مقروءاً حتى يظهر الإشعار بوضوح لأي جديد قادم
             saveSeenTaskIdsForStudent(tasks.map(t => String(t.id)));
         }
     }
+
+    function renderTeacherSubjectSuggestions() {
+        const datalist = document.getElementById('commonSubjectsDatalist');
+        const chipsBox = document.getElementById('suggestedSubjectsChips');
+        const waChipsBox = document.getElementById('waSuggestedChips');
+        const existingSubjects = tasksData.map(t => (t.subject_name || '').trim()).filter(Boolean);
+        const combined = Array.from(new Set([...existingSubjects, ...DEFAULT_SUBJECT_SUGGESTIONS])).slice(0, 10);
+
+        if (datalist) datalist.innerHTML = combined.map(s => `<option value="${s}">`).join('');
+        const chipsHtml = combined.slice(0, 6).map(s =>
+            `<button type="button" class="subj-quick-chip" onclick="applySuggestedSubject('${s.replace(/'/g, "\\'")}')">${s}</button>`
+        ).join('');
+        if (chipsBox) chipsBox.innerHTML = chipsHtml;
+        if (waChipsBox) waChipsBox.innerHTML = chipsHtml;
+    }
+
+    window.applySuggestedSubject = function(subjName) {
+        const pubInp = document.getElementById('publishSubjectInput');
+        const waInp = document.getElementById('waComposerSubject');
+        if (waInp && !document.getElementById('agendaSection').classList.contains('hidden')) {
+            waInp.value = subjName;
+            waInp.focus();
+        } else if (pubInp) {
+            pubInp.value = subjName;
+            pubInp.focus();
+        }
+    };
+
+    function getSourceTaskForReuse() {
+        if (!currentUser) return null;
+        if (selectedWaRoom !== 'all') {
+            const roomMatch = tasksData.find(t => t.class_level === selectedWaRoom);
+            if (roomMatch) return roomMatch;
+        }
+        const ownTasks = tasksData.filter(t => t.teacher_name === currentUser.full_name);
+        return ownTasks.length ? ownTasks[0] : (tasksData[0] || null);
+    }
+
+    window.fillFromLastTeacherTask = function() {
+        const src = getSourceTaskForReuse();
+        if (!src) { alert('لا يوجد منشور سابق لنسخه حالياً.'); return; }
+        document.getElementById('publishClassSelect')
+        const clsSel = document.getElementById('teacherClassSelect');
+        const typeSel = document.getElementById('teacherTypeSelect');
+        if (src.class_level) clsSel.value = src.class_level;
+        if (src.task_type) typeSel.value = src.task_type;
+        document.getElementById('publishSubjectInput').value = src.subject_name || '';
+        document.getElementById('publishDescInput').value = src.description || '';
+        if (src.attachment_url) document.getElementById('publishUrlInput').value = src.attachment_url;
+    };
+
+    window.fillComposerFromLastTask = function() {
+        const src = getSourceTaskForReuse();
+        if (!src) { alert('لا يوجد منشور سابق لنسخه حالياً.'); return; }
+        if (src.class_level) document.getElementById('waComposerClass').value = src.class_level;
+        if (src.task_type) document.getElementById('waComposerType').value = src.task_type;
+        document.getElementById('waComposerSubject').value = src.subject_name || '';
+        document.getElementById('waComposerDesc').value = src.description || '';
+        if (src.attachment_url) document.getElementById('waComposerUrl').value = src.attachment_url;
+    };
+
+    window.selectWaRoom = function(roomKey) {
+        selectedWaRoom = roomKey;
+        const waClassSel = document.getElementById('waComposerClass');
+        if (roomKey !== 'all' && waClassSel) {
+            const hasOpt = Array.from(waClassSel.options).some(o => o.value === roomKey);
+            if (hasOpt) waClassSel.value = roomKey;
+        }
+        document.getElementById('staffWhatsAppShell').classList.add('mobile-room-open');
+        renderWhatsAppChat();
+    };
+
+    window.closeMobileChatRoom = function() {
+        document.getElementById('staffWhatsAppShell').classList.remove('mobile-room-open');
+    };
+
+    function renderWhatsAppChat() {
+        if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) return;
+        const searchQ = (document.getElementById('waChatSearchInput').value || '').trim().toLowerCase();
+        const fType = document.getElementById('waFilterType').value;
+        const fTeacher = currentUser.role === 'admin' ? document.getElementById('waFilterTeacher').value : 'all';
+
+        const roomMap = {};
+        filtersData.classes.forEach(c => {
+            roomMap[c.filter_value] = { key: c.filter_value, title: c.filter_value, tasks: [] };
+        });
+        tasksData.forEach(t => {
+            const k = t.class_level || 'عام';
+            if (!roomMap[k]) roomMap[k] = { key: k, title: k, tasks: [] };
+            roomMap[k].tasks.push(t);
+        });
+
+        const roomsArray = Object.values(roomMap);
+        document.getElementById('waTotalMsgBadge').textContent = `${tasksData.length} رسالة`;
+
+        const allRoomItem = {
+            key: 'all',
+            title: 'كل الاختصاصات',
+            tasks: tasksData
+        };
+
+        const filteredRooms = [allRoomItem, ...roomsArray].filter(r => {
+            if (!searchQ) return true;
+            const matchTitle = r.title.toLowerCase().includes(searchQ);
+            const matchMsg = r.tasks.some(t =>
+                (t.subject_name || '').toLowerCase().includes(searchQ) ||
+                (t.description || '').toLowerCase().includes(searchQ) ||
+                (t.teacher_name || '').toLowerCase().includes(searchQ)
+            );
+            return matchTitle || matchMsg;
+        });
+
+        document.getElementById('waChatRoomsList').innerHTML = filteredRooms.map(r => {
+            const latest = r.tasks[0];
+            const avatarLetter = r.key === 'all' ? 'الكل' : r.title.slice(0, 2);
+            const previewText = latest
+                ? `${latest.task_type}: ${latest.subject_name} — ${latest.teacher_name}`
+                : 'لا توجد رسائل بعد';
+            const timeText = latest && latest.created_at ? latest.created_at.slice(11, 16) : '';
+            const isActive = selectedWaRoom === r.key;
+
+            return `<div class="wa-chat-item ${isActive ? 'active' : ''}" onclick="selectWaRoom('${r.key.replace(/'/g, "\\'")}')">
+                <div class="wa-avatar">${avatarLetter}</div>
+                <div class="wa-chat-meta">
+                    <div class="wa-chat-top">
+                        <span class="wa-chat-name">${r.title}</span>
+                        <span class="wa-chat-time">${timeText}</span>
+                    </div>
+                    <div class="wa-chat-top" style="margin-top:0.1rem;">
+                        <span class="wa-chat-preview">${previewText}</span>
+                        <span class="wa-unread-pill">${r.tasks.length}</span>
+                    </div>
+                </div>
+            </div>`;
+        }).join('');
+
+        const activeTitle = selectedWaRoom === 'all' ? 'كل الاختصاصات' : `دردشة: ${selectedWaRoom}`;
+        document.getElementById('waActiveRoomTitle').textContent = activeTitle;
+
+        const roomMessages = tasksData.filter(t => {
+            const matchRoom = selectedWaRoom === 'all' || t.class_level === selectedWaRoom;
+            const matchType = fType === 'all' || t.task_type === fType;
+            const matchTeacher = fTeacher === 'all' || t.teacher_name === fTeacher;
+            const matchSearch = !searchQ ||
+                (t.subject_name || '').toLowerCase().includes(searchQ) ||
+                (t.description || '').toLowerCase().includes(searchQ) ||
+                (t.teacher_name || '').toLowerCase().includes(searchQ);
+            return matchRoom && matchType && matchTeacher && matchSearch;
+        });
+
+        document.getElementById('waActiveRoomSub').textContent = `${roomMessages.length} رسالة في هذه الدردشة`;
+        const msgBox = document.getElementById('waMessagesList');
+
+        if (!roomMessages.length) {
+            msgBox.innerHTML = '<div class="empty-state" style="background:rgba(255,255,255,0.8); border-radius:10px;">لا توجد رسائل في هذه الدردشة حالياً 💬</div>';
+            return;
+        }
+
+        const orderedChronological = [...roomMessages].reverse();
+        msgBox.innerHTML = orderedChronological.map(task => {
+            const isOwn = task.teacher_name === currentUser.full_name;
+            const isExam = (task.task_type || '').includes('امتحان');
+            const hasImg = task.file_path && /\.(jpg|jpeg|png|webp|gif)$/i.test(task.file_path);
+            const sentTime = task.created_at ? task.created_at.slice(0, 16) : '';
+            const waText = encodeURIComponent(`📚 *معهد الجنوب - ${task.task_type}*\n🎓 الاختصاص: ${task.class_level}\n📖 المادة: ${task.subject_name}\n📅 الموعد: ${task.due_date}\n📝 ${task.description}`);
+            const viewersArr = getTaskViewersList(task);
+            const viewsCount = typeof task.views_count === 'number' ? task.views_count : viewersArr.length;
+            const isViewersOpen = !!openViewersTaskIds[task.id];
+
+            const viewersHtml = isViewersOpen ? `
+                <div class="viewers-box">
+                    <div class="viewers-title">👁️ التلاميذ الذين شاهدوا (${viewsCount}):</div>
+                    ${viewersArr.length ? viewersArr.map(v => {
+                        const vName = v.full_name || v.student_name || v.name || 'تلميذ';
+                        const vTime = v.seen_at || v.viewed_at || v.created_at || '';
+                        const p = parseStudentIdentity(vName);
+                        return `<div class="viewer-item">
+                            <span>${p.number ? `<span class="student-num-badge">#${p.number}</span>` : ''} <strong>${p.cleanName}</strong></span>
+                            <span style="color:var(--muted);">${vTime ? String(vTime).slice(0, 16) : 'شوهد'}</span>
+                        </div>`;
+                    }).join('') : '<div style="font-size:0.7rem; color:var(--muted);">لم يسجّل أي تلميذ مشاهدة بعد.</div>'}
+                </div>
+            ` : '';
+
+            return `<div class="wa-bubble ${isOwn ? 'own-msg' : ''} ${isExam ? 'is-exam' : ''}">
+                <div class="wa-bubble-sender">
+                    <span>👩‍🏫 ${task.teacher_name}</span>
+                    <div class="tags">
+                        <span class="tag ${isExam ? 'tag-red' : 'tag-blue'}">${task.task_type}</span>
+                        <span class="tag tag-gray">${task.class_level}</span>
+                    </div>
+                </div>
+                <div class="task-subject">${task.subject_name} • <span style="font-size:0.7rem; color:var(--muted);">📅 ${task.due_date}</span></div>
+                <div class="task-body">${task.description}</div>
+                ${task.file_path ? (hasImg ? `<a href="${task.file_path}" target="_blank"><img src="${task.file_path}" class="task-img"></a>` : `<a href="${task.file_path}" target="_blank" class="btn-xs btn-file">📄 ${task.file_name || 'تحميل المرفق'}</a>`) : ''}
+                ${task.attachment_url ? `<a href="${task.attachment_url}" target="_blank" class="btn-xs btn-file">🔗 فتح الرابط</a>` : ''}
+                <div class="task-footer">
+                    <span>🕒 ${sentTime}</span>
+                    <div class="task-btns">
+                        <button type="button" class="btn-xs btn-views" onclick="toggleTaskViewers(${task.id})">👁️ (${viewsCount})</button>
+                        <a href="https://wa.me/?text=${waText}" target="_blank" class="btn-xs btn-wa">📲</a>
+                        <button type="button" class="btn-xs btn-del" onclick="deleteTask(${task.id})">حذف</button>
+                    </div>
+                </div>
+                ${viewersHtml}
+            </div>`;
+        }).join('');
+
+        msgBox.scrollTop = msgBox.scrollHeight;
+    }
+
+    document.getElementById('waChatSearchInput').addEventListener('input', renderWhatsAppChat);
+    document.getElementById('waFilterType').addEventListener('change', renderWhatsAppChat);
+    document.getElementById('waFilterTeacher').addEventListener('change', renderWhatsAppChat);
+
+    const waFileInput = document.getElementById('waFileInput');
+    const waFileLabel = document.getElementById('waFileLabel');
+    const waFileBox = document.getElementById('waFileBox');
+    waFileInput.addEventListener('change', () => {
+        if (waFileInput.files && waFileInput.files.length > 0) {
+            waFileLabel.textContent = waFileInput.files[0].name;
+            waFileBox.classList.add('has-file');
+        } else {
+            waFileLabel.textContent = 'مرفق اختياري';
+            waFileBox.classList.remove('has-file');
+        }
+    });
+
+    document.getElementById('waComposerForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const btn = document.getElementById('waSendBtn');
+        btn.disabled = true; btn.textContent = "⏳";
+        const fd = new FormData(e.target);
+        fd.append('action', 'add_task');
+        try {
+            const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
+            const data = await res.json();
+            if (data.status === 'success') {
+                const keepClass = document.getElementById('waComposerClass').value;
+                const keepType = document.getElementById('waComposerType').value;
+                e.target.reset();
+                document.getElementById('waComposerClass').value = keepClass;
+                document.getElementById('waComposerType').value = keepType;
+                waFileLabel.textContent = 'مرفق اختياري';
+                waFileBox.classList.remove('has-file');
+                await loadDynamicFilters();
+                await loadTasks(true);
+            } else {
+                alert(data.message);
+            }
+        } catch (err) {
+            alert("حدث خطأ أثناء الإرسال.");
+        } finally {
+            btn.disabled = false; btn.textContent = "➤";
+        }
+    });
 
     window.selectStudentSubjectCategory = function(subjName) {
         selectedStudentCategory = subjName;
@@ -780,8 +1235,7 @@
 
     window.markAllStudentTasksRead = function() {
         if (!currentUser || currentUser.role !== 'student') return;
-        const allIds = tasksData.map(t => String(t.id));
-        saveSeenTaskIdsForStudent(allIds);
+        saveSeenTaskIdsForStudent(tasksData.map(t => String(t.id)));
         renderStudentCategoriesBar();
         renderTasks();
     };
@@ -799,37 +1253,51 @@
 
         const subjects = getSavedStudentSubjects();
         const seenIds = getSeenTaskIdsForStudent();
-        const unreadTasks = tasksData.filter(t => !seenIds.includes(String(t.id)));
+        const classTasks = tasksData.filter(t => t.class_level === currentUser.class_level);
+        const unreadTasks = classTasks.filter(t => !seenIds.includes(String(t.id)));
 
         if (unreadTasks.length > 0) {
             banner.classList.remove('hidden');
             const unreadSubjects = [...new Set(unreadTasks.map(t => t.subject_name).filter(Boolean))];
-            alertText.textContent = `🔔 إشعار: لديك ${unreadTasks.length} منشور جديد في (${unreadSubjects.join('، ') || 'المواد'})`;
+            alertText.textContent = `🔔 إشعار: وصلك ${unreadTasks.length} منشور جديد في (${unreadSubjects.join('، ') || 'المواد'})`;
         } else {
             banner.classList.add('hidden');
         }
 
-        if (!subjects.length) {
-            bar.classList.add('hidden');
-            return;
-        }
-
+        if (!subjects.length) { bar.classList.add('hidden'); return; }
         bar.classList.remove('hidden');
+
         const allBtn = `<button type="button" class="subject-cat-btn ${selectedStudentCategory === 'all' ? 'active' : ''} ${unreadTasks.length ? 'has-alert' : ''}" onclick="selectStudentSubjectCategory('all')">
             <span>📚 كل المواد</span>
+            <span class="cat-count-sub">(${classTasks.length})</span>
             ${unreadTasks.length ? `<span class="cat-alert-badge">${unreadTasks.length} جديد</span>` : ''}
         </button>`;
 
         const subjBtns = subjects.map(subj => {
+            const subTotal = classTasks.filter(t => (t.subject_name || '').trim() === subj).length;
             const subUnread = unreadTasks.filter(t => (t.subject_name || '').trim() === subj).length;
             const isActive = selectedStudentCategory === subj;
             return `<button type="button" class="subject-cat-btn ${isActive ? 'active' : ''} ${subUnread > 0 ? 'has-alert' : ''}" onclick="selectStudentSubjectCategory('${subj.replace(/'/g, "\\'")}')">
                 <span>${subj}</span>
+                <span class="cat-count-sub">(${subTotal})</span>
                 ${subUnread > 0 ? `<span class="cat-alert-badge">🔔 ${subUnread}</span>` : ''}
             </button>`;
         }).join('');
 
         bar.innerHTML = allBtn + subjBtns;
+    }
+
+    function startStudentLivePolling() {
+        if (studentPollTimer) clearInterval(studentPollTimer);
+        studentPollTimer = setInterval(() => {
+            if (currentUser && currentUser.role === 'student' && currentUser.class_level && !document.hidden) {
+                loadTasks(true);
+            }
+        }, 25000);
+    }
+
+    function stopStudentLivePolling() {
+        if (studentPollTimer) { clearInterval(studentPollTimer); studentPollTimer = null; }
     }
 
     const taskFileInput = document.getElementById('taskFileInput');
@@ -861,9 +1329,7 @@
 
     window.addEdgeSticker = function(emoji) {
         if (emoji !== '⚡' && emoji !== '🌸') return;
-        if (edgeStickers.length >= 6) {
-            edgeStickers.shift();
-        }
+        if (edgeStickers.length >= 6) edgeStickers.shift();
         edgeStickers.push(emoji);
         localStorage.setItem('instituteEdgeStickers', JSON.stringify(edgeStickers));
         renderEdgeStickers();
@@ -877,14 +1343,7 @@
 
     renderEdgeStickers();
 
-    const ALL_SECTIONS = [
-        'agendaSection',
-        'publishSection',
-        'studentsSection',
-        'teachersSection',
-        'specialtiesSection',
-        'adminSettingsSection'
-    ];
+    const ALL_SECTIONS = ['agendaSection', 'publishSection', 'studentsSection', 'teachersSection', 'specialtiesSection', 'adminSettingsSection'];
 
     const INSTITUTE_SPECIALTIES = [
         "كهرباء (BP)", "كهرباء (BT1)", "كهرباء (BT2)", "كهرباء (BT3)", "كهرباء (TS1)", "كهرباء (TS2)",
@@ -917,13 +1376,9 @@
         const singleF = document.getElementById('singleStudentForm');
         const bulkF = document.getElementById('bulkStudentForm');
         if (bulkF.classList.contains('hidden')) {
-            singleF.classList.add('hidden');
-            bulkF.classList.remove('hidden');
-            this.textContent = '👤 تلميذ واحد';
+            singleF.classList.add('hidden'); bulkF.classList.remove('hidden'); this.textContent = '👤 تلميذ واحد';
         } else {
-            bulkF.classList.add('hidden');
-            singleF.classList.remove('hidden');
-            this.textContent = '📋 عدة أسماء';
+            bulkF.classList.add('hidden'); singleF.classList.remove('hidden'); this.textContent = '📋 عدة أسماء';
         }
     });
 
@@ -933,18 +1388,12 @@
     };
 
     window.changeUserPassword = async function(userId, displayName, currentPass = '') {
-        if (!canChangePasswords()) {
-            alert('غير مسموح لك بتغيير كلمات المرور.');
-            return;
-        }
+        if (!canChangePasswords()) { alert('غير مسموح لك بتغيير كلمات المرور.'); return; }
         const suggested = currentPass || String(Math.floor(100000 + Math.random() * 900000));
         const inputVal = prompt(`أدخل كلمة المرور الجديدة لـ (${displayName}):`, suggested);
         if (inputVal === null) return;
         const newPass = inputVal.trim();
-        if (newPass.length < 3) {
-            alert('يرجى إدخال كلمة مرور لا تقل عن 3 أحرف أو أرقام.');
-            return;
-        }
+        if (newPass.length < 3) { alert('يرجى إدخال كلمة مرور لا تقل عن 3 أحرف أو أرقام.'); return; }
 
         const fd = new FormData();
         fd.append('action', 'change_user_password');
@@ -955,12 +1404,8 @@
             const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
             const data = await res.json();
             alert(data.message);
-            if (data.status === 'success') {
-                await loadUsersList();
-            }
-        } catch (err) {
-            alert('حدث خطأ أثناء تغيير كلمة المرور.');
-        }
+            if (data.status === 'success') await loadUsersList();
+        } catch (err) { alert('حدث خطأ أثناء تغيير كلمة المرور.'); }
     };
 
     function switchSection(tabId) {
@@ -974,6 +1419,9 @@
         document.getElementById(tabId).classList.remove('hidden');
         burgerDropdown.classList.add('hidden');
         btnBurger.classList.remove('open');
+        if (tabId === 'publishSection' || tabId === 'agendaSection') {
+            renderTeacherSubjectSuggestions();
+        }
     }
 
     document.querySelectorAll('#staffMenuItems .menu-item[data-tab]').forEach(btn => {
@@ -983,13 +1431,8 @@
     function parseStudentIdentity(rawFullName, fallbackIndex = null) {
         const str = String(rawFullName || '').trim();
         const match = str.match(/^\[([^\]]+)\]\s*(.+)$/);
-        if (match) {
-            return { number: match[1].trim(), cleanName: match[2].trim() };
-        }
-        return {
-            number: fallbackIndex !== null ? String(fallbackIndex) : '',
-            cleanName: str
-        };
+        if (match) return { number: match[1].trim(), cleanName: match[2].trim() };
+        return { number: fallbackIndex !== null ? String(fallbackIndex) : '', cleanName: str };
     }
 
     function getNextStudentNumber() {
@@ -1026,6 +1469,11 @@
         tClass.innerHTML = classOpts;
         if (selectAfterAdd && selectAfterAdd.category === 'class_level') tClass.value = selectAfterAdd.value;
 
+        const waClass = document.getElementById('waComposerClass');
+        const prevWaClass = waClass.value;
+        waClass.innerHTML = classOpts;
+        if (prevWaClass && Array.from(waClass.options).some(o => o.value === prevWaClass)) waClass.value = prevWaClass;
+
         const sClass = document.getElementById('singleStudentClass');
         const prevS = sClass.value;
         sClass.innerHTML = '<option value="none">اختر الاختصاص...</option>' + classOpts;
@@ -1035,12 +1483,18 @@
         document.getElementById('studentFirstClassSelect').innerHTML = classOpts;
         document.getElementById('filterStudentClass').innerHTML = '<option value="all">كل خانات الاختصاصات</option><option value="none">📌 غير محدد الاختصاص</option>' + classOpts;
 
+        const typeOpts = filtersData.types.map(t => `<option value="${t.filter_value}">${t.filter_value}</option>`).join('');
         const tType = document.getElementById('teacherTypeSelect');
-        tType.innerHTML = filtersData.types.map(t => `<option value="${t.filter_value}">${t.filter_value}</option>`).join('');
+        tType.innerHTML = typeOpts;
         if (selectAfterAdd && selectAfterAdd.category === 'task_type') tType.value = selectAfterAdd.value;
 
-        document.getElementById('filterClass').innerHTML = '<option value="all">كل الاختصاصات والصفوف</option>' + classOpts;
-        document.getElementById('filterType').innerHTML = '<option value="all">كل التصنيفات</option>' + filtersData.types.map(t => `<option value="${t.filter_value}">${t.filter_value}</option>`).join('');
+        const waType = document.getElementById('waComposerType');
+        const prevWaType = waType.value;
+        waType.innerHTML = typeOpts;
+        if (prevWaType && Array.from(waType.options).some(o => o.value === prevWaType)) waType.value = prevWaType;
+
+        document.getElementById('filterType').innerHTML = '<option value="all">كل التصنيفات</option>' + typeOpts;
+        document.getElementById('waFilterType').innerHTML = '<option value="all">كل التصنيفات</option>' + typeOpts;
 
         document.getElementById('adminClassChips').innerHTML = filtersData.classes.map(c => `<span class="chip">${c.filter_value} <button type="button" onclick="deleteFilter(${c.id}, '${c.filter_value}')">×</button></span>`).join('');
         document.getElementById('adminTypeChips').innerHTML = filtersData.types.map(t => `<span class="chip">${t.filter_value} <button type="button" onclick="deleteFilter(${t.id}, '${t.filter_value}')">×</button></span>`).join('');
@@ -1052,46 +1506,31 @@
         const inp = document.getElementById('newSpecialtyInput');
         const val = inp.value.trim();
         if (!val) return;
-        const fd = new FormData();
-        fd.append('action', 'add_filter');
-        fd.append('filter_category', 'class_level');
-        fd.append('filter_value', val);
+        const fd = new FormData(); fd.append('action', 'add_filter'); fd.append('filter_category', 'class_level'); fd.append('filter_value', val);
         const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
         const data = await res.json();
         alert(data.message);
-        if (data.status === 'success') {
-            inp.value = '';
-            await loadDynamicFilters();
-            renderUsersLists();
-        }
+        if (data.status === 'success') { inp.value = ''; await loadDynamicFilters(); renderUsersLists(); renderWhatsAppChat(); }
     });
 
     window.seedInstituteSpecialties = async function() {
         if (!currentUser || currentUser.role !== 'admin') return;
-        if (!confirm("هل تريد إضافة جميع اختصاصات المعاهد المهنية (كهرباء، تمريض، معلوماتية، محاسبة، تربية حضانية، ميكانيك، فندقية...)؟")) return;
+        if (!confirm("هل تريد إضافة جميع اختصاصات المعاهد المهنية؟")) return;
         const existing = new Set(filtersData.classes.map(c => c.filter_value));
         let addedCount = 0;
         for (const spec of INSTITUTE_SPECIALTIES) {
             if (!existing.has(spec)) {
-                const fd = new FormData();
-                fd.append('action', 'add_filter');
-                fd.append('filter_category', 'class_level');
-                fd.append('filter_value', spec);
+                const fd = new FormData(); fd.append('action', 'add_filter'); fd.append('filter_category', 'class_level'); fd.append('filter_value', spec);
                 const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
-                const data = await res.json();
-                if (data.status === 'success') addedCount++;
+                if ((await res.json()).status === 'success') addedCount++;
             }
         }
-        await loadDynamicFilters();
-        renderUsersLists();
+        await loadDynamicFilters(); renderUsersLists(); renderWhatsAppChat();
         alert(`تمت إضافة ${addedCount} اختصاص جديد بنجاح ✅`);
     };
 
     window.addCustomFilter = async function(category) {
-        if (!currentUser || currentUser.role !== 'admin') {
-            alert("إضافة الاختصاصات والتصنيفات متاحة للمدير فقط.");
-            return;
-        }
+        if (!currentUser || currentUser.role !== 'admin') { alert("إضافة الاختصاصات والتصنيفات متاحة للمدير فقط."); return; }
         const val = prompt(category === 'class_level' ? "اسم الاختصاص الجديد:" : "اسم التصنيف الجديد:");
         if (!val || !val.trim()) return;
         const fd = new FormData(); fd.append('action', 'add_filter'); fd.append('filter_category', category); fd.append('filter_value', val.trim());
@@ -1106,10 +1545,7 @@
         if (!confirm(`حذف (${name})؟`)) return;
         const fd = new FormData(); fd.append('action', 'delete_filter'); fd.append('filter_id', id);
         const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
-        if ((await res.json()).status === 'success') {
-            await loadDynamicFilters();
-            renderUsersLists();
-        }
+        if ((await res.json()).status === 'success') { await loadDynamicFilters(); renderUsersLists(); }
     };
 
     async function checkSession() {
@@ -1129,18 +1565,22 @@
         const adminOnlyMenuItems = document.getElementById('adminOnlyMenuItems');
         const btnAddClassInPublish = document.getElementById('btnAddClassInPublish');
         const btnAddTypeInPublish = document.getElementById('btnAddTypeInPublish');
+        const staffWaShell = document.getElementById('staffWhatsAppShell');
+        const studentAgendaCard = document.getElementById('studentAgendaCard');
         const banner = document.getElementById('studentLockedClassBanner');
         const chooseBox = document.getElementById('studentChooseClassBox');
-        const filterClassEl = document.getElementById('filterClass');
-        const filterTeacherEl = document.getElementById('filterTeacher');
-        const filtersRow = document.getElementById('filtersRow');
+        const waFilterTeacher = document.getElementById('waFilterTeacher');
+        const footerCredit = document.getElementById('mainFooterCredit');
 
         selectedStudentCategory = 'all';
+        selectedWaRoom = 'all';
+        stopStudentLivePolling();
 
         if (!currentUser) {
             authBox.classList.remove('hidden');
             loggedUserBar.classList.add('hidden');
             staffMenuItems.classList.add('hidden');
+            footerCredit.classList.add('hidden');
             ALL_SECTIONS.forEach(id => document.getElementById(id).classList.add('hidden'));
             document.getElementById('topSubTitle').textContent = "بوابة تسجيل الدخول";
             return;
@@ -1148,24 +1588,21 @@
 
         authBox.classList.add('hidden');
         loggedUserBar.classList.remove('hidden');
+        footerCredit.classList.remove('hidden');
         switchSection('agendaSection');
 
         if (currentUser.role === 'admin' || currentUser.role === 'teacher') {
             staffMenuItems.classList.remove('hidden');
-            banner.classList.add('hidden');
-            chooseBox.classList.add('hidden');
-            filterClassEl.classList.remove('hidden');
-            document.getElementById('studentSubjectsBar').classList.add('hidden');
-            document.getElementById('studentNewAlertBanner').classList.add('hidden');
+            staffWaShell.classList.remove('hidden');
+            staffWaShell.classList.remove('mobile-room-open');
+            studentAgendaCard.classList.add('hidden');
 
             if (currentUser.role === 'admin') {
                 adminOnlyMenuItems.classList.remove('hidden');
                 btnAddClassInPublish.classList.remove('hidden');
                 btnAddTypeInPublish.classList.remove('hidden');
-                filterTeacherEl.classList.remove('hidden');
-                filtersRow.classList.remove('has-teacher-filter');
-                document.getElementById('topSubTitle').textContent = "إشراف الإدارة العامة";
-                document.getElementById('listHeading').textContent = "📋 كل ما أرسلته المعلمات والأساتذة";
+                waFilterTeacher.classList.remove('hidden');
+                document.getElementById('topSubTitle').textContent = "شات الإدارة والاختصاصات";
                 document.getElementById('headerRoleBadge').textContent = `👑 ${currentUser.full_name}`;
                 document.getElementById('adminNewName').value = currentUser.full_name;
                 document.getElementById('adminNewUser').value = currentUser.username;
@@ -1173,10 +1610,8 @@
                 adminOnlyMenuItems.classList.add('hidden');
                 btnAddClassInPublish.classList.add('hidden');
                 btnAddTypeInPublish.classList.add('hidden');
-                filterTeacherEl.classList.add('hidden');
-                filtersRow.classList.add('has-teacher-filter');
-                document.getElementById('topSubTitle').textContent = "بوابة الهيئة التعليمية";
-                document.getElementById('listHeading').textContent = "📋 الدروس التي قمتِ بنشرها";
+                waFilterTeacher.classList.add('hidden');
+                document.getElementById('topSubTitle').textContent = "شات الهيئة التعليمية";
                 document.getElementById('headerRoleBadge').textContent = `👩‍🏫 ${currentUser.full_name}`;
             }
             loadUsersList();
@@ -1184,9 +1619,8 @@
         } else {
             staffMenuItems.classList.add('hidden');
             adminOnlyMenuItems.classList.add('hidden');
-            filterClassEl.classList.add('hidden');
-            filterTeacherEl.classList.add('hidden');
-            filtersRow.classList.add('has-teacher-filter');
+            staffWaShell.classList.add('hidden');
+            studentAgendaCard.classList.remove('hidden');
             document.getElementById('topSubTitle').textContent = "مفكرة التلميذ";
             document.getElementById('listHeading').textContent = "📋 موادك ودروسك";
 
@@ -1198,13 +1632,14 @@
                 banner.classList.remove('hidden');
                 document.getElementById('studentClassBadgeText').textContent = currentUser.class_level;
                 document.getElementById('headerRoleBadge').textContent = displayStudentBadge;
-                filtersRow.classList.remove('hidden');
+                document.getElementById('studentFiltersRow').classList.remove('hidden');
                 renderStudentCategoriesBar();
                 loadTasks();
+                startStudentLivePolling();
             } else {
                 banner.classList.add('hidden');
                 chooseBox.classList.remove('hidden');
-                filtersRow.classList.add('hidden');
+                document.getElementById('studentFiltersRow').classList.add('hidden');
                 document.getElementById('headerRoleBadge').textContent = displayStudentBadge;
             }
         }
@@ -1228,18 +1663,14 @@
         let maxNum = 1000;
         allUsersData.forEach(u => {
             const match = String(u.username || '').match(/^st(\d+)$/i);
-            if (match) {
-                const n = parseInt(match[1], 10);
-                if (n > maxNum) maxNum = n;
-            }
+            if (match) { const n = parseInt(match[1], 10); if (n > maxNum) maxNum = n; }
         });
         return maxNum + 1;
     }
 
     window.copyCredText = function(text, btn) {
         navigator.clipboard.writeText(text);
-        const old = btn.textContent;
-        btn.textContent = '✔️ تم';
+        const old = btn.textContent; btn.textContent = '✔️ تم';
         setTimeout(() => btn.textContent = old, 1200);
     };
 
@@ -1262,11 +1693,7 @@
                 const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
                 const data = await res.json();
                 if (data.status === 'success' && data.created && data.created.length) {
-                    createdList.push({
-                        ...data.created[0],
-                        studentNum: item.studentNum,
-                        cleanName: item.name
-                    });
+                    createdList.push({ ...data.created[0], studentNum: item.studentNum, cleanName: item.name });
                     nextUserNum++;
                 }
             }
@@ -1293,11 +1720,8 @@
                     }).join('');
                 await loadUsersList();
             }
-        } catch (err) {
-            alert("حدث خطأ أثناء التوليد.");
-        } finally {
-            triggerBtn.disabled = false; triggerBtn.textContent = defaultBtnLabel;
-        }
+        } catch (err) { alert("حدث خطأ أثناء التوليد."); }
+        finally { triggerBtn.disabled = false; triggerBtn.textContent = defaultBtnLabel; }
     }
 
     document.getElementById('singleStudentForm').addEventListener('submit', async e => {
@@ -1308,7 +1732,6 @@
         const studentNum = numInput.value.trim() || String(getNextStudentNumber());
         const classLevel = document.getElementById('singleStudentClass').value;
         if (!fullName) return;
-
         await generateStudentsBatch([{ studentNum, name: fullName }], classLevel, document.getElementById('btnSingleGen'), '+ توليد');
         nameInput.value = '';
     });
@@ -1319,12 +1742,8 @@
         const names = namesArea.value.split('\n').map(s => s.trim()).filter(Boolean);
         const classLevel = document.getElementById('bulkStudentClass').value;
         if (!names.length) return;
-
         let startNum = getNextStudentNumber();
-        const items = names.map((name, idx) => ({
-            studentNum: String(startNum + idx),
-            name
-        }));
+        const items = names.map((name, idx) => ({ studentNum: String(startNum + idx), name }));
         await generateStudentsBatch(items, classLevel, document.getElementById('btnBulkGen'), '⚡ توليد للجميع');
         namesArea.value = '';
     });
@@ -1357,6 +1776,7 @@
     });
 
     document.getElementById('btnGlobalLogout').addEventListener('click', async () => {
+        stopStudentLivePolling();
         burgerDropdown.classList.add('hidden'); btnBurger.classList.remove('open');
         await fetch('api.php?action=logout', { credentials: 'same-origin' });
         currentUser = null; tasksData = []; routeUserByRole();
@@ -1439,9 +1859,7 @@
                 const label = k === 'none' ? 'غير محدد' : k;
                 return `<button type="button" class="spec-stat-pill" onclick="filterBySpecialtyPill('${k}')">${label} <span>${allGroupsCount[k]}</span></button>`;
             }).join('');
-        } else {
-            statsStrip.classList.add('hidden');
-        }
+        } else { statsStrip.classList.add('hidden'); }
 
         const searchQ = (document.getElementById('searchStudentInput').value || '').trim().toLowerCase();
         const classQ = document.getElementById('filterStudentClass').value;
@@ -1455,7 +1873,6 @@
 
         document.getElementById('studentsCountLabel').textContent = `${filteredStudents.length} تلميذ`;
         const groupedContainer = document.getElementById('studentsGroupedContainer');
-
         if (!filteredStudents.length) {
             groupedContainer.innerHTML = '<div class="empty-state">لا يوجد تلاميذ مسجلون في هذه الخانة بعد.</div>';
             return;
@@ -1486,7 +1903,7 @@
                 const safePass = (u.plain_pass || '').replace(/'/g, "\\'");
                 const safeCleanName = (parsed.cleanName || '').replace(/'/g, "\\'");
                 const wa = (isAdmin && u.plain_pass) ? encodeURIComponent(`🎓 *مفكرة معهد الجنوب*\nمرحباً *${parsed.cleanName}* (رقم التلميذ: #${parsed.number})\n🔗 ${siteUrl}\n👤 اليوزر: ${u.username}\n🔑 الباسورد: ${u.plain_pass}`) : '';
-                const clsSel = `<select class="mini-select" title="نقل لاختصاص آخر" onchange="updateStudentClassByStaff(${u.id}, this.value)"><option value="none">بدون اختصاص</option>${filtersData.classes.map(c => `<option value="${c.filter_value}" ${u.class_level === c.filter_value ? 'selected' : ''}>${c.filter_value}</option>`).join('')}</select>`;
+                const clsSel = `<select class="mini-select" onchange="updateStudentClassByStaff(${u.id}, this.value)"><option value="none">بدون اختصاص</option>${filtersData.classes.map(c => `<option value="${c.filter_value}" ${u.class_level === c.filter_value ? 'selected' : ''}>${c.filter_value}</option>`).join('')}</select>`;
                 return `<div class="compact-row">
                     <div class="row-info">
                         <span class="row-name">${numBadge} ${parsed.cleanName}</span>
@@ -1509,9 +1926,7 @@
                         <span style="font-size:0.72rem; color:var(--muted);">▾</span>
                     </div>
                 </div>
-                <div class="specialty-group-body" id="${bodyId}">
-                    ${rowsHtml}
-                </div>
+                <div class="specialty-group-body" id="${bodyId}">${rowsHtml}</div>
             </div>`;
         }).join('');
     }
@@ -1555,18 +1970,19 @@
         if (recordedTaskViews.includes(key)) return;
         recordedTaskViews.push(key);
         localStorage.setItem('instituteRecordedTaskViews', JSON.stringify(recordedTaskViews));
-
         try {
-            const fd = new FormData();
-            fd.append('action', 'mark_task_seen');
-            fd.append('task_id', taskId);
+            const fd = new FormData(); fd.append('action', 'mark_task_seen'); fd.append('task_id', taskId);
             await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
         } catch (e) {}
     }
 
     window.toggleTaskViewers = function(taskId) {
         openViewersTaskIds[taskId] = !openViewersTaskIds[taskId];
-        renderTasks();
+        if (currentUser && (currentUser.role === 'admin' || currentUser.role === 'teacher')) {
+            renderWhatsAppChat();
+        } else {
+            renderTasks();
+        }
     };
 
     function getTaskViewersList(task) {
@@ -1576,32 +1992,52 @@
         return [];
     }
 
-    async function loadTasks() {
+    async function loadTasks(silent = false) {
         const list = document.getElementById('taskList');
-        list.innerHTML = '<div class="empty-state">جاري التحميل...</div>';
+        if (!silent && currentUser && currentUser.role === 'student') {
+            list.innerHTML = '<div class="empty-state">جاري التحميل...</div>';
+        }
         try {
             const res = await fetch('api.php?action=get_tasks', { credentials: 'same-origin' });
             const data = await res.json();
             if (data.status === 'success') {
+                const prevMaxId = tasksData.length ? Math.max(...tasksData.map(x => Number(x.id) || 0)) : 0;
                 tasksData = data.tasks;
+                const nextMaxId = tasksData.length ? Math.max(...tasksData.map(x => Number(x.id) || 0)) : 0;
+
+                renderTeacherSubjectSuggestions();
+
                 if (currentUser && currentUser.role === 'admin') {
-                    const fTeacher = document.getElementById('filterTeacher');
-                    const prevVal = fTeacher.value;
+                    const waTeacher = document.getElementById('waFilterTeacher');
+                    const prevVal = waTeacher.value;
                     const uniqueTeachers = [...new Set(tasksData.map(t => t.teacher_name).filter(Boolean))];
-                    fTeacher.innerHTML = '<option value="all">👩‍🏫 كل المعلمات والأساتذة</option>' +
+                    waTeacher.innerHTML = '<option value="all">كل المعلمين</option>' +
                         uniqueTeachers.map(name => `<option value="${name}">👩‍🏫 ${name}</option>`).join('');
-                    if (uniqueTeachers.includes(prevVal)) fTeacher.value = prevVal;
+                    if (uniqueTeachers.includes(prevVal)) waTeacher.value = prevVal;
                 }
-                if (currentUser && currentUser.role === 'student') {
+
+                if (currentUser && (currentUser.role === 'admin' || currentUser.role === 'teacher')) {
+                    renderWhatsAppChat();
+                } else if (currentUser && currentUser.role === 'student') {
                     syncStudentSubjectsAndNotifications(tasksData);
                     renderStudentCategoriesBar();
+                    if (silent && nextMaxId > prevMaxId) {
+                        const newestTask = tasksData.find(x => Number(x.id) === nextMaxId);
+                        if (newestTask && newestTask.class_level === currentUser.class_level) {
+                            document.getElementById('studentNewAlertBanner').classList.remove('hidden');
+                        }
+                    }
+                    renderTasks();
                 }
-                renderTasks();
-            } else list.innerHTML = '';
-        } catch (err) { list.innerHTML = '<div class="empty-state">خطأ في الاتصال.</div>'; }
+            }
+        } catch (err) {
+            if (!silent && currentUser && currentUser.role === 'student') {
+                list.innerHTML = '<div class="empty-state">خطأ في الاتصال.</div>';
+            }
+        }
     }
 
-    ['filterClass', 'filterType', 'filterTeacher', 'filterDate'].forEach(id => document.getElementById(id).addEventListener('change', renderTasks));
+    ['filterType', 'filterDate'].forEach(id => document.getElementById(id).addEventListener('change', renderTasks));
     document.getElementById('filterSubject').addEventListener('input', renderTasks);
 
     window.toggleComplete = id => {
@@ -1615,29 +2051,23 @@
         if (!confirm("حذف هذا المنشور؟")) return;
         const fd = new FormData(); fd.append('action', 'delete_task'); fd.append('task_id', id);
         const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
-        if ((await res.json()).status === 'success') loadTasks();
+        if ((await res.json()).status === 'success') loadTasks(true);
     };
 
     function renderTasks() {
-        if (!currentUser) return;
+        if (!currentUser || currentUser.role !== 'student') return;
         const list = document.getElementById('taskList');
         const counterBadge = document.getElementById('tasksCounterBadge');
-        const isStudent = currentUser.role === 'student';
-        const isAdmin = currentUser.role === 'admin';
-        const isStaff = isAdmin || currentUser.role === 'teacher';
-
-        const fClass = isStudent ? currentUser.class_level : document.getElementById('filterClass').value;
+        const fClass = currentUser.class_level;
         const fType = document.getElementById('filterType').value;
-        const fTeacher = isAdmin ? document.getElementById('filterTeacher').value : 'all';
         const fSub = document.getElementById('filterSubject').value.trim().toLowerCase();
         const fDate = document.getElementById('filterDate').value;
-        const seenIds = isStudent ? getSeenTaskIdsForStudent() : [];
+        const seenIds = getSeenTaskIdsForStudent();
 
         const filtered = tasksData.filter(t =>
-            (fClass === 'all' || t.class_level === fClass) &&
-            (!isStudent || selectedStudentCategory === 'all' || (t.subject_name || '').trim() === selectedStudentCategory) &&
+            (!fClass || t.class_level === fClass) &&
+            (selectedStudentCategory === 'all' || (t.subject_name || '').trim() === selectedStudentCategory) &&
             (fType === 'all' || t.task_type === fType) &&
-            (fTeacher === 'all' || t.teacher_name === fTeacher) &&
             (!fSub || t.subject_name.toLowerCase().includes(fSub) || t.description.toLowerCase().includes(fSub)) &&
             (!fDate || t.due_date === fDate)
         );
@@ -1645,43 +2075,21 @@
         counterBadge.textContent = `${filtered.length} منشور`;
         if (!filtered.length) { list.innerHTML = '<div class="empty-state">لا توجد واجبات أو دروس مطابقة حالياً 📭</div>'; return; }
 
-        if (isStudent) {
-            filtered.forEach(t => recordStudentView(t.id));
-        }
+        filtered.forEach(t => recordStudentView(t.id));
 
         list.innerHTML = filtered.map(task => {
             const isDone = completedIds.includes(String(task.id));
-            const isUnread = isStudent && !seenIds.includes(String(task.id));
+            const isUnread = !seenIds.includes(String(task.id));
             const hasImg = task.file_path && /\.(jpg|jpeg|png|webp|gif)$/i.test(task.file_path);
             const isExam = task.task_type.includes('امتحان');
-            const tagColor = isExam ? 'tag-red' : 'tag-blue';
             const sentTime = task.created_at ? task.created_at.slice(0, 16) : '';
             const waText = encodeURIComponent(`📚 *معهد الجنوب - ${task.task_type}*\n🎓 الاختصاص: ${task.class_level}\n📖 المادة: ${task.subject_name}\n📅 الموعد: ${task.due_date}\n📝 ${task.description}`);
 
-            const viewersArr = getTaskViewersList(task);
-            const viewsCount = typeof task.views_count === 'number' ? task.views_count : viewersArr.length;
-            const isViewersOpen = !!openViewersTaskIds[task.id];
-
-            const viewersHtml = isStaff && isViewersOpen ? `
-                <div class="viewers-box">
-                    <div class="viewers-title">👁️ التلاميذ الذين شاهدوا هذا المنشور (${viewsCount}):</div>
-                    ${viewersArr.length ? viewersArr.map(v => {
-                        const vName = v.full_name || v.student_name || v.name || 'تلميذ';
-                        const vTime = v.seen_at || v.viewed_at || v.created_at || '';
-                        const p = parseStudentIdentity(vName);
-                        return `<div class="viewer-item">
-                            <span>${p.number ? `<span class="student-num-badge">#${p.number}</span>` : ''} <strong>${p.cleanName}</strong></span>
-                            <span style="color:var(--muted);">${vTime ? String(vTime).slice(0, 16) : 'شوهد'}</span>
-                        </div>`;
-                    }).join('') : '<div style="font-size:0.71rem; color:var(--muted);">لم يسجّل أي تلميذ مشاهدة بعد.</div>'}
-                </div>
-            ` : '';
-
-            return `<div class="task-card ${isExam ? 'is-exam' : ''} ${isDone && !isStaff ? 'completed' : ''} ${isUnread ? 'is-unread-student' : ''}" onclick="recordStudentView(${task.id}); ${isStudent ? `markTaskReadForStudent(${task.id})` : ''}">
+            return `<div class="task-card ${isExam ? 'is-exam' : ''} ${isDone ? 'completed' : ''} ${isUnread ? 'is-unread-student' : ''}" onclick="recordStudentView(${task.id}); markTaskReadForStudent(${task.id})">
                 <div class="task-top">
                     <div class="tags">
                         ${isUnread ? '<span class="tag tag-new-alert">🔔 جديد</span>' : ''}
-                        <span class="tag ${tagColor}">${task.task_type}</span>
+                        <span class="tag ${isExam ? 'tag-red' : 'tag-blue'}">${task.task_type}</span>
                         <span class="tag tag-gray">${task.class_level}</span>
                         <span class="tag tag-teacher">👩‍🏫 ${task.teacher_name}</span>
                     </div>
@@ -1694,24 +2102,15 @@
                 <div class="task-footer">
                     <span>🕒 نُشر: ${sentTime}</span>
                     <div class="task-btns" onclick="event.stopPropagation()">
-                        ${isStaff ? `<button type="button" class="btn-xs btn-views" onclick="toggleTaskViewers(${task.id})">👁️ المشاهدات (${viewsCount})</button>` : ''}
-                        ${!isStaff ? `<button class="btn-xs btn-done ${isDone ? 'is-done' : ''}" onclick="toggleComplete(${task.id})">${isDone ? '✔️ منجز' : '⬜ إنجاز'}</button>` : ''}
+                        <button class="btn-xs btn-done ${isDone ? 'is-done' : ''}" onclick="toggleComplete(${task.id})">${isDone ? '✔️ منجز' : '⬜ إنجاز'}</button>
                         <a href="https://wa.me/?text=${waText}" target="_blank" class="btn-xs btn-wa">📲 مشاركة</a>
-                        ${isStaff ? `<button class="btn-xs btn-del" onclick="deleteTask(${task.id})">حذف</button>` : ''}
                     </div>
                 </div>
-                ${viewersHtml}
             </div>`;
         }).join('');
     }
 
     checkSession();
 </script>
-    <footer style="text-align:center; font-size:0.7rem; color:#64748b; margin-top:0.8rem; font-weight:700; line-height:1.5;">
-    <div></div>:copy•معهد الجنوب•</div>
-    <div> • The Programmer: Ali Hassan Nasser El Dine•</div>
-          <div> •TS2 Management and Marketing•</div>
-</footer>
-
 </body>
 </html>

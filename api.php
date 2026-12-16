@@ -408,7 +408,6 @@ if ($action === 'get_users') {
     exit;
 }
 
-// تغيير كلمة المرور: المدير فقط (أو اجعل $allowTeachers = true للمدير والأساتذة معاً؛ التلاميذ ممنوعون دائماً)
 if ($action === 'change_user_password') {
     $allowTeachers = false;
     $actorRole = $_SESSION['user_role'] ?? '';
@@ -531,25 +530,24 @@ if ($action === 'update_admin_credentials') {
     exit;
 }
 
+// تسجيل مشاهدة المنشور لأي مستخدم مسجل (تلميذ، معلمة/أستاذ، مدير)
 if ($action === 'mark_task_seen') {
-    if (!isset($_SESSION['user_id']) || ($_SESSION['user_role'] ?? '') !== 'student') {
+    if (!isset($_SESSION['user_id'])) {
         echo json_encode(['status' => 'ignored']);
         exit;
     }
 
     $taskId = intval($_POST['task_id'] ?? 0);
-    $studentId = intval($_SESSION['user_id']);
+    $viewerUserId = intval($_SESSION['user_id']);
 
     if ($taskId <= 0) {
         echo json_encode(['status' => 'error', 'message' => 'رقم المنشور غير صالح.']);
         exit;
     }
 
-    $chkTask = $pdo->prepare("SELECT id, class_level FROM tasks WHERE id = ?");
+    $chkTask = $pdo->prepare("SELECT id FROM tasks WHERE id = ?");
     $chkTask->execute([$taskId]);
-    $taskRow = $chkTask->fetch();
-
-    if (!$taskRow) {
+    if (!$chkTask->fetch()) {
         echo json_encode(['status' => 'error', 'message' => 'المنشور غير موجود.']);
         exit;
     }
@@ -559,7 +557,7 @@ if ($action === 'mark_task_seen') {
         VALUES (?, ?, CURRENT_TIMESTAMP)
         ON DUPLICATE KEY UPDATE seen_at = CURRENT_TIMESTAMP
     ");
-    $insView->execute([$taskId, $studentId]);
+    $insView->execute([$taskId, $viewerUserId]);
 
     echo json_encode(['status' => 'success']);
     exit;
@@ -584,6 +582,7 @@ function attachViewersToTasks(PDO $pdo, array $tasks): array {
         FROM task_views tv
         JOIN users u ON tv.student_id = u.id
         WHERE tv.task_id IN ($placeholders)
+          AND u.role = 'student'
         ORDER BY tv.seen_at DESC
     ";
     $stmt = $pdo->prepare($sql);
@@ -623,10 +622,11 @@ if ($action === 'get_tasks') {
     }
 
     $role = $_SESSION['user_role'];
+    $currentUserId = intval($_SESSION['user_id']);
 
     if ($role === 'student') {
         $stmtU = $pdo->prepare("SELECT class_level FROM users WHERE id = ?");
-        $stmtU->execute([$_SESSION['user_id']]);
+        $stmtU->execute([$currentUserId]);
         $uRow = $stmtU->fetch();
         $studentClass = $uRow ? trim($uRow['class_level'] ?? '') : '';
 
@@ -648,28 +648,41 @@ if ($action === 'get_tasks') {
             WHERE tasks.class_level = ?
             ORDER BY tasks.due_date ASC, tasks.created_at DESC
         ");
-        $stmt->execute([$_SESSION['user_id'], $studentClass]);
+        $stmt->execute([$currentUserId, $studentClass]);
         echo json_encode(['status' => 'success', 'tasks' => $stmt->fetchAll(), 'student_class' => $studentClass]);
         exit;
     } elseif ($role === 'teacher') {
         $stmt = $pdo->prepare("
-            SELECT tasks.*, users.full_name AS teacher_name 
+            SELECT 
+                tasks.*, 
+                users.full_name AS teacher_name,
+                CASE WHEN tv.id IS NULL THEN 1 ELSE 0 END AS is_unread
             FROM tasks 
             JOIN users ON tasks.teacher_id = users.id 
+            LEFT JOIN task_views tv 
+                ON tv.task_id = tasks.id 
+               AND tv.student_id = ?
             WHERE tasks.teacher_id = ?
             ORDER BY tasks.due_date ASC, tasks.created_at DESC
         ");
-        $stmt->execute([$_SESSION['user_id']]);
+        $stmt->execute([$currentUserId, $currentUserId]);
         $tasks = attachViewersToTasks($pdo, $stmt->fetchAll());
         echo json_encode(['status' => 'success', 'tasks' => $tasks]);
         exit;
     } else {
-        $stmt = $pdo->query("
-            SELECT tasks.*, users.full_name AS teacher_name 
+        $stmt = $pdo->prepare("
+            SELECT 
+                tasks.*, 
+                users.full_name AS teacher_name,
+                CASE WHEN tv.id IS NULL THEN 1 ELSE 0 END AS is_unread
             FROM tasks 
             JOIN users ON tasks.teacher_id = users.id 
+            LEFT JOIN task_views tv 
+                ON tv.task_id = tasks.id 
+               AND tv.student_id = ?
             ORDER BY tasks.due_date ASC, tasks.created_at DESC
         ");
+        $stmt->execute([$currentUserId]);
         $tasks = attachViewersToTasks($pdo, $stmt->fetchAll());
         echo json_encode(['status' => 'success', 'tasks' => $tasks]);
         exit;

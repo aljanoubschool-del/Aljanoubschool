@@ -83,7 +83,7 @@
         /* Staff Messaging Stream Layout */
         .wa-chat-shell {
             display: grid;
-            grid-template-columns: 270px 1fr;
+            grid-template-columns: 275px 1fr;
             background: #fff;
             border-radius: 12px;
             overflow: hidden;
@@ -109,7 +109,7 @@
         .wa-sidebar-title { font-size: 0.82rem; font-weight: 800; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
         .wa-chat-list { overflow-y: auto; flex: 1; }
         .wa-chat-item {
-            padding: 0.6rem 0.7rem;
+            padding: 0.55rem 0.7rem;
             border-bottom: 1px solid #f0f2f5;
             cursor: pointer;
             display: flex;
@@ -120,17 +120,17 @@
         .wa-chat-item:hover { background: #f5f6f6; }
         .wa-chat-item.active { background: #e9edef; }
         .wa-avatar {
-            width: 38px; height: 38px; border-radius: 50%;
+            width: 36px; height: 36px; border-radius: 50%;
             background: var(--wa-teal); color: #fff;
-            font-weight: 800; font-size: 0.8rem;
+            font-weight: 800; font-size: 0.76rem;
             display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         }
         .wa-chat-meta { flex: 1; min-width: 0; }
         .wa-chat-top { display: flex; justify-content: space-between; align-items: center; gap: 0.25rem; }
-        .wa-chat-name { font-size: 0.8rem; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .wa-chat-time { font-size: 0.64rem; color: var(--muted); font-weight: 700; flex-shrink: 0; }
-        .wa-chat-preview { font-size: 0.71rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 0.1rem; }
-        .wa-unread-pill { background: var(--wa-green); color: #062e29; font-size: 0.64rem; font-weight: 800; padding: 0.03rem 0.42rem; border-radius: 10px; }
+        .wa-chat-name { font-size: 0.78rem; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .wa-chat-time { font-size: 0.63rem; color: var(--muted); font-weight: 700; flex-shrink: 0; }
+        .wa-chat-preview { font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 0.08rem; }
+        .wa-unread-pill { background: var(--wa-green); color: #062e29; font-size: 0.63rem; font-weight: 800; padding: 0.02rem 0.42rem; border-radius: 10px; }
 
         .wa-main-pane {
             display: flex;
@@ -654,10 +654,10 @@
             <aside class="wa-sidebar">
                 <div class="wa-sidebar-head">
                     <div class="wa-sidebar-title">
-                        <span>📚 الاختصاصات والصفوف</span>
+                        <span>📚 الاختصاصات والمواد</span>
                         <span class="stats-pill" id="waTotalMsgBadge">0</span>
                     </div>
-                    <input type="text" id="waChatSearchInput" placeholder="بحث في الاختصاصات أو المنشورات...">
+                    <input type="text" id="waChatSearchInput" placeholder="بحث في الصفوف أو المواد...">
                 </div>
                 <div class="wa-chat-list" id="waChatRoomsList"></div>
             </aside>
@@ -665,9 +665,9 @@
             <section class="wa-main-pane">
                 <div class="wa-room-header">
                     <div class="wa-room-info">
-                        <button type="button" class="wa-back-mobile" onclick="closeMobileChatRoom()">→ الاختصاصات</button>
+                        <button type="button" class="wa-back-mobile" onclick="closeMobileChatRoom()">→ القائمة</button>
                         <div>
-                            <div class="wa-room-title" id="waActiveRoomTitle">كل الاختصاصات</div>
+                            <div class="wa-room-title" id="waActiveRoomTitle">كل المنشورات</div>
                             <div class="wa-room-sub" id="waActiveRoomSub">منشورات الدروس والواجبات</div>
                         </div>
                     </div>
@@ -688,7 +688,7 @@
                     <div class="wa-composer-top">
                         <select name="class_level" id="waComposerClass" required></select>
                         <select name="task_type" id="waComposerType" required></select>
-                        <input type="text" name="subject_name" id="waComposerSubject" list="commonSubjectsDatalist" placeholder="المادة (مثال: فرنسي...)" required>
+                        <input type="text" name="subject_name" id="waComposerSubject" list="commonSubjectsDatalist" placeholder="المادة (مثال: فرنسي، إعلان...)" required>
                     </div>
                     <div class="wa-composer-top" style="margin-bottom:0.35rem;">
                         <input type="date" name="due_date" id="waComposerDate" title="تاريخ التسليم" required>
@@ -768,7 +768,7 @@
                 <div class="form-grid">
                     <div class="form-group">
                         <label>المادة</label>
-                        <input type="text" name="subject_name" id="publishSubjectInput" list="commonSubjectsDatalist" placeholder="مثال: فرنسي، تمديدات..." required>
+                        <input type="text" name="subject_name" id="publishSubjectInput" list="commonSubjectsDatalist" placeholder="مثال: فرنسي، إعلان..." required>
                         <datalist id="commonSubjectsDatalist"></datalist>
                         <div class="suggested-subjects-row" id="suggestedSubjectsChips"></div>
                     </div>
@@ -907,7 +907,7 @@
 
 <script>
     const ALLOW_TEACHERS_CHANGE_PASS = false;
-    const DEFAULT_SUBJECT_SUGGESTIONS = ["فرنسي", "إنكليزي", "رياضيات", "فيزياء", "محاسبة", "معلوماتية", "تمريض", "تمديدات كهربائية"];
+    const DEFAULT_SUBJECT_SUGGESTIONS = ["فرنسي", "إعلان", "إنكليزي", "رياضيات", "فيزياء", "محاسبة", "معلوماتية", "تمريض"];
 
     let currentUser = null;
     let tasksData = [];
@@ -919,6 +919,8 @@
     let openViewersTaskIds = {};
     let selectedStudentCategory = 'all';
     let selectedWaRoom = 'all';
+    let adminViewMode = 'by_teacher'; // 'by_teacher' | 'by_room'
+    let collapsedAdminGroups = {};
     let studentPollTimer = null;
 
     function getStudentStorageKey(prefix) {
@@ -931,27 +933,40 @@
         return `${prefix}_${uid}`;
     }
 
-    function getTeacherUnlockedClasses() {
+    function getTaskRoomKey(task) {
+        const cls = (task.class_level || 'عام').trim();
+        const subj = (task.subject_name || '').trim();
+        return subj ? `${cls} • ${subj}` : cls;
+    }
+
+    function getTeacherUnlockedRooms() {
         if (!currentUser || currentUser.role !== 'teacher') return [];
         const fromTasks = tasksData
             .filter(t => t.teacher_name === currentUser.full_name)
-            .map(t => (t.class_level || '').trim())
+            .map(t => getTaskRoomKey(t))
             .filter(Boolean);
+
         let saved = [];
         try {
-            saved = JSON.parse(localStorage.getItem(getTeacherStorageKey('instituteTeacherClasses'))) || [];
+            saved = JSON.parse(localStorage.getItem(getTeacherStorageKey('instituteTeacherRooms'))) || [];
         } catch (e) { saved = []; }
+
         const merged = Array.from(new Set([...fromTasks, ...saved]));
-        localStorage.setItem(getTeacherStorageKey('instituteTeacherClasses'), JSON.stringify(merged));
+        localStorage.setItem(getTeacherStorageKey('instituteTeacherRooms'), JSON.stringify(merged));
         return merged;
     }
 
-    function unlockTeacherClass(className) {
-        if (!currentUser || currentUser.role !== 'teacher' || !className) return;
-        const current = getTeacherUnlockedClasses();
-        if (!current.includes(className)) {
-            current.push(className);
-            localStorage.setItem(getTeacherStorageKey('instituteTeacherClasses'), JSON.stringify(current));
+    function unlockTeacherRoom(className, subjectName) {
+        if (!currentUser || currentUser.role !== 'teacher') return;
+        const cls = (className || '').trim();
+        const subj = (subjectName || '').trim();
+        const roomKey = cls && subj ? `${cls} • ${subj}` : cls;
+        if (!roomKey) return;
+
+        const current = getTeacherUnlockedRooms();
+        if (!current.includes(roomKey)) {
+            current.push(roomKey);
+            localStorage.setItem(getTeacherStorageKey('instituteTeacherRooms'), JSON.stringify(current));
         }
     }
 
@@ -1019,7 +1034,7 @@
     function getSourceTaskForReuse() {
         if (!currentUser) return null;
         if (selectedWaRoom !== 'all') {
-            const roomMatch = tasksData.find(t => t.class_level === selectedWaRoom);
+            const roomMatch = tasksData.find(t => getTaskRoomKey(t) === selectedWaRoom);
             if (roomMatch) return roomMatch;
         }
         const ownTasks = tasksData.filter(t => t.teacher_name === currentUser.full_name);
@@ -1048,12 +1063,32 @@
         if (src.attachment_url) document.getElementById('waComposerUrl').value = src.attachment_url;
     };
 
+    window.setAdminViewMode = function(mode) {
+        adminViewMode = mode;
+        renderWhatsAppChat();
+    };
+
+    window.toggleAdminGroup = function(groupKey, event) {
+        if (event) event.stopPropagation();
+        collapsedAdminGroups[groupKey] = !collapsedAdminGroups[groupKey];
+        renderWhatsAppChat();
+    };
+
     window.selectWaRoom = function(roomKey) {
         selectedWaRoom = roomKey;
         const waClassSel = document.getElementById('waComposerClass');
-        if (roomKey !== 'all' && waClassSel) {
-            const hasOpt = Array.from(waClassSel.options).some(o => o.value === roomKey);
-            if (hasOpt) waClassSel.value = roomKey;
+        const waSubjInp = document.getElementById('waComposerSubject');
+
+        if (roomKey !== 'all') {
+            const parts = roomKey.split(' • ');
+            const clsPart = (parts[0] || '').trim();
+            const subjPart = (parts[1] || '').trim();
+            if (waClassSel && clsPart && Array.from(waClassSel.options).some(o => o.value === clsPart)) {
+                waClassSel.value = clsPart;
+            }
+            if (waSubjInp && subjPart) {
+                waSubjInp.value = subjPart;
+            }
         }
         document.getElementById('staffWhatsAppShell').classList.add('mobile-room-open');
         renderWhatsAppChat();
@@ -1066,25 +1101,29 @@
     function renderWhatsAppChat() {
         if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) return;
         const isTeacher = currentUser.role === 'teacher';
+        const isAdmin = currentUser.role === 'admin';
         const searchQ = (document.getElementById('waChatSearchInput').value || '').trim().toLowerCase();
         const fType = document.getElementById('waFilterType').value;
-        const fTeacher = currentUser.role === 'admin' ? document.getElementById('waFilterTeacher').value : 'all';
+        const fTeacher = isAdmin ? document.getElementById('waFilterTeacher').value : 'all';
 
         const visibleTasks = isTeacher
             ? tasksData.filter(t => t.teacher_name === currentUser.full_name)
             : tasksData;
 
-        const unlockedClasses = isTeacher ? getTeacherUnlockedClasses() : filtersData.classes.map(c => c.filter_value);
-        if (isTeacher && selectedWaRoom !== 'all' && !unlockedClasses.includes(selectedWaRoom)) {
+        const unlockedRooms = isTeacher
+            ? getTeacherUnlockedRooms()
+            : Array.from(new Set(visibleTasks.map(t => getTaskRoomKey(t))));
+
+        if (isTeacher && selectedWaRoom !== 'all' && !unlockedRooms.includes(selectedWaRoom)) {
             selectedWaRoom = 'all';
         }
 
         const roomMap = {};
-        unlockedClasses.forEach(clsName => {
-            roomMap[clsName] = { key: clsName, title: clsName, tasks: [] };
+        unlockedRooms.forEach(roomKey => {
+            roomMap[roomKey] = { key: roomKey, title: roomKey, tasks: [] };
         });
         visibleTasks.forEach(t => {
-            const k = t.class_level || 'عام';
+            const k = getTaskRoomKey(t);
             if (!roomMap[k]) roomMap[k] = { key: k, title: k, tasks: [] };
             roomMap[k].tasks.push(t);
         });
@@ -1092,54 +1131,161 @@
         const roomsArray = Object.values(roomMap);
         document.getElementById('waTotalMsgBadge').textContent = `${visibleTasks.length} منشور`;
 
-        const allRoomItem = {
-            key: 'all',
-            title: isTeacher ? 'صفوفي المنشورة' : 'كل الاختصاصات',
-            tasks: visibleTasks
-        };
+        const roomsListEl = document.getElementById('waChatRoomsList');
 
-        const filteredRooms = [allRoomItem, ...roomsArray].filter(r => {
-            if (!searchQ) return true;
-            const matchTitle = r.title.toLowerCase().includes(searchQ);
-            const matchMsg = r.tasks.some(t =>
-                (t.subject_name || '').toLowerCase().includes(searchQ) ||
-                (t.description || '').toLowerCase().includes(searchQ) ||
-                (t.teacher_name || '').toLowerCase().includes(searchQ)
-            );
-            return matchTitle || matchMsg;
-        });
+        if (isAdmin) {
+            const modeSwitcherHtml = `
+                <div style="display:flex; gap:0.25rem; padding:0.4rem 0.65rem; background:#f8fafc; border-bottom:1px solid #e2e8f0;">
+                    <button type="button" class="subj-quick-chip" style="flex:1; ${adminViewMode === 'by_teacher' ? 'background:var(--primary); color:#fff; border-color:var(--primary);' : ''}" onclick="setAdminViewMode('by_teacher')">👩‍🏫 حسب المعلم</button>
+                    <button type="button" class="subj-quick-chip" style="flex:1; ${adminViewMode === 'by_room' ? 'background:var(--primary); color:#fff; border-color:var(--primary);' : ''}" onclick="setAdminViewMode('by_room')">📚 حسب الصف والمادة</button>
+                </div>
+            `;
 
-        document.getElementById('waChatRoomsList').innerHTML = filteredRooms.map(r => {
-            const latest = r.tasks[0];
-            const avatarLetter = r.key === 'all' ? 'الكل' : r.title.slice(0, 2);
-            const previewText = latest
-                ? `${latest.task_type}: ${latest.subject_name}${currentUser.role === 'admin' ? ` — ${latest.teacher_name}` : ''}`
-                : (isTeacher ? 'أرسل منشوراً لهذا الصف ليظهر هنا' : 'لا توجد منشورات بعد');
-            const timeText = latest && latest.created_at ? latest.created_at.slice(11, 16) : '';
-            const isActive = selectedWaRoom === r.key;
-
-            return `<div class="wa-chat-item ${isActive ? 'active' : ''}" onclick="selectWaRoom('${r.key.replace(/'/g, "\\'")}')">
-                <div class="wa-avatar">${avatarLetter}</div>
-                <div class="wa-chat-meta">
-                    <div class="wa-chat-top">
-                        <span class="wa-chat-name">${r.title}</span>
-                        <span class="wa-chat-time">${timeText}</span>
-                    </div>
-                    <div class="wa-chat-top" style="margin-top:0.1rem;">
-                        <span class="wa-chat-preview">${previewText}</span>
-                        <span class="wa-unread-pill">${r.tasks.length}</span>
+            const allRoomItemHtml = `
+                <div class="wa-chat-item ${selectedWaRoom === 'all' ? 'active' : ''}" style="padding:0.45rem 0.65rem;" onclick="selectWaRoom('all')">
+                    <div class="wa-avatar" style="width:32px; height:32px; font-size:0.72rem;">الكل</div>
+                    <div class="wa-chat-meta">
+                        <div class="wa-chat-top">
+                            <span class="wa-chat-name" style="font-size:0.76rem;">كل المنشورات</span>
+                            <span class="wa-unread-pill">${visibleTasks.length}</span>
+                        </div>
                     </div>
                 </div>
-            </div>`;
-        }).join('');
+            `;
+
+            if (adminViewMode === 'by_teacher') {
+                const byTeacherMap = {};
+                visibleTasks.forEach(t => {
+                    const tName = t.teacher_name || 'غير محدد';
+                    if (!byTeacherMap[tName]) byTeacherMap[tName] = { teacherName: tName, rooms: {} };
+                    const rKey = getTaskRoomKey(t);
+                    if (!byTeacherMap[tName].rooms[rKey]) {
+                        byTeacherMap[tName].rooms[rKey] = { key: rKey, title: rKey, tasks: [] };
+                    }
+                    byTeacherMap[tName].rooms[rKey].tasks.push(t);
+                });
+
+                const teacherEntries = Object.values(byTeacherMap).filter(entry => {
+                    if (!searchQ) return true;
+                    if (entry.teacherName.toLowerCase().includes(searchQ)) return true;
+                    return Object.values(entry.rooms).some(rm =>
+                        rm.title.toLowerCase().includes(searchQ) ||
+                        rm.tasks.some(t => (t.description || '').toLowerCase().includes(searchQ) || (t.subject_name || '').toLowerCase().includes(searchQ))
+                    );
+                });
+
+                const groupedHtml = teacherEntries.map(entry => {
+                    const totalTeacherTasks = Object.values(entry.rooms).reduce((acc, r) => acc + r.tasks.length, 0);
+                    const gKey = `t_${entry.teacherName}`;
+                    const isCollapsed = !!collapsedAdminGroups[gKey];
+                    const subRoomsHtml = Object.values(entry.rooms).map(rm => {
+                        const latest = rm.tasks[0];
+                        const isActive = selectedWaRoom === rm.key;
+                        return `<div class="wa-chat-item ${isActive ? 'active' : ''}" style="padding:0.4rem 1rem 0.4rem 0.65rem; background:${isActive ? '#e9edef' : '#fcfcfd'};" onclick="selectWaRoom('${rm.key.replace(/'/g, "\\'")}')">
+                            <div class="wa-chat-meta">
+                                <div class="wa-chat-top">
+                                    <span class="wa-chat-name" style="font-size:0.73rem;">• ${rm.title}</span>
+                                    <span class="wa-unread-pill">${rm.tasks.length}</span>
+                                </div>
+                                <div class="wa-chat-preview" style="font-size:0.66rem;">${latest ? `${latest.task_type}: ${latest.description}` : ''}</div>
+                            </div>
+                        </div>`;
+                    }).join('');
+
+                    return `<div style="border-bottom:1px solid #e2e8f0;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; padding:0.4rem 0.65rem; background:#f1f5f9; cursor:pointer; font-size:0.74rem; font-weight:800;" onclick="toggleAdminGroup('${gKey.replace(/'/g, "\\'")}', event)">
+                            <span>👩‍🏫 ${entry.teacherName}</span>
+                            <span style="display:flex; align-items:center; gap:0.3rem;">
+                                <span class="badge-count">${totalTeacherTasks}</span>
+                                <span style="font-size:0.68rem; color:var(--muted);">${isCollapsed ? '▸' : '▾'}</span>
+                            </span>
+                        </div>
+                        <div class="${isCollapsed ? 'hidden' : ''}">${subRoomsHtml}</div>
+                    </div>`;
+                }).join('');
+
+                roomsListEl.innerHTML = modeSwitcherHtml + allRoomItemHtml + (groupedHtml || '<div class="empty-state">لا توجد نتائج مطابقة</div>');
+            } else {
+                const filteredRooms = roomsArray.filter(r => {
+                    if (!searchQ) return true;
+                    return r.title.toLowerCase().includes(searchQ) ||
+                        r.tasks.some(t => (t.subject_name || '').toLowerCase().includes(searchQ) || (t.description || '').toLowerCase().includes(searchQ) || (t.teacher_name || '').toLowerCase().includes(searchQ));
+                });
+
+                const roomsHtml = filteredRooms.map(r => {
+                    const latest = r.tasks[0];
+                    const parts = r.title.split(' • ');
+                    const avatarLetter = parts[1] ? parts[1].slice(0, 2) : r.title.slice(0, 2);
+                    const previewText = latest ? `${latest.teacher_name}: ${latest.subject_name} — ${latest.description}` : 'بانتظار أول منشور';
+                    const timeText = latest && latest.created_at ? latest.created_at.slice(11, 16) : '';
+                    const isActive = selectedWaRoom === r.key;
+
+                    return `<div class="wa-chat-item ${isActive ? 'active' : ''}" style="padding:0.46rem 0.65rem;" onclick="selectWaRoom('${r.key.replace(/'/g, "\\'")}')">
+                        <div class="wa-avatar" style="width:34px; height:34px; font-size:0.74rem;">${avatarLetter}</div>
+                        <div class="wa-chat-meta">
+                            <div class="wa-chat-top">
+                                <span class="wa-chat-name" style="font-size:0.75rem;">${r.title}</span>
+                                <span class="wa-chat-time">${timeText}</span>
+                            </div>
+                            <div class="wa-chat-top" style="margin-top:0.08rem;">
+                                <span class="wa-chat-preview">${previewText}</span>
+                                <span class="wa-unread-pill">${r.tasks.length}</span>
+                            </div>
+                        </div>
+                    </div>`;
+                }).join('');
+
+                roomsListEl.innerHTML = modeSwitcherHtml + allRoomItemHtml + roomsHtml;
+            }
+        } else {
+            const allRoomItem = {
+                key: 'all',
+                title: 'منشوراتي',
+                tasks: visibleTasks
+            };
+
+            const filteredRooms = [allRoomItem, ...roomsArray].filter(r => {
+                if (!searchQ) return true;
+                const matchTitle = r.title.toLowerCase().includes(searchQ);
+                const matchMsg = r.tasks.some(t =>
+                    (t.subject_name || '').toLowerCase().includes(searchQ) ||
+                    (t.description || '').toLowerCase().includes(searchQ) ||
+                    (t.teacher_name || '').toLowerCase().includes(searchQ)
+                );
+                return matchTitle || matchMsg;
+            });
+
+            roomsListEl.innerHTML = filteredRooms.map(r => {
+                const latest = r.tasks[0];
+                const parts = r.title.split(' • ');
+                const avatarLetter = r.key === 'all' ? 'الكل' : (parts[1] ? parts[1].slice(0, 2) : r.title.slice(0, 2));
+                const previewText = latest ? `${latest.task_type}: ${latest.description}` : 'بانتظار أول منشور';
+                const timeText = latest && latest.created_at ? latest.created_at.slice(11, 16) : '';
+                const isActive = selectedWaRoom === r.key;
+
+                return `<div class="wa-chat-item ${isActive ? 'active' : ''}" onclick="selectWaRoom('${r.key.replace(/'/g, "\\'")}')">
+                    <div class="wa-avatar">${avatarLetter}</div>
+                    <div class="wa-chat-meta">
+                        <div class="wa-chat-top">
+                            <span class="wa-chat-name">${r.title}</span>
+                            <span class="wa-chat-time">${timeText}</span>
+                        </div>
+                        <div class="wa-chat-top" style="margin-top:0.1rem;">
+                            <span class="wa-chat-preview">${previewText}</span>
+                            <span class="wa-unread-pill">${r.tasks.length}</span>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
 
         const activeTitle = selectedWaRoom === 'all'
-            ? (isTeacher ? 'صفوفي المنشورة' : 'كل الاختصاصات')
+            ? (isTeacher ? 'منشوراتي' : 'كل المنشورات')
             : selectedWaRoom;
         document.getElementById('waActiveRoomTitle').textContent = activeTitle;
 
         const roomMessages = visibleTasks.filter(t => {
-            const matchRoom = selectedWaRoom === 'all' || t.class_level === selectedWaRoom;
+            const matchRoom = selectedWaRoom === 'all' || getTaskRoomKey(t) === selectedWaRoom;
             const matchType = fType === 'all' || t.task_type === fType;
             const matchTeacher = fTeacher === 'all' || t.teacher_name === fTeacher;
             const matchSearch = !searchQ ||
@@ -1150,12 +1296,12 @@
         });
 
         document.getElementById('waActiveRoomSub').textContent = isTeacher && selectedWaRoom === 'all' && !roomMessages.length
-            ? 'اختر الصف من الأسفل وأرسل أول منشور ليُضاف إلى قائمتك'
+            ? 'اختر الصف واكتب المادة (مثل فرنسي أو إعلان) وأرسل أول منشور ليظهر هنا'
             : `${roomMessages.length} منشور`;
         const msgBox = document.getElementById('waMessagesList');
 
         if (!roomMessages.length) {
-            msgBox.innerHTML = `<div class="empty-state" style="background:rgba(255,255,255,0.8); border-radius:10px;">${isTeacher ? 'لم تقم بنشر أي منشور هنا بعد. اختر الصف من شريط الإرسال بالأسفل وأرسل منشورك الأول.' : 'لا توجد منشورات هنا حالياً'}</div>`;
+            msgBox.innerHTML = `<div class="empty-state" style="background:rgba(255,255,255,0.8); border-radius:10px;">${isTeacher ? 'لا توجد منشورات هنا بعد. اختر الصف وحدد المادة وأرسل منشورك ليُضاف إلى قائمتك.' : 'لا توجد منشورات هنا حالياً'}</div>`;
             return;
         }
 
@@ -1190,7 +1336,7 @@
                     <span>👩‍🏫 ${task.teacher_name}</span>
                     <div class="tags">
                         <span class="tag ${isExam ? 'tag-red' : 'tag-blue'}">${task.task_type}</span>
-                        <span class="tag tag-gray">${task.class_level}</span>
+                        <span class="tag tag-gray">${task.class_level} • ${task.subject_name}</span>
                     </div>
                 </div>
                 <div class="task-subject">${task.subject_name} • <span style="font-size:0.7rem; color:var(--muted);">📅 ${task.due_date}</span></div>
@@ -1236,16 +1382,19 @@
         const fd = new FormData(e.target);
         fd.append('action', 'add_task');
         const chosenClass = document.getElementById('waComposerClass').value;
+        const chosenSubject = document.getElementById('waComposerSubject').value;
         try {
             const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
             const data = await res.json();
             if (data.status === 'success') {
-                unlockTeacherClass(chosenClass);
+                unlockTeacherRoom(chosenClass, chosenSubject);
                 const keepClass = document.getElementById('waComposerClass').value;
                 const keepType = document.getElementById('waComposerType').value;
+                const keepSubj = document.getElementById('waComposerSubject').value;
                 e.target.reset();
                 document.getElementById('waComposerClass').value = keepClass;
                 document.getElementById('waComposerType').value = keepType;
+                document.getElementById('waComposerSubject').value = keepSubj;
                 waFileLabel.textContent = 'مرفق اختياري';
                 waFileBox.classList.remove('has-file');
                 await loadDynamicFilters();
@@ -1994,11 +2143,12 @@
         const btn = document.getElementById('btnPublish'); btn.disabled = true; btn.textContent = "جاري النشر...";
         const fd = new FormData(e.target); fd.append('action', 'add_task');
         const chosenClass = document.getElementById('teacherClassSelect').value;
+        const chosenSubject = document.getElementById('publishSubjectInput').value;
         try {
             const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
             const data = await res.json(); alert(data.message);
             if (data.status === 'success') {
-                unlockTeacherClass(chosenClass);
+                unlockTeacherRoom(chosenClass, chosenSubject);
                 e.target.reset();
                 taskFileLabel.textContent = 'اختياري';
                 taskFileBox.classList.remove('has-file');

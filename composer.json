@@ -1,6 +1,5 @@
 {
   "require": {
-    "ext-pdo_mysql": "*",
-    "ext-mysqli": "*"
+    "ext-pdo_mysql": "*"
   }
 }

@@ -1,4 +1,30 @@
 <?php
+ob_start();
+ini_set('display_errors', '0');
+error_reporting(E_ALL);
+
+$sessDir = '/tmp/php_sessions';
+if (!is_dir($sessDir)) {
+    @mkdir($sessDir, 0777, true);
+}
+session_save_path($sessDir);
+
+$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+    || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+
+session_set_cookie_params([
+    'lifetime' => 86400 * 7,
+    'path' => '/',
+    'secure' => $isHttps,
+    'httponly' => true,
+    'samesite' => 'Lax'
+]);
+session_start();
+
+header('Content-Type: application/json; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
+require_once 'db.php';
+<?php
 $sessDir = '/tmp/php_sessions';
 if (!is_dir($sessDir)) {
     @mkdir($sessDir, 0777, true);

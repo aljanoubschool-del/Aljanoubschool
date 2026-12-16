@@ -11,6 +11,7 @@ session_start();
 header('Content-Type: application/json; charset=utf-8');
 require_once 'db.php';
 
+// دعم استقبال البيانات سواء كانت FormData أو JSON
 if (empty($_POST)) {
     $rawInput = file_get_contents('php://input');
     $jsonInput = json_decode($rawInput, true);
@@ -19,6 +20,7 @@ if (empty($_POST)) {
     }
 }
 
+// إنشاء الجداول تلقائياً
 $pdo->exec("
 CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -70,6 +72,7 @@ try {
     $pdo->exec("ALTER TABLE users ADD COLUMN plain_pass VARCHAR(100) DEFAULT NULL");
 } catch (PDOException $e) {}
 
+// إضافة الفلاتر الافتراضية
 $stmtCheckFilters = $pdo->query("SELECT COUNT(*) FROM custom_filters");
 if ($stmtCheckFilters->fetchColumn() == 0) {
     $defaultClasses = ['BP', 'BT1', 'BT2', 'BT3', 'TS1', 'TS2'];
@@ -85,6 +88,7 @@ if ($stmtCheckFilters->fetchColumn() == 0) {
     }
 }
 
+// إنشاء حساب المدير الافتراضي
 $stmtAdmin = $pdo->prepare("SELECT id FROM users WHERE role = 'admin' LIMIT 1");
 $stmtAdmin->execute();
 if (!$stmtAdmin->fetch()) {
@@ -95,6 +99,7 @@ if (!$stmtAdmin->fetch()) {
     $ins->execute(['مدير معهد الجنوب', $defaultAdminUser, $hash]);
 }
 
+// توليد يوزر تلقائي من اسم التلميذ
 function generateUniqueStudentUsername($pdo, $fullName) {
     $arMap = [
         'أ'=>'a','إ'=>'e','آ'=>'a','ا'=>'a','ب'=>'b','ت'=>'t','ث'=>'th',
@@ -135,6 +140,7 @@ function generateUniqueStudentUsername($pdo, $fullName) {
 
 $action = $_POST['action'] ?? $_GET['action'] ?? '';
 
+// 1. فحص الجلسة
 if ($action === 'check_session') {
     if (isset($_SESSION['user_id'])) {
         $stmtU = $pdo->prepare("SELECT class_level FROM users WHERE id = ?");
@@ -160,6 +166,7 @@ if ($action === 'check_session') {
     exit;
 }
 
+// 2. جلب الفلاتر
 if ($action === 'get_filters') {
     $stmt = $pdo->query("SELECT id, filter_category, filter_value FROM custom_filters ORDER BY id ASC");
     $all = $stmt->fetchAll();
@@ -178,6 +185,7 @@ if ($action === 'get_filters') {
     exit;
 }
 
+// 3. إضافة فلتر جديد
 if ($action === 'add_filter') {
     if (!isset($_SESSION['user_id']) || !in_array($_SESSION['user_role'], ['admin', 'teacher'])) {
         echo json_encode(['status' => 'error', 'message' => 'غير مصرح لك.']);
@@ -203,6 +211,7 @@ if ($action === 'add_filter') {
     exit;
 }
 
+// 4. حذف فلتر
 if ($action === 'delete_filter') {
     if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'admin') {
         echo json_encode(['status' => 'error', 'message' => 'حذف الفلاتر متاح للمدير فقط.']);
@@ -216,6 +225,7 @@ if ($action === 'delete_filter') {
     exit;
 }
 
+// 5. إنشاء حساب أستاذ جديد
 if ($action === 'register_teacher') {
     $full_name = trim($_POST['full_name'] ?? '');
     $username = trim($_POST['username'] ?? '');
@@ -244,6 +254,7 @@ if ($action === 'register_teacher') {
     exit;
 }
 
+// 6. إضافة اسم طالب وتوليد يوزر تلقائياً (أو استخدام يوزر تسلسلي مخصص إذا أُرسل)
 if ($action === 'quick_add_students') {
     if (!isset($_SESSION['user_id']) || !in_array($_SESSION['user_role'], ['admin', 'teacher'])) {
         echo json_encode(['status' => 'error', 'message' => 'هذه الصلاحية للإدارة والأساتذة فقط.']);
@@ -315,6 +326,7 @@ if ($action === 'quick_add_students') {
     exit;
 }
 
+// 6.5 تعيين أو تعديل صف الطالب
 if ($action === 'set_student_class') {
     if (!isset($_SESSION['user_id'])) {
         echo json_encode(['status' => 'error', 'message' => 'يجب تسجيل الدخول أولاً.']);
@@ -348,6 +360,7 @@ if ($action === 'set_student_class') {
     exit;
 }
 
+// 7. تسجيل الدخول الموحد
 if ($action === 'login') {
     $username = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';
@@ -387,12 +400,14 @@ if ($action === 'login') {
     exit;
 }
 
+// 8. تسجيل الخروج
 if ($action === 'logout') {
     session_destroy();
     echo json_encode(['status' => 'success']);
     exit;
 }
 
+// 9. جلب المستخدمين
 if ($action === 'get_users') {
     if (!isset($_SESSION['user_id']) || !in_array($_SESSION['user_role'], ['admin', 'teacher'])) {
         echo json_encode(['status' => 'error', 'message' => 'غير مصرح لك.']);
@@ -454,6 +469,7 @@ if ($action === 'delete_user') {
     exit;
 }
 
+// 10. تعديل بيانات المدير
 if ($action === 'update_admin_credentials') {
     if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'admin') {
         echo json_encode(['status' => 'error', 'message' => 'غير مصرح لك.']);
@@ -485,6 +501,7 @@ if ($action === 'update_admin_credentials') {
     exit;
 }
 
+// 10.5 تسجيل مشاهدة التلميذ لفرض أو إعلان
 if ($action === 'mark_task_seen') {
     if (!isset($_SESSION['user_id']) || ($_SESSION['user_role'] ?? '') !== 'student') {
         echo json_encode(['status' => 'ignored']);
@@ -519,6 +536,7 @@ if ($action === 'mark_task_seen') {
     exit;
 }
 
+// دالة مساعدة لإرفاق قائمة المشاهدين لكل مهمة للأساتذة والمدير
 function attachViewersToTasks(PDO $pdo, array $tasks): array {
     if (empty($tasks)) {
         return [];
@@ -570,6 +588,7 @@ function attachViewersToTasks(PDO $pdo, array $tasks): array {
     return $tasks;
 }
 
+// 11. جلب المهام
 if ($action === 'get_tasks') {
     if (!isset($_SESSION['user_id'])) {
         echo json_encode(['status' => 'error', 'message' => 'يجب تسجيل الدخول أولاً.']);
@@ -624,6 +643,7 @@ if ($action === 'get_tasks') {
     }
 }
 
+// 12. نشر مادة / واجب
 if ($action === 'add_task') {
     if (!isset($_SESSION['user_id']) || !in_array($_SESSION['user_role'], ['admin', 'teacher'])) {
         echo json_encode(['status' => 'error', 'message' => 'هذه الصلاحية للأساتذة والإدارة فقط.']);
@@ -695,6 +715,7 @@ if ($action === 'add_task') {
     exit;
 }
 
+// 13. حذف مهمة
 if ($action === 'delete_task') {
     if (!isset($_SESSION['user_id']) || !in_array($_SESSION['user_role'], ['admin', 'teacher'])) {
         echo json_encode(['status' => 'error', 'message' => 'غير مصرح لك.']);

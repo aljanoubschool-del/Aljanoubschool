@@ -29,6 +29,7 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
         body { background: var(--bg); color: var(--text); font-size: 13px; line-height: 1.45; padding-bottom: 2.5rem; }
 
+        /* الشريط العلوي */
         .topbar { background: var(--primary); color: #fff; padding: 0.55rem 0.9rem; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
         .topbar-inner { max-width: 760px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; position: relative; }
         .brand { display: flex; align-items: center; gap: 0.5rem; }
@@ -49,6 +50,7 @@
         .btn-burger.open { background: var(--accent); border-color: var(--accent); }
         .notif-dot { position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; background: var(--danger); border-radius: 50%; border: 2px solid var(--primary); }
 
+        /* القائمة الجانبية المنسدلة */
         .dropdown-menu {
             position: absolute; top: 40px; left: 0; width: 235px;
             background: #fff; border-radius: 12px;
@@ -73,34 +75,6 @@
         .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; padding-bottom: 0.4rem; border-bottom: 1px solid #f1f5f9; gap: 0.4rem; flex-wrap: wrap; }
         .card-title { font-size: 0.88rem; font-weight: 800; color: var(--primary); }
         .stats-pill { font-size: 0.68rem; font-weight: 700; background: #f1f5f9; color: var(--muted); padding: 0.15rem 0.5rem; border-radius: 20px; }
-
-        .quick-days-bar {
-            display: flex;
-            align-items: center;
-            gap: 0.32rem;
-            flex-wrap: wrap;
-            margin-bottom: 0.55rem;
-        }
-        .day-jump-btn {
-            background: #f8fafc;
-            color: var(--primary);
-            border: 1px solid #cbd5e1;
-            border-radius: 20px;
-            padding: 0.24rem 0.65rem;
-            font-size: 0.72rem;
-            font-weight: 800;
-            cursor: pointer;
-            transition: 0.12s ease;
-        }
-        .day-jump-btn:hover {
-            background: var(--accent-soft);
-            border-color: var(--accent);
-        }
-        .day-jump-btn.active {
-            background: var(--accent);
-            color: #fff;
-            border-color: var(--accent);
-        }
 
         .filters-compact { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-bottom: 0.75rem; }
         .filters-compact.has-teacher-filter .span-full { grid-column: span 2; }
@@ -174,6 +148,7 @@
         .btn-success { background: var(--success); color: #fff; }
         .btn-dark { background: var(--primary); color: #fff; }
 
+        /* مفكرة واقعية ذات غلاف جلدي وحلقات */
         .login-wrap { max-width: 390px; margin: 1.5rem auto; }
         .realistic-notebook {
             background: var(--cover-bg);
@@ -273,27 +248,27 @@
             margin-top: 0.1rem;
         }
 
+        /* شريط الستيكرين (شاب / بنت) */
         .sticker-bar {
             position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 0.4rem;
+            gap: 0.45rem;
             margin-bottom: 0.65rem;
-            flex-wrap: wrap;
         }
         .sticker-pick-btn {
             background: #ffffff;
             color: var(--primary);
             border: 1px solid #cbd5e1;
             border-radius: 20px;
-            padding: 0.24rem 0.68rem;
-            font-size: 0.75rem;
+            padding: 0.24rem 0.7rem;
+            font-size: 0.76rem;
             font-weight: 800;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 0.28rem;
+            gap: 0.3rem;
             box-shadow: 0 2px 5px rgba(15, 23, 42, 0.06);
             transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
         }
@@ -302,22 +277,8 @@
             border-color: var(--accent);
             background: var(--accent-soft);
         }
-        .sticker-undo-btn {
-            background: #f1f5f9;
-            color: var(--muted);
-            border: 1px solid #e2e8f0;
-            border-radius: 20px;
-            padding: 0.22rem 0.55rem;
-            font-size: 0.69rem;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        .sticker-undo-btn:hover {
-            color: var(--danger);
-            border-color: #fecaca;
-            background: #fef2f2;
-        }
 
+        /* ستيكرات ملصقة على حواف المفكرة */
         .edge-sticker {
             position: absolute;
             z-index: 6;
@@ -326,7 +287,7 @@
             border-radius: 50%;
             background: #ffffff;
             border: 1.5px solid #e2e8f0;
-            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2);
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -336,17 +297,15 @@
             transition: transform 0.15s ease;
         }
         .edge-sticker:hover {
-            transform: scale(1.14) rotate(0deg) !important;
+            transform: scale(1.12) rotate(0deg) !important;
             border-color: var(--danger);
         }
-        .edge-pos-0 { top: -14px; left: 14px; transform: rotate(-11deg); }
-        .edge-pos-1 { bottom: -14px; left: 18px; transform: rotate(9deg); }
-        .edge-pos-2 { top: 24%; left: -16px; transform: rotate(-14deg); }
-        .edge-pos-3 { bottom: 22%; left: -16px; transform: rotate(12deg); }
-        .edge-pos-4 { top: -14px; left: 64px; transform: rotate(10deg); }
-        .edge-pos-5 { bottom: -14px; left: 72px; transform: rotate(-10deg); }
-        .edge-pos-6 { top: 48%; left: -17px; transform: rotate(-6deg); }
-        .edge-pos-7 { top: 36%; right: -15px; transform: rotate(13deg); }
+        .edge-pos-0 { top: -14px; left: 16px; transform: rotate(-10deg); }
+        .edge-pos-1 { bottom: -14px; left: 20px; transform: rotate(8deg); }
+        .edge-pos-2 { top: 28%; left: -15px; transform: rotate(-12deg); }
+        .edge-pos-3 { bottom: 24%; left: -15px; transform: rotate(10deg); }
+        .edge-pos-4 { top: -14px; left: 68px; transform: rotate(9deg); }
+        .edge-pos-5 { bottom: -14px; left: 76px; transform: rotate(-9deg); }
 
         .notebook-inner-sheet .auth-switch {
             position: relative;
@@ -392,6 +351,7 @@
             font-weight: 600;
         }
 
+        /* بطاقة الواجب */
         .task-card {
             background: #fff; border: 1px solid var(--border); border-right: 4px solid var(--accent);
             border-radius: 10px; padding: 0.7rem 0.8rem; margin-bottom: 0.55rem;
@@ -420,7 +380,6 @@
         }
         .btn-wa { background: #dcfce7; color: #166534; }
         .btn-copy { background: #e0e7ff; color: #1e40af; }
-        .btn-pass { background: #fef3c7; color: #92400e; }
         .btn-views { background: #f3e8ff; color: #6b21a8; }
         .btn-done { background: #f1f5f9; color: var(--text); }
         .btn-done.is-done { background: var(--success); color: #fff; }
@@ -456,24 +415,14 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid #e2e8f0;
-            gap: 0.35rem;
-            flex-wrap: wrap;
-        }
-        .specialty-group-toggle {
-            display: flex;
-            align-items: center;
-            gap: 0.35rem;
             cursor: pointer;
+            border-bottom: 1px solid #e2e8f0;
             user-select: none;
-            flex: 1;
-            min-width: 120px;
         }
         .specialty-group-head:hover { background: var(--accent-soft); }
         .specialty-title { font-size: 0.81rem; font-weight: 800; color: var(--primary); }
         .specialty-count { background: var(--accent); color: #fff; font-size: 0.66rem; font-weight: 700; padding: 0.06rem 0.45rem; border-radius: 10px; }
         .specialty-group-card.unassigned .specialty-count { background: var(--warning); color: #0f172a; }
-        .specialty-group-actions { display: flex; align-items: center; gap: 0.25rem; }
         .specialty-group-body { padding: 0.25rem 0.5rem; }
 
         .compact-row {
@@ -552,6 +501,7 @@
 </header>
 
 <div class="container">
+    <!-- صفحة تسجيل الدخول بشكل مفكرة واقعية -->
     <div id="authBox" class="login-wrap">
         <div class="realistic-notebook">
             <div class="spiral-rings" aria-hidden="true">
@@ -566,6 +516,7 @@
             </div>
 
             <div class="notebook-inner-sheet" id="notebookSheet">
+                <!-- الستيكرات الملصقة على حواف المفكرة -->
                 <div id="edgeStickersContainer"></div>
 
                 <div class="cover-label-tag">
@@ -573,6 +524,7 @@
                     <p>دروس • فروض • إعلانات</p>
                 </div>
 
+                <!-- ستيكر للشب وواحد للبنت -->
                 <div class="sticker-bar" aria-label="ستيكرات المفكرة">
                     <button type="button" class="sticker-pick-btn" title="لصق ستيكر شبابي على حافة المفكرة" onclick="addEdgeSticker('⚡')">
                         <span>⚡</span>
@@ -581,9 +533,6 @@
                     <button type="button" class="sticker-pick-btn" title="لصق ستيكر بنّاتي على حافة المفكرة" onclick="addEdgeSticker('🌸')">
                         <span>🌸</span>
                         <span>بنات</span>
-                    </button>
-                    <button type="button" class="sticker-undo-btn" title="إزالة آخر ستيكر" onclick="undoLastEdgeSticker()">
-                        ↩️ تراجع
                     </button>
                 </div>
 
@@ -610,6 +559,7 @@
         </div>
     </div>
 
+    <!-- القسم 1: الدروس والمنشورات -->
     <div id="agendaSection" class="hidden">
         <div class="card">
             <div class="card-header">
@@ -626,13 +576,6 @@
                 </div>
             </div>
 
-            <div id="quickDaysBar" class="quick-days-bar" aria-label="انتقال سريع حسب التاريخ">
-                <button type="button" class="day-jump-btn" id="btnDayToday" onclick="jumpToDayOffset(0)">📅 اليوم</button>
-                <button type="button" class="day-jump-btn" id="btnDayTomorrow" onclick="jumpToDayOffset(1)">⏭️ غداً</button>
-                <button type="button" class="day-jump-btn" id="btnDayYesterday" onclick="jumpToDayOffset(-1)">⏮️ امبارح</button>
-                <button type="button" class="day-jump-btn active" id="btnDayAll" onclick="clearDateFilter()">الكل</button>
-            </div>
-
             <div class="filters-compact" id="filtersRow">
                 <select id="filterClass"><option value="all">كل الاختصاصات والصفوف</option></select>
                 <select id="filterType"><option value="all">كل التصنيفات</option></select>
@@ -645,6 +588,7 @@
         </div>
     </div>
 
+    <!-- القسم 2: نشر واجب جديد -->
     <div id="publishSection" class="hidden">
         <div class="card">
             <div class="card-header"><span class="card-title">➕ نشر درس أو واجب جديد</span></div>
@@ -677,6 +621,7 @@
         </div>
     </div>
 
+    <!-- القسم 3: التلاميذ والاختصاصات -->
     <div id="studentsSection" class="hidden">
         <div class="card" style="padding: 0.7rem 0.85rem;">
             <div class="card-header" style="margin-bottom: 0.5rem; padding-bottom: 0.35rem;">
@@ -722,6 +667,7 @@
         </div>
     </div>
 
+    <!-- القسم 4: المعلمات والأساتذة -->
     <div id="teachersSection" class="hidden">
         <div class="card">
             <div class="card-header">
@@ -732,6 +678,7 @@
         </div>
     </div>
 
+    <!-- القسم 5: إدارة الاختصاصات -->
     <div id="specialtiesSection" class="hidden">
         <div class="card">
             <div class="card-header">
@@ -757,6 +704,7 @@
         </div>
     </div>
 
+    <!-- القسم 6: إعدادات المدير -->
     <div id="adminSettingsSection" class="hidden">
         <div class="card">
             <div class="card-header">
@@ -782,68 +730,21 @@
     let completedIds = JSON.parse(localStorage.getItem('instituteCompletedTasks')) || [];
     let recordedTaskViews = JSON.parse(localStorage.getItem('instituteRecordedTaskViews')) || [];
     let edgeStickers = JSON.parse(localStorage.getItem('instituteEdgeStickers')) || [];
-    let specialtyGroupsCache = {};
     let openViewersTaskIds = {};
-
-    function getLocalDateStr(offsetDays = 0) {
-        const d = new Date();
-        d.setDate(d.getDate() + offsetDays);
-        const y = d.getFullYear();
-        const m = String(d.getMonth() + 1).padStart(2, '0');
-        const day = String(d.getDate()).padStart(2, '0');
-        return `${y}-${m}-${day}`;
-    }
-
-    function syncDayButtonsState() {
-        const val = document.getElementById('filterDate').value;
-        const todayStr = getLocalDateStr(0);
-        const tomorrowStr = getLocalDateStr(1);
-        const yesterdayStr = getLocalDateStr(-1);
-
-        document.getElementById('btnDayToday').classList.toggle('active', val === todayStr);
-        document.getElementById('btnDayTomorrow').classList.toggle('active', val === tomorrowStr);
-        document.getElementById('btnDayYesterday').classList.toggle('active', val === yesterdayStr);
-        document.getElementById('btnDayAll').classList.toggle('active', !val);
-    }
-
-    window.jumpToDayOffset = function(offsetDays) {
-        const inp = document.getElementById('filterDate');
-        inp.type = 'date';
-        inp.value = getLocalDateStr(offsetDays);
-        syncDayButtonsState();
-        renderTasks();
-    };
-
-    window.clearDateFilter = function() {
-        const inp = document.getElementById('filterDate');
-        inp.value = '';
-        if (!document.activeElement || document.activeElement !== inp) {
-            inp.type = 'text';
-        }
-        syncDayButtonsState();
-        renderTasks();
-    };
 
     function renderEdgeStickers() {
         const container = document.getElementById('edgeStickersContainer');
         container.innerHTML = edgeStickers.map((emoji, idx) => `
-            <span class="edge-sticker edge-pos-${idx % 8}" title="اضغط لإزالة الستيكر" onclick="removeEdgeSticker(${idx})">${emoji}</span>
+            <span class="edge-sticker edge-pos-${idx % 6}" title="اضغط لإزالة الستيكر" onclick="removeEdgeSticker(${idx})">${emoji}</span>
         `).join('');
     }
 
     window.addEdgeSticker = function(emoji) {
         if (emoji !== '⚡' && emoji !== '🌸') return;
-        if (edgeStickers.length >= 8) {
+        if (edgeStickers.length >= 6) {
             edgeStickers.shift();
         }
         edgeStickers.push(emoji);
-        localStorage.setItem('instituteEdgeStickers', JSON.stringify(edgeStickers));
-        renderEdgeStickers();
-    };
-
-    window.undoLastEdgeSticker = function() {
-        if (!edgeStickers.length) return;
-        edgeStickers.pop();
         localStorage.setItem('instituteEdgeStickers', JSON.stringify(edgeStickers));
         renderEdgeStickers();
     };
@@ -909,122 +810,6 @@
     window.toggleAccordion = function(id) {
         const el = document.getElementById(id);
         if (el) el.classList.toggle('hidden');
-    };
-
-    window.adminChangePassword = async function(userId, displayName, currentPass = '') {
-        if (!currentUser || currentUser.role !== 'admin') {
-            alert('تغيير كلمة المرور متاح للمدير فقط.');
-            return;
-        }
-        const suggested = currentPass || String(Math.floor(100000 + Math.random() * 900000));
-        const inputVal = prompt(`أدخل كلمة المرور الجديدة لـ (${displayName}):`, suggested);
-        if (inputVal === null) return;
-        const newPass = inputVal.trim();
-        if (newPass.length < 3) {
-            alert('يرجى إدخال كلمة مرور لا تقل عن 3 أحرف أو أرقام.');
-            return;
-        }
-
-        const fd = new FormData();
-        fd.append('action', 'admin_change_password');
-        fd.append('user_id', userId);
-        fd.append('new_password', newPass);
-
-        try {
-            const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
-            const data = await res.json();
-            alert(data.message);
-            if (data.status === 'success') {
-                await loadUsersList();
-            }
-        } catch (err) {
-            alert('حدث خطأ أثناء تغيير كلمة المرور.');
-        }
-    };
-
-    function formatGroupStudentsPlainText(specTitle, studentsArr) {
-        const isAdmin = currentUser && currentUser.role === 'admin';
-        const lines = [`معهد الجنوب - ${specTitle} (${studentsArr.length} تلميذ)`];
-        studentsArr.forEach((u, idx) => {
-            const p = parseStudentIdentity(u.full_name, idx + 1);
-            const passPart = (isAdmin && u.plain_pass) ? ` | الباسورد: ${u.plain_pass}` : '';
-            lines.push(`${p.number ? `#${p.number} ` : ''}${p.cleanName} | اليوزر: ${u.username}${passPart}`);
-        });
-        return lines.join('\n');
-    }
-
-    window.copySpecialtyStudents = function(groupKey, btn) {
-        const grp = specialtyGroupsCache[groupKey];
-        if (!grp || !grp.students.length) return;
-        const text = formatGroupStudentsPlainText(grp.title, grp.students);
-        navigator.clipboard.writeText(text);
-        const old = btn.textContent;
-        btn.textContent = '✔️ تم';
-        setTimeout(() => btn.textContent = old, 1200);
-    };
-
-    window.printSpecialtyStudents = function(groupKey) {
-        const grp = specialtyGroupsCache[groupKey];
-        if (!grp || !grp.students.length) return;
-        const isAdmin = currentUser && currentUser.role === 'admin';
-
-        const rowsHtml = grp.students.map((u, idx) => {
-            const p = parseStudentIdentity(u.full_name, idx + 1);
-            const passCell = isAdmin ? `<td dir="ltr">${u.plain_pass || '—'}</td>` : '';
-            return `<tr>
-                <td>${p.number || (idx + 1)}</td>
-                <td>${p.cleanName}</td>
-                <td dir="ltr">${u.username}</td>
-                ${passCell}
-            </tr>`;
-        }).join('');
-
-        const win = window.open('', '_blank', 'width=760,height=640');
-        if (!win) {
-            alert('يرجى السماح بفتح النوافذ المنبثقة لطباعة القائمة.');
-            return;
-        }
-
-        win.document.write(`<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<title>قائمة التلاميذ - ${grp.title}</title>
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
-  body { font-family: 'Cairo', sans-serif; padding: 24px; color: #0f172a; }
-  .head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1b2a4a; padding-bottom: 10px; margin-bottom: 16px; }
-  .head h2 { font-size: 18px; margin: 0; color: #1b2a4a; }
-  .head p { font-size: 13px; color: #475569; margin: 2px 0 0; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: right; }
-  th { background: #f1f5f9; font-weight: 800; }
-  @media print { .no-print { display: none; } }
-</style>
-</head>
-<body>
-  <div class="head">
-    <div>
-      <h2>معهد الجنوب — ${grp.title}</h2>
-      <p>عدد التلاميذ: ${grp.students.length}</p>
-    </div>
-    <button class="no-print" onclick="window.print()" style="padding:6px 14px; font-family:inherit; font-weight:700; cursor:pointer;">طباعة</button>
-  </div>
-  <table>
-    <thead>
-      <tr>
-        <th style="width:70px;">الرقم</th>
-        <th>اسم التلميذ</th>
-        <th>اسم المستخدم</th>
-        ${isAdmin ? '<th>كلمة المرور</th>' : ''}
-      </tr>
-    </thead>
-    <tbody>${rowsHtml}</tbody>
-  </table>
-  <script>window.onload = () => setTimeout(() => window.print(), 200);<\/script>
-</body>
-</html>`);
-        win.document.close();
     };
 
     function switchSection(tabId) {
@@ -1198,7 +983,6 @@
         const filterClassEl = document.getElementById('filterClass');
         const filterTeacherEl = document.getElementById('filterTeacher');
         const filtersRow = document.getElementById('filtersRow');
-        const quickDaysBar = document.getElementById('quickDaysBar');
 
         if (!currentUser) {
             authBox.classList.remove('hidden');
@@ -1218,7 +1002,6 @@
             banner.classList.add('hidden');
             chooseBox.classList.add('hidden');
             filterClassEl.classList.remove('hidden');
-            quickDaysBar.classList.remove('hidden');
 
             if (currentUser.role === 'admin') {
                 adminOnlyMenuItems.classList.remove('hidden');
@@ -1261,13 +1044,11 @@
                 document.getElementById('studentClassBadgeText').textContent = currentUser.class_level;
                 document.getElementById('headerRoleBadge').textContent = displayStudentBadge;
                 filtersRow.classList.remove('hidden');
-                quickDaysBar.classList.remove('hidden');
                 loadTasks();
             } else {
                 banner.classList.add('hidden');
                 chooseBox.classList.remove('hidden');
                 filtersRow.classList.add('hidden');
-                quickDaysBar.classList.add('hidden');
                 document.getElementById('headerRoleBadge').textContent = displayStudentBadge;
             }
         }
@@ -1442,7 +1223,6 @@
     };
 
     function renderUsersLists() {
-        const isAdmin = currentUser && currentUser.role === 'admin';
         const siteUrl = window.location.origin + window.location.pathname;
         const teachers = allUsersData.filter(u => u.role === 'teacher');
         const students = allUsersData.filter(u => u.role === 'student');
@@ -1453,7 +1233,7 @@
         const notifDot = document.getElementById('pendingNotifDot');
         const teachersPendingPill = document.getElementById('teachersPendingPill');
 
-        if (pendingTeachers.length > 0 && isAdmin) {
+        if (pendingTeachers.length > 0 && currentUser.role === 'admin') {
             notifDot.classList.remove('hidden');
             menuTeachersBadge.textContent = `${pendingTeachers.length} جديد`;
             menuTeachersBadge.classList.add('red');
@@ -1471,21 +1251,18 @@
         if (!teachers.length) {
             tBox.innerHTML = '<div class="empty-state">لا يوجد معلمات أو أساتذة مسجلون.</div>';
         } else {
-            tBox.innerHTML = teachers.map((u, idx) => {
-                const safePass = (u.plain_pass || '').replace(/'/g, "\\'");
-                const safeName = (u.full_name || '').replace(/'/g, "\\'");
-                return `<div class="compact-row ${u.status === 'pending' ? 'is-pending' : ''}">
+            tBox.innerHTML = teachers.map((u, idx) => `
+                <div class="compact-row ${u.status === 'pending' ? 'is-pending' : ''}">
                     <div class="row-info">
                         <span class="row-name">${idx + 1}. ${u.full_name} ${u.status === 'pending' ? '<span class="tag tag-red">⏳ جديد</span>' : ''}</span>
-                        <span class="row-creds">اليوزر: <span class="code-pill">${u.username}</span>${isAdmin && u.plain_pass ? ` | الباس: <span class="code-pill">${u.plain_pass}</span>` : ''}</span>
+                        <span class="row-creds">اليوزر: <span class="code-pill">${u.username}</span></span>
                     </div>
                     <div class="row-actions">
-                        ${isAdmin ? `<button type="button" class="btn-xs btn-pass" onclick="adminChangePassword(${u.id}, '${safeName}', '${safePass}')">🔑 باس</button>` : ''}
-                        ${u.status === 'pending' && isAdmin ? `<button class="btn-xs btn-done is-done" onclick="approveUser(${u.id})">✔️ تفعيل</button>` : ''}
-                        <button class="btn-xs btn-del" onclick="deleteUser(${u.id}, '${safeName}')">حذف</button>
+                        ${u.status === 'pending' && currentUser.role === 'admin' ? `<button class="btn-xs btn-done is-done" onclick="approveUser(${u.id})">✔️ تفعيل</button>` : ''}
+                        <button class="btn-xs btn-del" onclick="deleteUser(${u.id}, '${u.full_name}')">حذف</button>
                     </div>
-                </div>`;
-            }).join('');
+                </div>
+            `).join('');
         }
 
         const allGroupsCount = {};
@@ -1536,47 +1313,36 @@
             return a.localeCompare(b, 'ar');
         });
 
-        specialtyGroupsCache = {};
-
         groupedContainer.innerHTML = orderedKeys.map((key, gIdx) => {
             const groupStudents = groupsMap[key];
             const isUnassigned = key === 'unassigned';
             const groupLabel = isUnassigned ? '📌 غير محدد الاختصاص' : `⚡ ${key}`;
-            const cacheKey = `grp_${gIdx}`;
-            specialtyGroupsCache[cacheKey] = { title: groupLabel, students: groupStudents };
             const bodyId = `specGroupBody_${gIdx}`;
 
             const rowsHtml = groupStudents.map((u, idx) => {
                 const parsed = parseStudentIdentity(u.full_name, idx + 1);
                 const numBadge = `<span class="student-num-badge">#${parsed.number}</span>`;
-                const safePass = (u.plain_pass || '').replace(/'/g, "\\'");
-                const safeCleanName = (parsed.cleanName || '').replace(/'/g, "\\'");
-                const wa = (isAdmin && u.plain_pass) ? encodeURIComponent(`🎓 *مفكرة معهد الجنوب*\nمرحباً *${parsed.cleanName}* (رقم التلميذ: #${parsed.number})\n🔗 ${siteUrl}\n👤 اليوزر: ${u.username}\n🔑 الباسورد: ${u.plain_pass}`) : '';
+                const wa = u.plain_pass ? encodeURIComponent(`🎓 *مفكرة معهد الجنوب*\nمرحباً *${parsed.cleanName}* (رقم التلميذ: #${parsed.number})\n🔗 ${siteUrl}\n👤 اليوزر: ${u.username}\n🔑 الباسورد: ${u.plain_pass}`) : '';
                 const clsSel = `<select class="mini-select" title="نقل لاختصاص آخر" onchange="updateStudentClassByStaff(${u.id}, this.value)"><option value="none">بدون اختصاص</option>${filtersData.classes.map(c => `<option value="${c.filter_value}" ${u.class_level === c.filter_value ? 'selected' : ''}>${c.filter_value}</option>`).join('')}</select>`;
                 return `<div class="compact-row">
                     <div class="row-info">
                         <span class="row-name">${numBadge} ${parsed.cleanName}</span>
-                        <span class="row-creds">اليوزر: <span class="code-pill">${u.username}</span>${isAdmin && u.plain_pass ? ` | الباس: <span class="code-pill">${u.plain_pass}</span>` : ''}</span>
+                        <span class="row-creds">اليوزر: <span class="code-pill">${u.username}</span>${u.plain_pass ? ` | الباس: <span class="code-pill">${u.plain_pass}</span>` : ''}</span>
                     </div>
                     <div class="row-actions">
-                        ${isAdmin ? `<button type="button" class="btn-xs btn-pass" onclick="adminChangePassword(${u.id}, '${safeCleanName}', '${safePass}')">🔑 باس</button>` : ''}
                         ${clsSel}
                         ${wa ? `<a href="https://wa.me/?text=${wa}" target="_blank" class="btn-xs btn-wa">📲</a>` : ''}
-                        <button class="btn-xs btn-del" onclick="deleteUser(${u.id}, '${safeCleanName}')">حذف</button>
+                        <button class="btn-xs btn-del" onclick="deleteUser(${u.id}, '${parsed.cleanName}')">حذف</button>
                     </div>
                 </div>`;
             }).join('');
 
             return `<div class="specialty-group-card ${isUnassigned ? 'unassigned' : ''}">
-                <div class="specialty-group-head">
-                    <div class="specialty-group-toggle" onclick="toggleAccordion('${bodyId}')">
-                        <span class="specialty-title">${groupLabel}</span>
+                <div class="specialty-group-head" onclick="toggleAccordion('${bodyId}')">
+                    <span class="specialty-title">${groupLabel}</span>
+                    <div style="display:flex; align-items:center; gap:0.35rem;">
                         <span class="specialty-count">${groupStudents.length} تلميذ</span>
                         <span style="font-size:0.72rem; color:var(--muted);">▾</span>
-                    </div>
-                    <div class="specialty-group-actions">
-                        <button type="button" class="btn-xs btn-copy" onclick="copySpecialtyStudents('${cacheKey}', this)">📋 نسخ</button>
-                        <button type="button" class="btn-xs btn-file" style="margin:0;" onclick="printSpecialtyStudents('${cacheKey}')">🖨️ طباعة</button>
                     </div>
                 </div>
                 <div class="specialty-group-body" id="${bodyId}">
@@ -1602,4 +1368,170 @@
 
     document.getElementById('taskForm').addEventListener('submit', async e => {
         e.preventDefault();
-        const
+        const btn = document.getElementById('btnPublish'); btn.disabled = true; btn.textContent = "جاري النشر...";
+        const fd = new FormData(e.target); fd.append('action', 'add_task');
+        try {
+            const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
+            const data = await res.json(); alert(data.message);
+            if (data.status === 'success') {
+                e.target.reset();
+                await loadDynamicFilters();
+                loadTasks();
+                switchSection('agendaSection');
+            }
+        } catch (err) { alert("حدث خطأ."); }
+        finally { btn.disabled = false; btn.textContent = "نشر في المفكرة"; }
+    });
+
+    async function recordStudentView(taskId) {
+        if (!currentUser || currentUser.role !== 'student') return;
+        const key = `${currentUser.id || currentUser.username}_${taskId}`;
+        if (recordedTaskViews.includes(key)) return;
+        recordedTaskViews.push(key);
+        localStorage.setItem('instituteRecordedTaskViews', JSON.stringify(recordedTaskViews));
+
+        try {
+            const fd = new FormData();
+            fd.append('action', 'mark_task_seen');
+            fd.append('task_id', taskId);
+            await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
+        } catch (e) {}
+    }
+
+    window.toggleTaskViewers = function(taskId) {
+        openViewersTaskIds[taskId] = !openViewersTaskIds[taskId];
+        renderTasks();
+    };
+
+    function getTaskViewersList(task) {
+        if (Array.isArray(task.seen_by)) return task.seen_by;
+        if (Array.isArray(task.viewers)) return task.viewers;
+        if (Array.isArray(task.views)) return task.views;
+        return [];
+    }
+
+    async function loadTasks() {
+        const list = document.getElementById('taskList');
+        list.innerHTML = '<div class="empty-state">جاري التحميل...</div>';
+        try {
+            const res = await fetch('api.php?action=get_tasks', { credentials: 'same-origin' });
+            const data = await res.json();
+            if (data.status === 'success') {
+                tasksData = data.tasks;
+                if (currentUser && currentUser.role === 'admin') {
+                    const fTeacher = document.getElementById('filterTeacher');
+                    const prevVal = fTeacher.value;
+                    const uniqueTeachers = [...new Set(tasksData.map(t => t.teacher_name).filter(Boolean))];
+                    fTeacher.innerHTML = '<option value="all">👩‍🏫 كل المعلمات والأساتذة</option>' +
+                        uniqueTeachers.map(name => `<option value="${name}">👩‍🏫 ${name}</option>`).join('');
+                    if (uniqueTeachers.includes(prevVal)) fTeacher.value = prevVal;
+                }
+                renderTasks();
+            } else list.innerHTML = '';
+        } catch (err) { list.innerHTML = '<div class="empty-state">خطأ في الاتصال.</div>'; }
+    }
+
+    ['filterClass', 'filterType', 'filterTeacher', 'filterDate'].forEach(id => document.getElementById(id).addEventListener('change', renderTasks));
+    document.getElementById('filterSubject').addEventListener('input', renderTasks);
+
+    window.toggleComplete = id => {
+        const s = String(id);
+        completedIds = completedIds.includes(s) ? completedIds.filter(x => x !== s) : [...completedIds, s];
+        localStorage.setItem('instituteCompletedTasks', JSON.stringify(completedIds));
+        renderTasks();
+    };
+
+    window.deleteTask = async id => {
+        if (!confirm("حذف هذا المنشور؟")) return;
+        const fd = new FormData(); fd.append('action', 'delete_task'); fd.append('task_id', id);
+        const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
+        if ((await res.json()).status === 'success') loadTasks();
+    };
+
+    function renderTasks() {
+        if (!currentUser) return;
+        const list = document.getElementById('taskList');
+        const counterBadge = document.getElementById('tasksCounterBadge');
+        const isStudent = currentUser.role === 'student';
+        const isAdmin = currentUser.role === 'admin';
+        const isStaff = isAdmin || currentUser.role === 'teacher';
+
+        const fClass = isStudent ? currentUser.class_level : document.getElementById('filterClass').value;
+        const fType = document.getElementById('filterType').value;
+        const fTeacher = isAdmin ? document.getElementById('filterTeacher').value : 'all';
+        const fSub = document.getElementById('filterSubject').value.trim().toLowerCase();
+        const fDate = document.getElementById('filterDate').value;
+
+        const filtered = tasksData.filter(t =>
+            (fClass === 'all' || t.class_level === fClass) &&
+            (fType === 'all' || t.task_type === fType) &&
+            (fTeacher === 'all' || t.teacher_name === fTeacher) &&
+            (!fSub || t.subject_name.toLowerCase().includes(fSub) || t.description.toLowerCase().includes(fSub)) &&
+            (!fDate || t.due_date === fDate)
+        );
+
+        counterBadge.textContent = `${filtered.length} منشور`;
+        if (!filtered.length) { list.innerHTML = '<div class="empty-state">لا توجد واجبات أو دروس مطابقة حالياً 📭</div>'; return; }
+
+        if (isStudent) {
+            filtered.forEach(t => recordStudentView(t.id));
+        }
+
+        list.innerHTML = filtered.map(task => {
+            const isDone = completedIds.includes(String(task.id));
+            const hasImg = task.file_path && /\.(jpg|jpeg|png|webp|gif)$/i.test(task.file_path);
+            const isExam = task.task_type.includes('امتحان');
+            const tagColor = isExam ? 'tag-red' : 'tag-blue';
+            const sentTime = task.created_at ? task.created_at.slice(0, 16) : '';
+            const waText = encodeURIComponent(`📚 *معهد الجنوب - ${task.task_type}*\n🎓 الاختصاص: ${task.class_level}\n📖 المادة: ${task.subject_name}\n📅 الموعد: ${task.due_date}\n📝 ${task.description}`);
+
+            const viewersArr = getTaskViewersList(task);
+            const viewsCount = typeof task.views_count === 'number' ? task.views_count : viewersArr.length;
+            const isViewersOpen = !!openViewersTaskIds[task.id];
+
+            const viewersHtml = isStaff && isViewersOpen ? `
+                <div class="viewers-box">
+                    <div class="viewers-title">👁️ التلاميذ الذين شاهدوا هذا المنشور (${viewsCount}):</div>
+                    ${viewersArr.length ? viewersArr.map(v => {
+                        const vName = v.full_name || v.student_name || v.name || 'تلميذ';
+                        const vTime = v.seen_at || v.viewed_at || v.created_at || '';
+                        const p = parseStudentIdentity(vName);
+                        return `<div class="viewer-item">
+                            <span>${p.number ? `<span class="student-num-badge">#${p.number}</span>` : ''} <strong>${p.cleanName}</strong></span>
+                            <span style="color:var(--muted);">${vTime ? String(vTime).slice(0, 16) : 'شوهد'}</span>
+                        </div>`;
+                    }).join('') : '<div style="font-size:0.71rem; color:var(--muted);">لم يسجّل أي تلميذ مشاهدة بعد.</div>'}
+                </div>
+            ` : '';
+
+            return `<div class="task-card ${isExam ? 'is-exam' : ''} ${isDone && !isStaff ? 'completed' : ''}" onclick="recordStudentView(${task.id})">
+                <div class="task-top">
+                    <div class="tags">
+                        <span class="tag ${tagColor}">${task.task_type}</span>
+                        <span class="tag tag-gray">${task.class_level}</span>
+                        <span class="tag tag-teacher">👩‍🏫 ${task.teacher_name}</span>
+                    </div>
+                    <span style="font-size:0.68rem; font-weight:700; color:var(--muted);">📅 ${task.due_date}</span>
+                </div>
+                <div class="task-subject">${task.subject_name}</div>
+                <div class="task-body">${task.description}</div>
+                ${task.file_path ? (hasImg ? `<a href="${task.file_path}" target="_blank"><img src="${task.file_path}" class="task-img"></a>` : `<a href="${task.file_path}" target="_blank" class="btn-xs btn-file">📄 ${task.file_name || 'تحميل المرفق'}</a>`) : ''}
+                ${task.attachment_url ? `<a href="${task.attachment_url}" target="_blank" class="btn-xs btn-file">🔗 فتح الرابط</a>` : ''}
+                <div class="task-footer">
+                    <span>🕒 نُشر: ${sentTime}</span>
+                    <div class="task-btns" onclick="event.stopPropagation()">
+                        ${isStaff ? `<button type="button" class="btn-xs btn-views" onclick="toggleTaskViewers(${task.id})">👁️ المشاهدات (${viewsCount})</button>` : ''}
+                        ${!isStaff ? `<button class="btn-xs btn-done ${isDone ? 'is-done' : ''}" onclick="toggleComplete(${task.id})">${isDone ? '✔️ منجز' : '⬜ إنجاز'}</button>` : ''}
+                        <a href="https://wa.me/?text=${waText}" target="_blank" class="btn-xs btn-wa">📲 مشاركة</a>
+                        ${isStaff ? `<button class="btn-xs btn-del" onclick="deleteTask(${task.id})">حذف</button>` : ''}
+                    </div>
+                </div>
+                ${viewersHtml}
+            </div>`;
+        }).join('');
+    }
+
+    checkSession();
+</script>
+</body>
+</html>

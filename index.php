@@ -8,23 +8,43 @@
         @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
         :root {
             --primary: #0f172a; --accent: #2563eb; --accent-dark: #1d4ed8;
+            --accent-soft: #eff6ff; --accent-border: #bfdbfe;
             --bg: #f1f5f9; --card: #ffffff; --border: #e2e8f0;
             --text: #1e293b; --muted: #64748b; --success: #10b981;
             --danger: #ef4444; --warning: #f59e0b;
+            --paper: #fffdf8; --ruled: #e7eef8; --margin-line: #fca5a5;
+            --ribbon-from: #ef4444; --ribbon-to: #b91c1c;
         }
+
+        /* طابع الشباب */
+        body.theme-boys {
+            --primary: #0f294a; --accent: #0284c7; --accent-dark: #0369a1;
+            --accent-soft: #e0f2fe; --accent-border: #bae6fd;
+            --bg: #eaf2f8; --paper: #f8fbff; --ruled: #dceaf7; --margin-line: #7dd3fc;
+            --ribbon-from: #0284c7; --ribbon-to: #0369a1;
+        }
+
+        /* طابع البنات */
+        body.theme-girls {
+            --primary: #4a1535; --accent: #db2777; --accent-dark: #be185d;
+            --accent-soft: #fdf2f8; --accent-border: #fbcfe8;
+            --bg: #fdf4f8; --paper: #fffafc; --ruled: #f9e2ee; --margin-line: #f472b6;
+            --ribbon-from: #ec4899; --ribbon-to: #be185d;
+        }
+
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
-        body { background: var(--bg); color: var(--text); font-size: 13px; line-height: 1.45; padding-bottom: 2.5rem; }
+        body { background: var(--bg); color: var(--text); font-size: 13px; line-height: 1.45; padding-bottom: 2.5rem; transition: background 0.25s ease; }
 
         /* الشريط العلوي */
-        .topbar { background: var(--primary); color: #fff; padding: 0.55rem 0.9rem; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .topbar { background: var(--primary); color: #fff; padding: 0.55rem 0.9rem; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: background 0.25s ease; }
         .topbar-inner { max-width: 760px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; position: relative; }
         .brand { display: flex; align-items: center; gap: 0.5rem; }
-        .brand-logo { width: 30px; height: 30px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; font-weight: 800; flex-shrink: 0; }
+        .brand-logo { width: 30px; height: 30px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; font-weight: 800; flex-shrink: 0; transition: background 0.25s ease; }
         .brand-title { font-size: 0.95rem; font-weight: 800; line-height: 1.15; }
-        .brand-sub { font-size: 0.65rem; color: #94a3b8; }
+        .brand-sub { font-size: 0.65rem; color: rgba(255,255,255,0.72); }
 
         .user-controls { display: flex; align-items: center; gap: 0.45rem; position: relative; }
-        .user-badge { background: rgba(255,255,255,0.12); padding: 0.18rem 0.55rem; border-radius: 20px; font-size: 0.7rem; font-weight: 700; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .user-badge { background: rgba(255,255,255,0.14); padding: 0.18rem 0.55rem; border-radius: 20px; font-size: 0.7rem; font-weight: 700; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .btn-burger {
             width: 34px; height: 34px; border-radius: 8px;
             background: rgba(255,255,255,0.14); color: #fff;
@@ -38,7 +58,7 @@
 
         /* القائمة الجانبية المنسدلة (3 شحطات) */
         .dropdown-menu {
-            position: absolute; top: 40px; left: 0; width: 230px;
+            position: absolute; top: 40px; left: 0; width: 235px;
             background: #fff; border-radius: 12px;
             box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
             border: 1px solid var(--border); padding: 0.35rem; z-index: 200;
@@ -50,7 +70,7 @@
             cursor: pointer; text-align: right; margin-bottom: 0.1rem;
         }
         .menu-item:hover { background: #f1f5f9; }
-        .menu-item.active { background: #eff6ff; color: var(--accent); }
+        .menu-item.active { background: var(--accent-soft); color: var(--accent); }
         .menu-divider { height: 1px; background: var(--border); margin: 0.3rem 0; }
         .menu-item.danger { color: var(--danger); }
         .badge-count { background: #e2e8f0; color: var(--primary); font-size: 0.66rem; padding: 0.05rem 0.45rem; border-radius: 10px; font-weight: 800; }
@@ -93,22 +113,22 @@
         }
         .btn-gen-sm:hover { background: var(--accent-dark); }
         .mode-toggle-link {
-            background: #eff6ff; color: var(--accent); border: 1px solid #bfdbfe;
+            background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border);
             padding: 0.15rem 0.5rem; border-radius: 6px; font-size: 0.7rem; font-weight: 700; cursor: pointer;
         }
 
         /* شارة رقم التلميذ */
         .student-num-badge {
             display: inline-block;
-            background: #dbeafe;
-            color: #1e40af;
+            background: var(--accent-soft);
+            color: var(--accent-dark);
             font-family: monospace;
             font-size: 0.71rem;
             font-weight: 800;
             padding: 0.04rem 0.38rem;
             border-radius: 5px;
             margin-left: 0.25rem;
-            border: 1px solid #bfdbfe;
+            border: 1px solid var(--accent-border);
         }
 
         /* شريط إحصائيات التلاميذ حسب الاختصاص */
@@ -122,7 +142,7 @@
             font-size: 0.71rem; font-weight: 700; color: var(--primary);
             cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem;
         }
-        .spec-stat-pill:hover { background: #eff6ff; border-color: var(--accent); }
+        .spec-stat-pill:hover { background: var(--accent-soft); border-color: var(--accent); }
         .spec-stat-pill span { background: var(--accent); color: #fff; padding: 0 0.38rem; border-radius: 10px; font-size: 0.66rem; }
 
         .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.55rem; margin-bottom: 0.55rem; }
@@ -131,17 +151,194 @@
         .input-row { display: flex; gap: 0.3rem; align-items: center; }
         .btn-mini { background: #e2e8f0; color: var(--primary); border: none; border-radius: 8px; padding: 0 0.6rem; font-weight: 700; font-size: 0.73rem; cursor: pointer; white-space: nowrap; height: 34px; }
 
-        .btn { width: 100%; height: 35px; border: none; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+        .btn { width: 100%; height: 36px; border: none; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: 0.15s ease; }
         .btn-compact { width: auto; height: 32px; padding: 0 0.9rem; border: none; border-radius: 8px; font-size: 0.76rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; }
         .btn-primary { background: var(--accent); color: #fff; }
+        .btn-primary:hover { background: var(--accent-dark); }
         .btn-success { background: var(--success); color: #fff; }
         .btn-dark { background: var(--primary); color: #fff; }
 
-        /* تسجيل الدخول */
-        .login-wrap { max-width: 370px; margin: 1.4rem auto; }
-        .auth-switch { display: flex; gap: 0.3rem; margin-bottom: 0.8rem; background: #f1f5f9; padding: 0.22rem; border-radius: 8px; }
-        .auth-switch button { flex: 1; padding: 0.4rem; border: none; background: transparent; border-radius: 6px; font-weight: 700; font-size: 0.76rem; color: var(--muted); cursor: pointer; }
-        .auth-switch button.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+        /* صفحة تسجيل الدخول بشكل مفكرة */
+        .login-wrap { max-width: 395px; margin: 1.25rem auto; position: relative; }
+        .login-wrap::before {
+            content: "";
+            position: absolute;
+            inset: 7px -5px -7px 5px;
+            background: #e2e8f0;
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            z-index: 0;
+            transform: rotate(-1.1deg);
+        }
+        .notebook-cover {
+            position: relative;
+            z-index: 1;
+            background: var(--primary);
+            border-radius: 14px;
+            padding: 0.45rem;
+            box-shadow: 0 14px 28px rgba(15, 23, 42, 0.16);
+            transition: background 0.25s ease;
+        }
+        .notebook-ribbon {
+            position: absolute;
+            top: -4px;
+            left: 22px;
+            width: 14px;
+            height: 26px;
+            background: linear-gradient(180deg, var(--ribbon-from), var(--ribbon-to));
+            border-radius: 0 0 5px 5px;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.25);
+            z-index: 3;
+        }
+        .notebook-page {
+            position: relative;
+            background-color: var(--paper);
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 27px,
+                var(--ruled) 27px,
+                var(--ruled) 28px
+            );
+            border-radius: 10px;
+            padding: 0.95rem 1.05rem 0.9rem 1.35rem;
+            border: 1px solid #e5dec9;
+            overflow: hidden;
+            transition: background-color 0.25s ease;
+        }
+        .notebook-page::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 26px;
+            width: 1.5px;
+            background: var(--margin-line);
+            opacity: 0.65;
+            pointer-events: none;
+        }
+        .notebook-header {
+            position: relative;
+            text-align: center;
+            padding-bottom: 0.55rem;
+            margin-bottom: 0.55rem;
+            border-bottom: 1.5px dashed #cbd5e1;
+        }
+        .notebook-badge {
+            display: inline-block;
+            background: var(--accent-soft);
+            color: var(--accent-dark);
+            border: 1px solid var(--accent-border);
+            font-size: 0.66rem;
+            font-weight: 800;
+            padding: 0.12rem 0.55rem;
+            border-radius: 20px;
+            margin-bottom: 0.25rem;
+        }
+        .notebook-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -0.2px;
+        }
+        .notebook-subtitle {
+            font-size: 0.7rem;
+            color: var(--muted);
+            font-weight: 600;
+            margin-top: 0.08rem;
+        }
+
+        /* مبدّل ألوان شباب / بنات / افتراضي */
+        .style-picker {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+            margin-bottom: 0.65rem;
+            flex-wrap: wrap;
+        }
+        .style-chip {
+            border: 1px solid #cbd5e1;
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--text);
+            padding: 0.2rem 0.55rem;
+            border-radius: 20px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.22rem;
+            transition: 0.15s ease;
+        }
+        .style-chip.active-boys {
+            background: #e0f2fe;
+            border-color: #0284c7;
+            color: #0369a1;
+            box-shadow: 0 1px 4px rgba(2, 132, 199, 0.2);
+        }
+        .style-chip.active-girls {
+            background: #fdf2f8;
+            border-color: #db2777;
+            color: #be185d;
+            box-shadow: 0 1px 4px rgba(219, 39, 119, 0.2);
+        }
+        .style-chip.active-default {
+            background: #eff6ff;
+            border-color: #2563eb;
+            color: #1d4ed8;
+        }
+
+        .notebook-page .auth-switch {
+            position: relative;
+            display: flex;
+            gap: 0.3rem;
+            margin-bottom: 0.7rem;
+            background: rgba(241, 245, 249, 0.92);
+            padding: 0.22rem;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+        .notebook-page .auth-switch button {
+            flex: 1;
+            padding: 0.38rem;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.75rem;
+            color: var(--muted);
+            cursor: pointer;
+        }
+        .notebook-page .auth-switch button.active {
+            background: #fff;
+            color: var(--primary);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .notebook-page .form-group {
+            position: relative;
+            margin-bottom: 0.55rem;
+        }
+        .notebook-page input {
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid #cbd5e1;
+        }
+        .notebook-page input:focus {
+            background: #fff;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+        .notebook-footer-note {
+            position: relative;
+            margin-top: 0.65rem;
+            padding-top: 0.45rem;
+            border-top: 1px solid #e2e8f0;
+            text-align: center;
+            font-size: 0.67rem;
+            color: var(--muted);
+            font-weight: 600;
+        }
 
         /* بطاقة الواجب */
         .task-card {
@@ -153,7 +350,7 @@
         .task-top { display: flex; justify-content: space-between; align-items: center; gap: 0.3rem; margin-bottom: 0.28rem; flex-wrap: wrap; }
         .tags { display: flex; gap: 0.25rem; flex-wrap: wrap; align-items: center; }
         .tag { padding: 0.08rem 0.45rem; border-radius: 12px; font-size: 0.67rem; font-weight: 700; }
-        .tag-blue { background: #dbeafe; color: #1e40af; }
+        .tag-blue { background: var(--accent-soft); color: var(--accent-dark); }
         .tag-gray { background: #f1f5f9; color: #334155; }
         .tag-red { background: #fee2e2; color: #991b1b; }
         .tag-teacher { background: #fef3c7; color: #92400e; }
@@ -176,7 +373,7 @@
         .btn-done { background: #f1f5f9; color: var(--text); }
         .btn-done.is-done { background: var(--success); color: #fff; }
         .btn-del { background: #fee2e2; color: var(--danger); }
-        .btn-file { background: #eff6ff; color: var(--accent); margin-bottom: 0.35rem; }
+        .btn-file { background: var(--accent-soft); color: var(--accent); margin-bottom: 0.35rem; }
 
         /* قائمة المشاهدين للمنشور */
         .viewers-box {
@@ -213,7 +410,7 @@
             border-bottom: 1px solid #e2e8f0;
             user-select: none;
         }
-        .specialty-group-head:hover { background: #eff6ff; }
+        .specialty-group-head:hover { background: var(--accent-soft); }
         .specialty-title { font-size: 0.81rem; font-weight: 800; color: var(--primary); }
         .specialty-count { background: var(--accent); color: #fff; font-size: 0.66rem; font-weight: 700; padding: 0.06rem 0.45rem; border-radius: 10px; }
         .specialty-group-card.unassigned .specialty-count { background: var(--warning); color: #0f172a; }
@@ -286,6 +483,15 @@
                     </div>
                     <div class="menu-divider"></div>
                 </div>
+                <div style="padding:0.25rem 0.5rem;">
+                    <div style="font-size:0.66rem; color:var(--muted); font-weight:700; margin-bottom:0.25rem;">لون المفكرة:</div>
+                    <div style="display:flex; gap:0.25rem;">
+                        <button type="button" class="style-chip" data-theme="default" onclick="applyNotebookTheme('default')">📘</button>
+                        <button type="button" class="style-chip" data-theme="boys" onclick="applyNotebookTheme('boys')">⚡ شباب</button>
+                        <button type="button" class="style-chip" data-theme="girls" onclick="applyNotebookTheme('girls')">🌸 بنات</button>
+                    </div>
+                </div>
+                <div class="menu-divider"></div>
                 <button class="menu-item danger" id="btnGlobalLogout">
                     <span>🚪 تسجيل خروج</span>
                 </button>
@@ -295,24 +501,43 @@
 </header>
 
 <div class="container">
-    <!-- تسجيل الدخول -->
+    <!-- تسجيل الدخول بشكل مفكرة -->
     <div id="authBox" class="login-wrap">
-        <div class="card">
-            <div class="auth-switch">
-                <button class="active" id="tabLogin">تسجيل الدخول</button>
-                <button id="tabRegister">حساب معلمة / أستاذ</button>
+        <div class="notebook-cover">
+            <div class="notebook-ribbon" aria-hidden="true"></div>
+            <div class="notebook-page">
+                <div class="notebook-header">
+                    <div class="notebook-badge">📓 دفتر المتابعة المدرسية</div>
+                    <div class="notebook-title">مفكرة معهد الجنوب</div>
+                    <div class="notebook-subtitle">سجّل دخولك لمتابعة الدروس، الفروض، والإعلانات</div>
+                </div>
+
+                <div class="style-picker" aria-label="اختيار لون المفكرة">
+                    <button type="button" class="style-chip" data-theme="default" onclick="applyNotebookTheme('default')">📓 كلاسيك</button>
+                    <button type="button" class="style-chip" data-theme="boys" onclick="applyNotebookTheme('boys')">⚡ شباب</button>
+                    <button type="button" class="style-chip" data-theme="girls" onclick="applyNotebookTheme('girls')">🌸 بنات</button>
+                </div>
+
+                <div class="auth-switch">
+                    <button class="active" id="tabLogin">تسجيل الدخول</button>
+                    <button id="tabRegister">حساب معلمة / أستاذ</button>
+                </div>
+
+                <form id="loginForm">
+                    <div class="form-group"><label>اسم المستخدم</label><input type="text" name="username" placeholder="أدخل اسم المستخدم" required></div>
+                    <div class="form-group"><label>كلمة المرور</label><input type="password" name="password" placeholder="••••••••" required></div>
+                    <button type="submit" class="btn btn-primary">فتح المفكرة</button>
+                </form>
+
+                <form id="registerForm" class="hidden">
+                    <div class="form-group"><label>الاسم الكامل للمعلمة / الأستاذ</label><input type="text" name="full_name" placeholder="مثال: أ. سارة محمد" required></div>
+                    <div class="form-group"><label>اسم المستخدم</label><input type="text" name="username" placeholder="اختر اسم مستخدم" required></div>
+                    <div class="form-group"><label>كلمة المرور</label><input type="password" name="password" placeholder="اختر كلمة مرور" required></div>
+                    <button type="submit" class="btn btn-primary">إرسال طلب للمدير</button>
+                </form>
+
+                <div class="notebook-footer-note">معهد الجنوب • المفكرة الإلكترونية الموحدة</div>
             </div>
-            <form id="loginForm">
-                <div class="form-group"><label>اسم المستخدم</label><input type="text" name="username" placeholder="أدخل اسم المستخدم" required></div>
-                <div class="form-group"><label>كلمة المرور</label><input type="password" name="password" placeholder="••••••••" required></div>
-                <button type="submit" class="btn btn-primary">دخول</button>
-            </form>
-            <form id="registerForm" class="hidden">
-                <div class="form-group"><label>الاسم الكامل للمعلمة / الأستاذ</label><input type="text" name="full_name" placeholder="مثال: أ. سارة محمد" required></div>
-                <div class="form-group"><label>اسم المستخدم</label><input type="text" name="username" placeholder="اختر اسم مستخدم" required></div>
-                <div class="form-group"><label>كلمة المرور</label><input type="password" name="password" placeholder="اختر كلمة مرور" required></div>
-                <button type="submit" class="btn btn-primary">إرسال طلب للمدير</button>
-            </form>
         </div>
     </div>
 
@@ -487,6 +712,23 @@
     let completedIds = JSON.parse(localStorage.getItem('instituteCompletedTasks')) || [];
     let recordedTaskViews = JSON.parse(localStorage.getItem('instituteRecordedTaskViews')) || [];
     let openViewersTaskIds = {};
+
+    window.applyNotebookTheme = function(themeName) {
+        const valid = ['default', 'boys', 'girls'].includes(themeName) ? themeName : 'default';
+        localStorage.setItem('instituteNotebookTheme', valid);
+        document.body.classList.remove('theme-boys', 'theme-girls');
+        if (valid === 'boys') document.body.classList.add('theme-boys');
+        if (valid === 'girls') document.body.classList.add('theme-girls');
+
+        document.querySelectorAll('.style-chip').forEach(btn => {
+            btn.classList.remove('active-default', 'active-boys', 'active-girls');
+            if (btn.dataset.theme === valid) {
+                btn.classList.add(`active-${valid}`);
+            }
+        });
+    };
+
+    applyNotebookTheme(localStorage.getItem('instituteNotebookTheme') || 'default');
 
     const ALL_SECTIONS = [
         'agendaSection',
@@ -1114,7 +1356,6 @@
         finally { btn.disabled = false; btn.textContent = "نشر في المفكرة"; }
     });
 
-    // تسجيل مشاهدة التلميذ للفرض أو الإعلان تلقائياً
     async function recordStudentView(taskId) {
         if (!currentUser || currentUser.role !== 'student') return;
         const key = `${currentUser.id || currentUser.username}_${taskId}`;
@@ -1130,7 +1371,6 @@
         } catch (e) {}
     }
 
-    // إظهار أو إخفاء قائمة التلاميذ الذين شاهدوا المنشور للأستاذ / المدير
     window.toggleTaskViewers = function(taskId) {
         openViewersTaskIds[taskId] = !openViewersTaskIds[taskId];
         renderTasks();
@@ -1233,7 +1473,7 @@
                             <span>${p.number ? `<span class="student-num-badge">#${p.number}</span>` : ''} <strong>${p.cleanName}</strong></span>
                             <span style="color:var(--muted);">${vTime ? String(vTime).slice(0, 16) : 'شوهد'}</span>
                         </div>`;
-                    }).join('') : '<div style="font-size:0.71rem; color:var(--muted);">لم يسجّل أي تلميذ مشاهدة بعد (أو بانتظار ربط جدول المشاهدات في api.php).</div>'}
+                    }).join('') : '<div style="font-size:0.71rem; color:var(--muted);">لم يسجّل أي تلميذ مشاهدة بعد.</div>'}
                 </div>
             ` : '';
 

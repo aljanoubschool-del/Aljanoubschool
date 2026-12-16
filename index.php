@@ -1,8 +1,3 @@
-فهمت عليك تماماً! هيك بصير سجل التلاميذ منظم 100% ومقسم تلقائياً حسب الاختصاص:
- * كل اختصاص (مثل كهرباء (BT1)، تمريض (BP)، معلوماتية إدارية، إلخ) رح يكون له خانة / صندوق مستقل لحاله مع عدّاد لعدد تلاميذه.
- * بمجرد ما تضيف "علي نصر الدين" وتختار اختصاصه "كهرباء"، أو تغيّر اختصاص أي تلميذ من القائمة، رح ينزل فوراً داخل خانة الكهرباء بالترتيب الأبجدي/التسلسلي بدون ما يختلط مع باقي الاختصاصات.
- * التلاميذ اللي بعد ما تحدد اختصاصهم بينحطوا بخانة مستقلة اسمها "📌 غير محدد الاختصاص" لحتى توزعهم بأي وقت.
-تفضل كود index.php النهائي بالكامل، انسخه وألصقه مكان القديم في GitHub:
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -18,18 +13,18 @@
             --danger: #ef4444; --warning: #f59e0b;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
-        body { background: var(--bg); color: var(--text); font-size: 13.5px; line-height: 1.5; padding-bottom: 2.5rem; }
+        body { background: var(--bg); color: var(--text); font-size: 13px; line-height: 1.45; padding-bottom: 2.5rem; }
 
         /* الشريط العلوي */
-        .topbar { background: var(--primary); color: #fff; padding: 0.6rem 1rem; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-        .topbar-inner { max-width: 780px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; position: relative; }
+        .topbar { background: var(--primary); color: #fff; padding: 0.55rem 0.9rem; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .topbar-inner { max-width: 760px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; position: relative; }
         .brand { display: flex; align-items: center; gap: 0.5rem; }
         .brand-logo { width: 30px; height: 30px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; font-weight: 800; flex-shrink: 0; }
         .brand-title { font-size: 0.95rem; font-weight: 800; line-height: 1.15; }
-        .brand-sub { font-size: 0.66rem; color: #94a3b8; }
+        .brand-sub { font-size: 0.65rem; color: #94a3b8; }
 
-        .user-controls { display: flex; align-items: center; gap: 0.45rem; position: relative; }
-        .user-badge { background: rgba(255,255,255,0.12); padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.72rem; font-weight: 700; max-width: 145px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .user-controls { display: flex; align-items: center; gap: 0.4rem; position: relative; }
+        .user-badge { background: rgba(255,255,255,0.12); padding: 0.18rem 0.55rem; border-radius: 20px; font-size: 0.7rem; font-weight: 700; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .btn-dots {
             width: 32px; height: 32px; border-radius: 8px;
             background: rgba(255,255,255,0.14); color: #fff;
@@ -43,106 +38,128 @@
 
         /* قائمة الـ 3 نقط */
         .dropdown-menu {
-            position: absolute; top: 40px; left: 0; width: 215px;
+            position: absolute; top: 38px; left: 0; width: 210px;
             background: #fff; border-radius: 12px;
             box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
-            border: 1px solid var(--border); padding: 0.35rem; z-index: 200;
+            border: 1px solid var(--border); padding: 0.3rem; z-index: 200;
         }
         .menu-item {
             width: 100%; display: flex; align-items: center; justify-content: space-between;
-            padding: 0.55rem 0.75rem; border: none; background: transparent;
-            border-radius: 8px; font-size: 0.82rem; font-weight: 700; color: var(--text);
+            padding: 0.5rem 0.7rem; border: none; background: transparent;
+            border-radius: 8px; font-size: 0.8rem; font-weight: 700; color: var(--text);
             cursor: pointer; text-align: right;
         }
         .menu-item:hover { background: #f1f5f9; }
         .menu-item.active { background: #eff6ff; color: var(--accent); }
-        .menu-divider { height: 1px; background: var(--border); margin: 0.3rem 0; }
+        .menu-divider { height: 1px; background: var(--border); margin: 0.25rem 0; }
         .menu-item.danger { color: var(--danger); }
-        .badge-count { background: var(--danger); color: #fff; font-size: 0.68rem; padding: 0.05rem 0.45rem; border-radius: 10px; }
+        .badge-count { background: var(--danger); color: #fff; font-size: 0.66rem; padding: 0.05rem 0.42rem; border-radius: 10px; }
 
-        .container { max-width: 780px; margin: 0.85rem auto 0; padding: 0 0.75rem; }
-        .card { background: var(--card); border-radius: 12px; padding: 0.95rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04); border: 1px solid var(--border); margin-bottom: 0.85rem; }
-        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.7rem; padding-bottom: 0.45rem; border-bottom: 1px solid #f1f5f9; gap: 0.5rem; flex-wrap: wrap; }
-        .card-title { font-size: 0.92rem; font-weight: 800; color: var(--primary); }
-        .stats-pill { font-size: 0.7rem; font-weight: 700; background: #f1f5f9; color: var(--muted); padding: 0.18rem 0.55rem; border-radius: 20px; }
+        .container { max-width: 760px; margin: 0.75rem auto 0; padding: 0 0.7rem; }
+        .card { background: var(--card); border-radius: 12px; padding: 0.85rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04); border: 1px solid var(--border); margin-bottom: 0.75rem; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; padding-bottom: 0.4rem; border-bottom: 1px solid #f1f5f9; gap: 0.4rem; flex-wrap: wrap; }
+        .card-title { font-size: 0.88rem; font-weight: 800; color: var(--primary); }
+        .stats-pill { font-size: 0.68rem; font-weight: 700; background: #f1f5f9; color: var(--muted); padding: 0.15rem 0.5rem; border-radius: 20px; }
 
-        /* الفلاتر والحقول المدمجة */
-        .filters-compact { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; margin-bottom: 0.85rem; }
+        /* الحقول المدمجة */
+        .filters-compact { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-bottom: 0.75rem; }
         .filters-compact.has-teacher-filter .span-full { grid-column: span 2; }
         input, select, textarea {
-            width: 100%; height: 35px; padding: 0.3rem 0.6rem;
+            width: 100%; height: 34px; padding: 0.25rem 0.55rem;
             border: 1px solid #cbd5e1; border-radius: 8px;
-            font-size: 0.8rem; background: #f8fafc; color: var(--text); outline: none;
+            font-size: 0.79rem; background: #f8fafc; color: var(--text); outline: none;
         }
-        textarea { height: auto; min-height: 58px; padding: 0.45rem 0.6rem; }
-        input[type="file"] { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
+        textarea { height: auto; min-height: 54px; padding: 0.4rem 0.55rem; }
+        input[type="file"] { padding: 0.22rem 0.45rem; font-size: 0.73rem; }
         input:focus, select:focus, textarea:focus { background: #fff; border-color: var(--accent); }
 
-        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 0.6rem; margin-bottom: 0.6rem; }
-        .form-group { display: flex; flex-direction: column; margin-bottom: 0.6rem; }
-        label { font-size: 0.76rem; font-weight: 700; color: var(--text); margin-bottom: 0.2rem; }
-        .input-row { display: flex; gap: 0.35rem; align-items: center; }
-        .btn-mini { background: #e2e8f0; color: var(--primary); border: none; border-radius: 8px; padding: 0 0.65rem; font-weight: 700; font-size: 0.75rem; cursor: pointer; white-space: nowrap; height: 35px; }
+        /* شريط التوليد السريع المصغّر (سطر واحد أنيق) */
+        .quick-gen-bar {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr auto;
+            gap: 0.35rem;
+            align-items: center;
+        }
+        @media (max-width: 480px) {
+            .quick-gen-bar { grid-template-columns: 1fr 1fr; }
+            .quick-gen-bar .gen-name-input { grid-column: span 2; }
+        }
+        .btn-gen-sm {
+            height: 34px; padding: 0 0.85rem; border: none; border-radius: 8px;
+            background: var(--accent); color: #fff; font-size: 0.78rem; font-weight: 700;
+            cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem;
+        }
+        .btn-gen-sm:hover { background: var(--accent-dark); }
+        .mode-toggle-link {
+            background: #eff6ff; color: var(--accent); border: 1px solid #bfdbfe;
+            padding: 0.15rem 0.5rem; border-radius: 6px; font-size: 0.7rem; font-weight: 700; cursor: pointer;
+        }
 
-        /* أزرار مدمجة */
-        .btn { width: 100%; height: 36px; border: none; border-radius: 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
-        .btn-compact { width: auto; height: 32px; padding: 0 0.9rem; border: none; border-radius: 8px; font-size: 0.76rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.55rem; margin-bottom: 0.55rem; }
+        .form-group { display: flex; flex-direction: column; margin-bottom: 0.55rem; }
+        label { font-size: 0.74rem; font-weight: 700; color: var(--text); margin-bottom: 0.18rem; }
+        .input-row { display: flex; gap: 0.3rem; align-items: center; }
+        .btn-mini { background: #e2e8f0; color: var(--primary); border: none; border-radius: 8px; padding: 0 0.6rem; font-weight: 700; font-size: 0.73rem; cursor: pointer; white-space: nowrap; height: 34px; }
+
+        .btn { width: 100%; height: 35px; border: none; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+        .btn-compact { width: auto; height: 31px; padding: 0 0.85rem; border: none; border-radius: 8px; font-size: 0.75rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; }
         .btn-primary { background: var(--accent); color: #fff; }
         .btn-success { background: var(--success); color: #fff; }
         .btn-dark { background: var(--primary); color: #fff; }
 
         /* تسجيل الدخول */
-        .login-wrap { max-width: 380px; margin: 1.5rem auto; }
-        .auth-switch { display: flex; gap: 0.35rem; margin-bottom: 0.85rem; background: #f1f5f9; padding: 0.25rem; border-radius: 8px; }
-        .auth-switch button { flex: 1; padding: 0.42rem; border: none; background: transparent; border-radius: 6px; font-weight: 700; font-size: 0.78rem; color: var(--muted); cursor: pointer; }
+        .login-wrap { max-width: 370px; margin: 1.4rem auto; }
+        .auth-switch { display: flex; gap: 0.3rem; margin-bottom: 0.8rem; background: #f1f5f9; padding: 0.22rem; border-radius: 8px; }
+        .auth-switch button { flex: 1; padding: 0.4rem; border: none; background: transparent; border-radius: 6px; font-weight: 700; font-size: 0.76rem; color: var(--muted); cursor: pointer; }
         .auth-switch button.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
 
         /* بطاقة الواجب */
         .task-card {
             background: #fff; border: 1px solid var(--border); border-right: 4px solid var(--accent);
-            border-radius: 10px; padding: 0.75rem 0.85rem; margin-bottom: 0.6rem;
+            border-radius: 10px; padding: 0.7rem 0.8rem; margin-bottom: 0.55rem;
         }
         .task-card.is-exam { border-right-color: var(--danger); }
         .task-card.completed { opacity: 0.55; background: #f8fafc; }
-        .task-top { display: flex; justify-content: space-between; align-items: center; gap: 0.35rem; margin-bottom: 0.3rem; flex-wrap: wrap; }
-        .tags { display: flex; gap: 0.28rem; flex-wrap: wrap; align-items: center; }
-        .tag { padding: 0.1rem 0.48rem; border-radius: 12px; font-size: 0.68rem; font-weight: 700; }
+        .task-top { display: flex; justify-content: space-between; align-items: center; gap: 0.3rem; margin-bottom: 0.28rem; flex-wrap: wrap; }
+        .tags { display: flex; gap: 0.25rem; flex-wrap: wrap; align-items: center; }
+        .tag { padding: 0.08rem 0.45rem; border-radius: 12px; font-size: 0.67rem; font-weight: 700; }
         .tag-blue { background: #dbeafe; color: #1e40af; }
         .tag-gray { background: #f1f5f9; color: #334155; }
         .tag-red { background: #fee2e2; color: #991b1b; }
         .tag-teacher { background: #fef3c7; color: #92400e; }
 
-        .task-subject { font-size: 0.92rem; font-weight: 800; color: var(--primary); margin-bottom: 0.2rem; }
-        .task-body { font-size: 0.82rem; color: #334155; white-space: pre-line; margin-bottom: 0.5rem; background: #f8fafc; padding: 0.4rem 0.6rem; border-radius: 6px; }
-        .task-img { max-width: 100%; max-height: 170px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 0.45rem; display: block; }
+        .task-subject { font-size: 0.9rem; font-weight: 800; color: var(--primary); margin-bottom: 0.2rem; }
+        .task-body { font-size: 0.8rem; color: #334155; white-space: pre-line; margin-bottom: 0.45rem; background: #f8fafc; padding: 0.38rem 0.55rem; border-radius: 6px; }
+        .task-img { max-width: 100%; max-height: 165px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 0.4rem; display: block; }
         .task-footer {
-            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.4rem;
-            padding-top: 0.4rem; border-top: 1px solid #f1f5f9; font-size: 0.72rem; color: var(--muted);
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.35rem;
+            padding-top: 0.35rem; border-top: 1px solid #f1f5f9; font-size: 0.7rem; color: var(--muted);
         }
-        .task-btns { display: flex; gap: 0.3rem; }
+        .task-btns { display: flex; gap: 0.28rem; }
         .btn-xs {
-            padding: 0.22rem 0.55rem; border-radius: 6px; font-size: 0.71rem; font-weight: 700;
-            border: none; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.2rem;
+            padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.69rem; font-weight: 700;
+            border: none; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.18rem;
         }
         .btn-wa { background: #dcfce7; color: #166534; }
+        .btn-copy { background: #e0e7ff; color: #1e40af; }
         .btn-done { background: #f1f5f9; color: var(--text); }
         .btn-done.is-done { background: var(--success); color: #fff; }
         .btn-del { background: #fee2e2; color: var(--danger); }
-        .btn-file { background: #eff6ff; color: var(--accent); margin-bottom: 0.4rem; }
+        .btn-file { background: #eff6ff; color: var(--accent); margin-bottom: 0.35rem; }
 
         /* خانات الاختصاصات المنفصلة للتلاميذ */
         .specialty-group-card {
             border: 1px solid #cbd5e1;
             border-right: 4px solid var(--accent);
-            border-radius: 10px;
+            border-radius: 9px;
             background: #fff;
-            margin-bottom: 0.7rem;
+            margin-bottom: 0.6rem;
             overflow: hidden;
         }
         .specialty-group-card.unassigned { border-right-color: var(--warning); }
         .specialty-group-head {
             background: #f8fafc;
-            padding: 0.5rem 0.75rem;
+            padding: 0.45rem 0.7rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -151,37 +168,37 @@
             user-select: none;
         }
         .specialty-group-head:hover { background: #eff6ff; }
-        .specialty-title { font-size: 0.84rem; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 0.4rem; }
-        .specialty-count { background: var(--accent); color: #fff; font-size: 0.68rem; font-weight: 700; padding: 0.08rem 0.5rem; border-radius: 12px; }
+        .specialty-title { font-size: 0.81rem; font-weight: 800; color: var(--primary); }
+        .specialty-count { background: var(--accent); color: #fff; font-size: 0.66rem; font-weight: 700; padding: 0.06rem 0.45rem; border-radius: 10px; }
         .specialty-group-card.unassigned .specialty-count { background: var(--warning); color: #0f172a; }
-        .specialty-group-body { padding: 0.35rem 0.6rem; }
+        .specialty-group-body { padding: 0.25rem 0.5rem; }
 
         .accordion-box { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 0.75rem; background: #fff; }
         .accordion-head {
-            background: #f8fafc; padding: 0.6rem 0.8rem; cursor: pointer;
+            background: #f8fafc; padding: 0.55rem 0.75rem; cursor: pointer;
             display: flex; justify-content: space-between; align-items: center;
-            font-weight: 800; font-size: 0.84rem; color: var(--primary); user-select: none;
+            font-weight: 800; font-size: 0.82rem; color: var(--primary); user-select: none;
         }
-        .accordion-body { padding: 0.55rem; border-top: 1px solid var(--border); }
+        .accordion-body { padding: 0.5rem; border-top: 1px solid var(--border); }
 
         .compact-row {
-            display: flex; justify-content: space-between; align-items: center; gap: 0.4rem;
-            padding: 0.42rem 0.35rem; border-bottom: 1px solid #f1f5f9; flex-wrap: wrap;
+            display: flex; justify-content: space-between; align-items: center; gap: 0.35rem;
+            padding: 0.38rem 0.3rem; border-bottom: 1px solid #f1f5f9; flex-wrap: wrap;
         }
         .compact-row:last-child { border-bottom: none; }
-        .compact-row.is-pending { background: #fffbeb; border-radius: 6px; padding: 0.42rem 0.55rem; }
-        .row-info { display: flex; flex-direction: column; min-width: 135px; }
-        .row-name { font-weight: 800; font-size: 0.81rem; color: var(--primary); }
-        .row-creds { font-size: 0.71rem; color: var(--muted); }
-        .code-pill { font-family: monospace; background: #e2e8f0; padding: 0.06rem 0.35rem; border-radius: 4px; font-weight: 700; color: #0f172a; }
-        .row-actions { display: flex; gap: 0.28rem; align-items: center; }
-        .mini-select { width: auto; height: 26px; padding: 0 0.35rem; font-size: 0.71rem; border-radius: 6px; max-width: 135px; }
+        .compact-row.is-pending { background: #fffbeb; border-radius: 6px; padding: 0.38rem 0.5rem; }
+        .row-info { display: flex; flex-direction: column; min-width: 130px; }
+        .row-name { font-weight: 800; font-size: 0.79rem; color: var(--primary); }
+        .row-creds { font-size: 0.69rem; color: var(--muted); }
+        .code-pill { font-family: monospace; background: #e2e8f0; padding: 0.05rem 0.32rem; border-radius: 4px; font-weight: 700; color: #0f172a; }
+        .row-actions { display: flex; gap: 0.25rem; align-items: center; }
+        .mini-select { width: auto; height: 25px; padding: 0 0.3rem; font-size: 0.69rem; border-radius: 6px; max-width: 130px; }
 
-        .cred-result { background: #ecfdf5; border: 1px solid #a7f3d0; padding: 0.6rem; border-radius: 10px; margin-top: 0.6rem; }
-        .chip { display: inline-flex; align-items: center; gap: 0.25rem; background: #f1f5f9; padding: 0.16rem 0.5rem; border-radius: 14px; font-size: 0.72rem; font-weight: 700; margin: 0.15rem; }
+        .cred-result { background: #ecfdf5; border: 1px solid #a7f3d0; padding: 0.5rem; border-radius: 8px; margin-top: 0.55rem; }
+        .chip { display: inline-flex; align-items: center; gap: 0.22rem; background: #f1f5f9; padding: 0.14rem 0.45rem; border-radius: 12px; font-size: 0.7rem; font-weight: 700; margin: 0.12rem; }
         .chip button { border: none; background: none; color: var(--danger); font-weight: 800; cursor: pointer; }
-        .banner-student { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 0.5rem 0.75rem; border-radius: 8px; margin-bottom: 0.7rem; font-size: 0.8rem; font-weight: 700; }
-        .empty-state { text-align: center; padding: 1.2rem 0.5rem; color: var(--muted); font-size: 0.78rem; }
+        .banner-student { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 0.45rem 0.7rem; border-radius: 8px; margin-bottom: 0.65rem; font-size: 0.78rem; font-weight: 700; }
+        .empty-state { text-align: center; padding: 1rem 0.5rem; color: var(--muted); font-size: 0.76rem; }
         .hidden { display: none !important; }
     </style>
 </head>
@@ -252,8 +269,8 @@
 
             <div id="studentLockedClassBanner" class="banner-student hidden">🎓 اختصاصك / صفك: <span id="studentClassBadgeText"></span></div>
             <div id="studentChooseClassBox" class="card hidden" style="background:#fffbeb; border-color:#fde68a; text-align:center;">
-                <p style="font-weight:700; color:#92400e; margin-bottom:0.5rem; font-size:0.82rem;">🎓 اختر اختصاصك / صفك الدراسي لعرض دروسك:</p>
-                <div style="max-width:270px; margin:0 auto; display:flex; gap:0.4rem;">
+                <p style="font-weight:700; color:#92400e; margin-bottom:0.45rem; font-size:0.8rem;">🎓 اختر اختصاصك / صفك الدراسي لعرض دروسك:</p>
+                <div style="max-width:260px; margin:0 auto; display:flex; gap:0.35rem;">
                     <select id="studentFirstClassSelect"></select>
                     <button type="button" class="btn-compact btn-primary" onclick="confirmStudentOwnClass()">تثبيت</button>
                 </div>
@@ -306,38 +323,45 @@
 
     <!-- القسم 3: الطلاب والمعلمات والإعدادات -->
     <div id="usersSection" class="hidden">
-        <!-- توليد حسابات تسلسلية مصغرة -->
-        <div class="card">
-            <div class="card-header">
-                <span class="card-title">🎓 إضافة طلاب وتوليد حسابات</span>
-                <span class="stats-pill" id="nextSeqBadge">التالي: st1001</span>
-            </div>
-            <form id="quickStudentForm">
-                <div class="form-grid" style="margin-bottom:0.4rem;">
-                    <div class="form-group" style="margin-bottom:0;">
-                        <label>الاختصاص (لينزل التلميذ بخانته مباشرة)</label>
-                        <select name="class_level" id="quickStudentClass"><option value="none">— غير محدد الاختصاص —</option></select>
-                    </div>
-                    <div class="form-group" style="margin-bottom:0;">
-                        <label>اسم الطالب (أو عدة أسماء كل اسم بسطر)</label>
-                        <textarea name="student_names" rows="2" placeholder="علي نصر الدين&#10;زينب حسن" required></textarea>
-                    </div>
+        <!-- شريط توليد حساب تلميذ جديد (صغير ومرتب بسطر واحد) -->
+        <div class="card" style="padding: 0.7rem 0.85rem;">
+            <div class="card-header" style="margin-bottom: 0.5rem; padding-bottom: 0.35rem;">
+                <span class="card-title">⚡ إضافة تلميذ وتوليد حساب</span>
+                <div style="display:flex; align-items:center; gap:0.35rem;">
+                    <span class="stats-pill" id="nextSeqBadge">التالي: st1001</span>
+                    <button type="button" class="mode-toggle-link" id="toggleBulkGenBtn">📋 إضافة عدة أسماء</button>
                 </div>
-                <div style="display:flex; justify-content:flex-end; margin-top:0.45rem;">
-                    <button type="submit" class="btn-compact btn-primary" id="btnGenStudents">⚡ إضافة وتوليد</button>
+            </div>
+
+            <!-- الوضع السريع: سطر واحد مدمج -->
+            <form id="singleStudentForm" class="quick-gen-bar">
+                <input type="text" id="singleStudentName" class="gen-name-input" placeholder="اسم التلميذ (مثال: علي نصر الدين)" required>
+                <select id="singleStudentClass"><option value="none">اختر الاختصاص...</option></select>
+                <button type="submit" class="btn-gen-sm" id="btnSingleGen">+ توليد</button>
+            </form>
+
+            <!-- الوضع الجماعي: يفتح عند الحاجة فقط -->
+            <form id="bulkStudentForm" class="hidden" style="margin-top:0.4rem;">
+                <div class="form-grid" style="margin-bottom:0.4rem;">
+                    <select id="bulkStudentClass"><option value="none">— بدون تحديد اختصاص —</option></select>
+                    <textarea id="bulkStudentNames" rows="2" placeholder="اكتب كل اسم في سطر مستقل..."></textarea>
+                </div>
+                <div style="display:flex; justify-content:flex-end;">
+                    <button type="submit" class="btn-gen-sm" id="btnBulkGen">⚡ توليد للجميع</button>
                 </div>
             </form>
+
             <div id="generatedStudentsResult" class="cred-result hidden"></div>
         </div>
 
-        <!-- قسم التلاميذ مقسّم لخانات مستقلة لكل اختصاص -->
+        <!-- سجل التلاميذ مقسّم لخانات مستقلة لكل اختصاص -->
         <div class="card">
             <div class="card-header">
                 <span class="card-title">🎓 سجل التلاميذ حسب الاختصاص (<span id="studentsCountLabel">0</span>)</span>
             </div>
-            <div class="filters-compact" style="margin-bottom:0.65rem;">
-                <input type="text" id="searchStudentInput" placeholder="🔍 ابحث باسم التلميذ أو اليوزر...">
-                <select id="filterStudentClass"><option value="all">عرض كل خانات الاختصاصات</option></select>
+            <div class="filters-compact" style="margin-bottom:0.55rem;">
+                <input type="text" id="searchStudentInput" placeholder="🔍 ابحث بالاسم أو اليوزر...">
+                <select id="filterStudentClass"><option value="all">كل خانات الاختصاصات</option></select>
             </div>
             <div id="studentsGroupedContainer"></div>
         </div>
@@ -360,9 +384,9 @@
                     <span class="card-title">🏷️ إدارة الاختصاصات والصفوف</span>
                     <button type="button" class="btn-xs btn-file" style="margin:0;" onclick="seedInstituteSpecialties()">⚡ إضافة كل اختصاصات المعاهد</button>
                 </div>
-                <p style="font-size:0.74rem; font-weight:700; color:var(--muted);">الفئات والاختصاصات:</p>
-                <div id="adminClassChips" style="margin-bottom:0.5rem;"></div>
-                <p style="font-size:0.74rem; font-weight:700; color:var(--muted);">التصنيفات:</p>
+                <p style="font-size:0.72rem; font-weight:700; color:var(--muted);">الفئات والاختصاصات:</p>
+                <div id="adminClassChips" style="margin-bottom:0.45rem;"></div>
+                <p style="font-size:0.72rem; font-weight:700; color:var(--muted);">التصنيفات:</p>
                 <div id="adminTypeChips"></div>
             </div>
             <div class="card">
@@ -414,6 +438,22 @@
         }
     });
 
+    // التبديل بين التوليد السريع (تلميذ واحد) والتوليد الجماعي
+    document.getElementById('toggleBulkGenBtn').addEventListener('click', function() {
+        const singleF = document.getElementById('singleStudentForm');
+        const bulkF = document.getElementById('bulkStudentForm');
+        const isBulkHidden = bulkF.classList.contains('hidden');
+        if (isBulkHidden) {
+            singleF.classList.add('hidden');
+            bulkF.classList.remove('hidden');
+            this.textContent = '👤 تلميذ واحد';
+        } else {
+            bulkF.classList.add('hidden');
+            singleF.classList.remove('hidden');
+            this.textContent = '📋 إضافة عدة أسماء';
+        }
+    });
+
     window.toggleAccordion = function(id) {
         const el = document.getElementById(id);
         if (el) el.classList.toggle('hidden');
@@ -445,13 +485,14 @@
         tClass.innerHTML = classOpts;
         if (selectAfterAdd && selectAfterAdd.category === 'class_level') tClass.value = selectAfterAdd.value;
 
-        const qClass = document.getElementById('quickStudentClass');
-        const prevQ = qClass.value;
-        qClass.innerHTML = '<option value="none">— غير محدد الاختصاص —</option>' + classOpts;
-        if (prevQ && prevQ !== 'none') qClass.value = prevQ;
+        const sClass = document.getElementById('singleStudentClass');
+        const prevS = sClass.value;
+        sClass.innerHTML = '<option value="none">اختر الاختصاص...</option>' + classOpts;
+        if (prevS && prevS !== 'none') sClass.value = prevS;
 
+        document.getElementById('bulkStudentClass').innerHTML = '<option value="none">— بدون تحديد اختصاص —</option>' + classOpts;
         document.getElementById('studentFirstClassSelect').innerHTML = classOpts;
-        document.getElementById('filterStudentClass').innerHTML = '<option value="all">عرض كل خانات الاختصاصات</option><option value="none">📌 غير محدد الاختصاص</option>' + classOpts;
+        document.getElementById('filterStudentClass').innerHTML = '<option value="all">كل خانات الاختصاصات</option><option value="none">📌 غير محدد الاختصاص</option>' + classOpts;
 
         const tType = document.getElementById('teacherTypeSelect');
         tType.innerHTML = filtersData.types.map(t => `<option value="${t.filter_value}">${t.filter_value}</option>`).join('');
@@ -606,18 +647,22 @@
         return maxNum + 1;
     }
 
-    document.getElementById('quickStudentForm').addEventListener('submit', async e => {
-        e.preventDefault();
-        const btn = document.getElementById('btnGenStudents');
-        btn.disabled = true; btn.textContent = "جاري الإضافة...";
+    window.copyCredText = function(text, btn) {
+        navigator.clipboard.writeText(text);
+        const old = btn.textContent;
+        btn.textContent = '✔️ تم';
+        setTimeout(() => btn.textContent = old, 1200);
+    };
 
-        const rawNames = e.target.student_names.value.split('\n').map(s => s.trim()).filter(Boolean);
-        const classLevel = e.target.class_level.value;
+    // دالة موحدة لتوليد حسابات التلاميذ التسلسلية وعرضها بشكل مدمج
+    async function generateStudentsBatch(namesArray, classLevel, triggerBtn, defaultBtnLabel) {
+        if (!namesArray.length) return;
+        triggerBtn.disabled = true; triggerBtn.textContent = "...";
         let nextNum = getNextSequentialNumber();
         const createdList = [];
 
         try {
-            for (const fullName of rawNames) {
+            for (const fullName of namesArray) {
                 const seqUsername = 'st' + nextNum;
                 const fd = new FormData();
                 fd.append('action', 'quick_add_students');
@@ -634,29 +679,54 @@
             }
 
             if (createdList.length) {
-                e.target.student_names.value = '';
                 const box = document.getElementById('generatedStudentsResult');
                 box.classList.remove('hidden');
                 const siteUrl = window.location.origin + window.location.pathname;
-                const targetLabel = classLevel !== 'none' ? `في خانة (${classLevel})` : '';
-                box.innerHTML = `<div style="font-weight:800; color:#065f46; margin-bottom:0.4rem; font-size:0.8rem;">✅ تم إضافة ${createdList.length} تلميذ ${targetLabel}:</div>` +
-                    createdList.map((st, idx) => {
+                const targetLabel = classLevel !== 'none' ? `(${classLevel})` : '';
+                box.innerHTML = `<div style="font-weight:800; color:#065f46; margin-bottom:0.35rem; font-size:0.76rem;">✅ تم التوليد ${targetLabel} ونزل بخانته تحت:</div>` +
+                    createdList.map(st => {
+                        const copyStr = `الاسم: ${st.full_name} | اليوزر: ${st.username} | الباسورد: ${st.password}`;
                         const wa = encodeURIComponent(`🎓 *مفكرة معهد الجنوب*\nمرحباً *${st.full_name}*\n🔗 ${siteUrl}\n👤 اليوزر: ${st.username}\n🔑 الباسورد: ${st.password}`);
-                        return `<div class="compact-row" style="background:#fff; border-radius:6px; margin-bottom:0.3rem; padding:0.35rem 0.55rem;">
+                        return `<div class="compact-row" style="background:#fff; border-radius:6px; margin-bottom:0.25rem; padding:0.3rem 0.5rem;">
                             <div class="row-info">
-                                <span class="row-name">${idx + 1}. ${st.full_name}</span>
-                                <span class="row-creds">اليوزر: <span class="code-pill">${st.username}</span> | الباسورد: <span class="code-pill">${st.password}</span></span>
+                                <span class="row-name">${st.full_name}</span>
+                                <span class="row-creds">اليوزر: <span class="code-pill">${st.username}</span> | الباس: <span class="code-pill">${st.password}</span></span>
                             </div>
-                            <a href="https://wa.me/?text=${wa}" target="_blank" class="btn-xs btn-wa">📲 واتساب</a>
+                            <div class="row-actions">
+                                <button type="button" class="btn-xs btn-copy" onclick="copyCredText('${copyStr}', this)">نسخ</button>
+                                <a href="https://wa.me/?text=${wa}" target="_blank" class="btn-xs btn-wa">📲</a>
+                            </div>
                         </div>`;
                     }).join('');
                 await loadUsersList();
             }
         } catch (err) {
-            alert("حدث خطأ أثناء الإضافة.");
+            alert("حدث خطأ أثناء التوليد.");
         } finally {
-            btn.disabled = false; btn.textContent = "⚡ إضافة وتوليد";
+            triggerBtn.disabled = false; triggerBtn.textContent = defaultBtnLabel;
         }
+    }
+
+    // إرسال فورم التلميذ الواحد السريع
+    document.getElementById('singleStudentForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const nameInput = document.getElementById('singleStudentName');
+        const fullName = nameInput.value.trim();
+        const classLevel = document.getElementById('singleStudentClass').value;
+        if (!fullName) return;
+        await generateStudentsBatch([fullName], classLevel, document.getElementById('btnSingleGen'), '+ توليد');
+        nameInput.value = '';
+    });
+
+    // إرسال فورم التوليد الجماعي
+    document.getElementById('bulkStudentForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const namesArea = document.getElementById('bulkStudentNames');
+        const names = namesArea.value.split('\n').map(s => s.trim()).filter(Boolean);
+        const classLevel = document.getElementById('bulkStudentClass').value;
+        if (!names.length) return;
+        await generateStudentsBatch(names, classLevel, document.getElementById('btnBulkGen'), '⚡ توليد للجميع');
+        namesArea.value = '';
     });
 
     document.getElementById('tabLogin').addEventListener('click', () => {
@@ -705,7 +775,6 @@
         const teachers = allUsersData.filter(u => u.role === 'teacher');
         const students = allUsersData.filter(u => u.role === 'student');
 
-        // إشعار المعلمات بانتظار الموافقة
         const pendingTeachers = teachers.filter(u => u.status === 'pending');
         const notifDot = document.getElementById('pendingNotifDot');
         const pendingMenuBadge = document.getElementById('pendingMenuBadge');
@@ -743,7 +812,7 @@
             `).join('');
         }
 
-        // 2. تقسيم التلاميذ تلقائياً إلى خانات مستقلة حسب الاختصاص (كهرباء لحال، تمريض لحال...)
+        // 2. تقسيم التلاميذ تلقائياً إلى خانات مستقلة حسب الاختصاص
         const searchQ = (document.getElementById('searchStudentInput').value || '').trim().toLowerCase();
         const classQ = document.getElementById('filterStudentClass').value;
 
@@ -762,7 +831,6 @@
             return;
         }
 
-        // تجميع التلاميذ في كائن حسب الاختصاص
         const groupsMap = {};
         filteredStudents.forEach(st => {
             const key = (st.class_level && st.class_level !== 'none') ? st.class_level : 'unassigned';
@@ -770,7 +838,6 @@
             groupsMap[key].push(st);
         });
 
-        // ترتيب الخانات: الاختصاصات أولاً بالترتيب ثم "غير محدد الاختصاص" بالآخر
         const orderedKeys = Object.keys(groupsMap).sort((a, b) => {
             if (a === 'unassigned') return 1;
             if (b === 'unassigned') return -1;
@@ -780,7 +847,7 @@
         groupedContainer.innerHTML = orderedKeys.map((key, gIdx) => {
             const groupStudents = groupsMap[key];
             const isUnassigned = key === 'unassigned';
-            const groupLabel = isUnassigned ? '📌 غير محدد الاختصاص' : `⚡ اختصاص / صف: ${key}`;
+            const groupLabel = isUnassigned ? '📌 غير محدد الاختصاص' : `⚡ ${key}`;
             const bodyId = `specGroupBody_${gIdx}`;
 
             const rowsHtml = groupStudents.map((u, idx) => {
@@ -802,9 +869,9 @@
             return `<div class="specialty-group-card ${isUnassigned ? 'unassigned' : ''}">
                 <div class="specialty-group-head" onclick="toggleAccordion('${bodyId}')">
                     <span class="specialty-title">${groupLabel}</span>
-                    <div style="display:flex; align-items:center; gap:0.4rem;">
+                    <div style="display:flex; align-items:center; gap:0.35rem;">
                         <span class="specialty-count">${groupStudents.length} تلميذ</span>
-                        <span style="font-size:0.75rem; color:var(--muted);">▾</span>
+                        <span style="font-size:0.72rem; color:var(--muted);">▾</span>
                     </div>
                 </div>
                 <div class="specialty-group-body" id="${bodyId}">
@@ -923,7 +990,7 @@
                         <span class="tag tag-gray">${task.class_level}</span>
                         <span class="tag tag-teacher">👩‍🏫 ${task.teacher_name}</span>
                     </div>
-                    <span style="font-size:0.7rem; font-weight:700; color:var(--muted);">📅 ${task.due_date}</span>
+                    <span style="font-size:0.68rem; font-weight:700; color:var(--muted);">📅 ${task.due_date}</span>
                 </div>
                 <div class="task-subject">${task.subject_name}</div>
                 <div class="task-body">${task.description}</div>
@@ -945,4 +1012,3 @@
 </script>
 </body>
 </html>
-

@@ -83,7 +83,7 @@
         /* Staff Messaging Stream Layout */
         .wa-chat-shell {
             display: grid;
-            grid-template-columns: 290px 1fr;
+            grid-template-columns: 280px 1fr;
             background: #fff;
             border-radius: 12px;
             overflow: hidden;
@@ -128,20 +128,15 @@
         .wa-chat-meta { flex: 1; min-width: 0; }
         .wa-chat-top { display: flex; justify-content: space-between; align-items: center; gap: 0.25rem; }
         .wa-chat-name { font-size: 0.78rem; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .wa-chat-time { font-size: 0.63rem; color: var(--muted); font-weight: 700; flex-shrink: 0; }
-        .wa-chat-preview { font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 0.08rem; }
         .wa-unread-pill { background: var(--wa-green); color: #062e29; font-size: 0.63rem; font-weight: 800; padding: 0.02rem 0.42rem; border-radius: 10px; }
 
-        .class-block-box {
-            border-bottom: 1px solid #e2e8f0;
-            background: #fff;
-        }
         .class-group-head {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 0.45rem 0.65rem;
+            padding: 0.48rem 0.65rem;
             background: #f1f5f9;
+            border-bottom: 1px solid #e2e8f0;
             cursor: pointer;
             font-size: 0.76rem;
             font-weight: 800;
@@ -150,29 +145,21 @@
         }
         .class-group-head:hover { background: #e2e8f0; }
         .class-group-head.active-class { background: #dcfce7; color: var(--primary-dark); }
-        .class-subjects-visible-list {
-            padding: 0.25rem 0.5rem 0.35rem 0.5rem;
-            display: flex;
-            flex-direction: column;
-            gap: 0.22rem;
-            background: #fcfcfd;
-        }
         .class-subj-item {
-            padding: 0.34rem 0.55rem;
-            border-radius: 7px;
-            border: 1px solid #e2e8f0;
-            background: #ffffff;
+            padding: 0.38rem 1.05rem 0.38rem 0.65rem;
+            border-bottom: 1px solid #f1f5f9;
+            background: #fcfcfd;
             cursor: pointer;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 0.3rem;
-            transition: all 0.12s ease;
         }
-        .class-subj-item:hover { background: #f0fdf4; border-color: #86efac; }
-        .class-subj-item.active { background: #dcfce7; border-color: var(--wa-teal); }
+        .class-subj-item:hover { background: #f5f6f6; }
+        .class-subj-item.active { background: #e9edef; }
 
         .wa-main-pane {
+            position: relative;
             display: flex;
             flex-direction: column;
             background-color: var(--wa-bg);
@@ -202,7 +189,7 @@
         .wa-messages-area {
             flex: 1;
             overflow-y: auto;
-            padding: 0.7rem 0.75rem;
+            padding: 0.7rem 0.75rem 4.2rem 0.75rem;
             display: flex;
             flex-direction: column;
             gap: 0.55rem;
@@ -229,29 +216,78 @@
             margin-bottom: 0.2rem; display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; flex-wrap: wrap;
         }
 
-        .wa-composer-box {
-            background: #f0f2f5;
-            padding: 0.55rem 0.65rem;
-            border-top: 1px solid #d1d7db;
+        /* Compact Floating + Button & Mini Composer Popover */
+        .fab-compose-btn {
+            position: absolute;
+            bottom: 14px;
+            left: 14px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            background: var(--wa-teal);
+            color: #fff;
+            font-size: 1.35rem;
+            font-weight: 800;
+            line-height: 1;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(7, 94, 84, 0.35);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 25;
+            transition: transform 0.14s ease, background 0.14s ease;
         }
-        .wa-composer-top {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0.35rem;
-            margin-bottom: 0.4rem;
+        .fab-compose-btn:hover { background: var(--primary-dark); transform: scale(1.04); }
+        .fab-compose-btn.open { background: var(--danger); transform: rotate(45deg); }
+
+        .mini-compose-popover {
+            position: absolute;
+            bottom: 66px;
+            left: 14px;
+            width: 320px;
+            max-width: calc(100% - 28px);
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 12px 28px rgba(17, 27, 33, 0.24);
+            padding: 0.65rem;
+            z-index: 30;
         }
-        .wa-composer-bottom {
+        .mini-compose-head {
             display: flex;
-            gap: 0.4rem;
-            align-items: flex-end;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.45rem;
+            padding-bottom: 0.3rem;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--primary-dark);
         }
-        .wa-send-btn {
-            width: 44px; height: 42px; border-radius: 50%; border: none;
-            background: var(--wa-teal); color: #fff; font-size: 1rem; font-weight: 800;
-            cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+        .mini-compose-close {
+            background: #f1f5f9;
+            color: var(--text);
+            border: none;
+            border-radius: 6px;
+            width: 22px;
+            height: 22px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            cursor: pointer;
         }
-        .wa-send-btn:hover { background: var(--primary-dark); }
+        .mini-compose-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.32rem;
+            margin-bottom: 0.35rem;
+        }
+        .mini-compose-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.35rem;
+            margin-top: 0.4rem;
+        }
 
         @media (max-width: 720px) {
             .wa-chat-shell { grid-template-columns: 1fr; min-height: auto; max-height: none; }
@@ -260,7 +296,6 @@
             .wa-chat-shell.mobile-room-open .wa-sidebar { display: none; }
             .wa-chat-shell:not(.mobile-room-open) .wa-main-pane { display: none; }
             .wa-back-mobile { display: inline-flex; align-items: center; }
-            .wa-composer-top { grid-template-columns: 1fr 1fr; }
             .wa-bubble { max-width: 95%; }
         }
 
@@ -283,12 +318,12 @@
             margin-top: 0.28rem;
         }
         .subj-quick-chip {
-            background: #fff;
+            background: #f8fafc;
             color: var(--text);
             border: 1px solid #cbd5e1;
             border-radius: 14px;
-            padding: 0.08rem 0.48rem;
-            font-size: 0.67rem;
+            padding: 0.06rem 0.45rem;
+            font-size: 0.65rem;
             font-weight: 700;
             cursor: pointer;
         }
@@ -358,32 +393,32 @@
 
         .filters-compact { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-bottom: 0.65rem; }
         input, select, textarea {
-            width: 100%; height: 36px; padding: 0.25rem 0.6rem;
+            width: 100%; height: 34px; padding: 0.2rem 0.55rem;
             border: 1px solid #cbd5e1; border-radius: 8px;
-            font-size: 0.78rem; background: #fff; color: var(--text); outline: none;
+            font-size: 0.76rem; background: #fff; color: var(--text); outline: none;
         }
-        textarea { height: auto; min-height: 54px; padding: 0.42rem 0.6rem; resize: vertical; }
+        textarea { height: auto; min-height: 48px; padding: 0.36rem 0.55rem; resize: vertical; }
         input:focus, select:focus, textarea:focus { border-color: var(--wa-teal); }
 
         .input-row { display: flex; gap: 0.25rem; align-items: center; }
-        .btn-mini { background: #e2e8f0; color: var(--text); border: none; border-radius: 8px; padding: 0 0.5rem; font-weight: 700; font-size: 0.72rem; cursor: pointer; white-space: nowrap; height: 36px; }
+        .btn-mini { background: #e2e8f0; color: var(--text); border: none; border-radius: 8px; padding: 0 0.5rem; font-weight: 700; font-size: 0.72rem; cursor: pointer; white-space: nowrap; height: 34px; }
 
         .file-picker-box {
             display: flex; align-items: center; justify-content: space-between;
-            gap: 0.4rem; height: 36px; padding: 0.2rem 0.55rem;
+            gap: 0.35rem; height: 34px; padding: 0.15rem 0.45rem;
             border: 1px dashed #94a3b8; border-radius: 8px; background: #fff;
             cursor: pointer;
         }
         .file-picker-box.has-file { background: #e7f8ee; border-color: var(--wa-teal); border-style: solid; }
-        .file-picker-label { font-size: 0.72rem; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .file-picker-tag { background: var(--wa-teal); color: #fff; font-size: 0.66rem; font-weight: 700; padding: 0.1rem 0.45rem; border-radius: 6px; flex-shrink: 0; }
+        .file-picker-label { font-size: 0.69rem; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .file-picker-tag { background: var(--wa-teal); color: #fff; font-size: 0.64rem; font-weight: 700; padding: 0.08rem 0.38rem; border-radius: 6px; flex-shrink: 0; }
         .hidden-file-input { display: none; }
 
         .quick-gen-bar { display: grid; grid-template-columns: 82px 1.3fr 1fr auto; gap: 0.35rem; align-items: center; }
         @media (max-width: 520px) { .quick-gen-bar { grid-template-columns: 85px 1fr; } }
         .btn-gen-sm {
-            height: 36px; padding: 0 0.85rem; border: none; border-radius: 8px;
-            background: var(--wa-teal); color: #fff; font-size: 0.78rem; font-weight: 700;
+            height: 34px; padding: 0 0.8rem; border: none; border-radius: 8px;
+            background: var(--wa-teal); color: #fff; font-size: 0.75rem; font-weight: 700;
             cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem;
         }
         .btn-gen-sm:hover { background: var(--primary-dark); }
@@ -694,7 +729,7 @@
             <aside class="wa-sidebar">
                 <div class="wa-sidebar-head">
                     <div class="wa-sidebar-title">
-                        <span>📚 الصفوف والمواد</span>
+                        <span>📚 الصفوف</span>
                         <span class="stats-pill" id="waTotalMsgBadge">0</span>
                     </div>
                     <input type="text" id="waChatSearchInput" placeholder="بحث في الصفوف أو المواد...">
@@ -712,7 +747,7 @@
                         </div>
                     </div>
                     <div style="display:flex; gap:0.3rem; align-items:center; flex-wrap:wrap;">
-                        <select id="waFilterType" style="width:auto; height:30px; font-size:0.71rem; padding:0 0.4rem;">
+                        <select id="waFilterType" style="width:auto; height:28px; font-size:0.7rem; padding:0 0.4rem;">
                             <option value="all">كل التصنيفات</option>
                         </select>
                         <button type="button" class="btn-reuse-last" onclick="fillComposerFromLastTask()">♻️ نسخ آخر منشور</button>
@@ -721,27 +756,40 @@
 
                 <div class="wa-messages-area" id="waMessagesList"></div>
 
-                <form id="waComposerForm" class="wa-composer-box" enctype="multipart/form-data">
-                    <div class="wa-composer-top">
-                        <select name="class_level" id="waComposerClass" required></select>
-                        <select name="task_type" id="waComposerType" required></select>
-                        <input type="text" name="subject_name" id="waComposerSubject" list="commonSubjectsDatalist" placeholder="المادة (إعلان، محاسبة، تسويق...)" required>
+                <!-- Compact Floating + Button -->
+                <button type="button" class="fab-compose-btn" id="fabComposeBtn" title="إضافة منشور جديد" onclick="toggleMiniComposer()">+</button>
+
+                <!-- Mini Popover Composer -->
+                <div class="mini-compose-popover hidden" id="miniComposePopover">
+                    <div class="mini-compose-head">
+                        <span>➕ إضافة منشور / مادة جديدة</span>
+                        <button type="button" class="mini-compose-close" onclick="closeMiniComposer()">✕</button>
                     </div>
-                    <div class="wa-composer-top" style="margin-bottom:0.35rem;">
-                        <input type="date" name="due_date" id="waComposerDate" title="تاريخ التسليم" required>
-                        <label class="file-picker-box" id="waFileBox" for="waFileInput">
-                            <span class="file-picker-label" id="waFileLabel">مرفق اختياري</span>
-                            <span class="file-picker-tag">📎</span>
-                        </label>
-                        <input type="file" name="task_file" id="waFileInput" class="hidden-file-input">
-                        <input type="url" name="attachment_url" id="waComposerUrl" dir="ltr" placeholder="رابط خارجي (اختياري)">
-                    </div>
-                    <div class="suggested-subjects-row" id="waSuggestedChips" style="margin-bottom:0.35rem;"></div>
-                    <div class="wa-composer-bottom">
-                        <textarea name="description" id="waComposerDesc" rows="2" placeholder="اكتب تفاصيل الدرس أو الواجب أو الامتحان هنا..." required></textarea>
-                        <button type="submit" class="wa-send-btn" id="waSendBtn" title="إرسال">➤</button>
-                    </div>
-                </form>
+                    <form id="waComposerForm" enctype="multipart/form-data">
+                        <div class="mini-compose-grid">
+                            <select name="class_level" id="waComposerClass" required></select>
+                            <select name="task_type" id="waComposerType" required></select>
+                        </div>
+                        <div class="mini-compose-grid">
+                            <input type="text" name="subject_name" id="waComposerSubject" list="commonSubjectsDatalist" placeholder="المادة (إعلان، محاسبة...)" required>
+                            <input type="date" name="due_date" id="waComposerDate" title="تاريخ التسليم" required>
+                        </div>
+                        <div class="suggested-subjects-row" id="waSuggestedChips" style="margin-bottom:0.35rem;"></div>
+                        <textarea name="description" id="waComposerDesc" rows="2" placeholder="اكتب تفاصيل الدرس أو الواجب..." required></textarea>
+                        <div class="mini-compose-grid" style="margin-top:0.35rem; margin-bottom:0;">
+                            <label class="file-picker-box" id="waFileBox" for="waFileInput">
+                                <span class="file-picker-label" id="waFileLabel">مرفق</span>
+                                <span class="file-picker-tag">📎</span>
+                            </label>
+                            <input type="file" name="task_file" id="waFileInput" class="hidden-file-input">
+                            <input type="url" name="attachment_url" id="waComposerUrl" dir="ltr" placeholder="رابط (اختياري)">
+                        </div>
+                        <div class="mini-compose-actions">
+                            <button type="button" class="btn-mini" onclick="closeMiniComposer()">إلغاء</button>
+                            <button type="submit" class="btn-gen-sm" id="waSendBtn">إرسال ➤</button>
+                        </div>
+                    </form>
+                </div>
             </section>
         </div>
 
@@ -956,7 +1004,21 @@
     let openViewersTaskIds = {};
     let selectedStudentCategory = 'all';
     let selectedWaRoom = 'all';
+    let expandedStaffClasses = {};
     let studentPollTimer = null;
+
+    window.toggleMiniComposer = function() {
+        const pop = document.getElementById('miniComposePopover');
+        const btn = document.getElementById('fabComposeBtn');
+        const willOpen = pop.classList.contains('hidden');
+        pop.classList.toggle('hidden', !willOpen);
+        btn.classList.toggle('open', willOpen);
+    };
+
+    window.closeMiniComposer = function() {
+        document.getElementById('miniComposePopover').classList.add('hidden');
+        document.getElementById('fabComposeBtn').classList.remove('open');
+    };
 
     function getStudentStorageKey(prefix) {
         const uid = currentUser ? (currentUser.id || currentUser.username || 'guest') : 'guest';
@@ -1057,7 +1119,7 @@
     window.applySuggestedSubject = function(subjName) {
         const pubInp = document.getElementById('publishSubjectInput');
         const waInp = document.getElementById('waComposerSubject');
-        if (waInp && !document.getElementById('agendaSection').classList.contains('hidden')) {
+        if (waInp && !document.getElementById('miniComposePopover').classList.contains('hidden')) {
             waInp.value = subjName;
             waInp.focus();
         } else if (pubInp) {
@@ -1091,11 +1153,24 @@
     window.fillComposerFromLastTask = function() {
         const src = getSourceTaskForReuse();
         if (!src) { alert('لا يوجد منشور سابق لنسخه حالياً.'); return; }
+        document.getElementById('miniComposePopover').classList.remove('hidden');
+        document.getElementById('fabComposeBtn').classList.add('open');
         if (src.class_level) document.getElementById('waComposerClass').value = src.class_level;
         if (src.task_type) document.getElementById('waComposerType').value = src.task_type;
         document.getElementById('waComposerSubject').value = src.subject_name || '';
         document.getElementById('waComposerDesc').value = src.description || '';
         if (src.attachment_url) document.getElementById('waComposerUrl').value = src.attachment_url;
+    };
+
+    window.toggleStaffClassExpand = function(className) {
+        expandedStaffClasses[className] = !expandedStaffClasses[className];
+        selectedWaRoom = `class:${className}`;
+        const waClassSel = document.getElementById('waComposerClass');
+        if (waClassSel && Array.from(waClassSel.options).some(o => o.value === className)) {
+            waClassSel.value = className;
+        }
+        document.getElementById('staffWhatsAppShell').classList.add('mobile-room-open');
+        renderWhatsAppChat();
     };
 
     window.selectWaRoom = function(roomKey) {
@@ -1185,7 +1260,7 @@
                 <div class="wa-avatar" style="width:32px; height:32px; font-size:0.72rem;">الكل</div>
                 <div class="wa-chat-meta">
                     <div class="wa-chat-top">
-                        <span class="wa-chat-name">${isTeacher ? 'منشوراتي' : 'كل الصفوف والمواد'}</span>
+                        <span class="wa-chat-name">${isTeacher ? 'منشوراتي' : 'كل الصفوف'}</span>
                         <span class="wa-unread-pill">${visibleTasks.length}</span>
                     </div>
                 </div>
@@ -1202,23 +1277,27 @@
         });
 
         const classesHtml = classEntries.map(entry => {
+            const isExpanded = !!expandedStaffClasses[entry.className] || selectedWaRoom === `class:${entry.className}` || Object.values(entry.subjects).some(s => s.roomKey === selectedWaRoom);
             const isClassSelected = selectedWaRoom === `class:${entry.className}`;
             const subjectsArr = Object.values(entry.subjects);
 
             const subItemsHtml = subjectsArr.length ? subjectsArr.map(subj => {
                 const isSubjActive = selectedWaRoom === subj.roomKey;
                 return `<div class="class-subj-item ${isSubjActive ? 'active' : ''}" onclick="event.stopPropagation(); selectWaRoom('${subj.roomKey.replace(/'/g, "\\'")}')">
-                    <span style="font-size:0.74rem; font-weight:800; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">• ${subj.name}</span>
+                    <span style="font-size:0.73rem; font-weight:800; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">• ${subj.name}</span>
                     <span class="wa-unread-pill">${subj.tasks.length}</span>
                 </div>`;
-            }).join('') : `<div style="padding:0.2rem 0.55rem 0.3rem; font-size:0.67rem; color:var(--muted);">لا توجد مواد بعد</div>`;
+            }).join('') : `<div style="padding:0.35rem 1.05rem; font-size:0.68rem; color:var(--muted); background:#fcfcfd; border-bottom:1px solid #f1f5f9;">لا توجد مواد بعد</div>`;
 
-            return `<div class="class-block-box">
-                <div class="class-group-head ${isClassSelected ? 'active-class' : ''}" onclick="selectWaRoom('class:${entry.className.replace(/'/g, "\\'")}')">
+            return `<div>
+                <div class="class-group-head ${isClassSelected ? 'active-class' : ''}" onclick="toggleStaffClassExpand('${entry.className.replace(/'/g, "\\'")}')">
                     <span>🎓 ${entry.className}</span>
-                    <span class="badge-count">${entry.total}</span>
+                    <span style="display:flex; align-items:center; gap:0.3rem;">
+                        <span class="badge-count">${entry.total}</span>
+                        <span style="font-size:0.68rem; color:var(--muted);">${isExpanded ? '▾' : '▸'}</span>
+                    </span>
                 </div>
-                <div class="class-subjects-visible-list">${subItemsHtml}</div>
+                <div class="${isExpanded ? '' : 'hidden'}">${subItemsHtml}</div>
             </div>`;
         }).join('');
 
@@ -1226,7 +1305,7 @@
 
         let activeTitle = 'كل المنشورات';
         if (selectedWaRoom === 'all') {
-            activeTitle = isTeacher ? 'منشوراتي' : 'كل الصفوف والمواد';
+            activeTitle = isTeacher ? 'منشوراتي' : 'كل الصفوف';
         } else if (selectedWaRoom.startsWith('class:')) {
             activeTitle = selectedWaRoom.slice(6).trim();
         } else {
@@ -1244,13 +1323,11 @@
             return matchRoom && matchType && matchSearch;
         });
 
-        document.getElementById('waActiveRoomSub').textContent = isTeacher && selectedWaRoom === 'all' && !roomMessages.length
-            ? 'اختر الصف واكتب المادة (مثل فرنسي أو إعلان أو محاسبة) وأرسل أول منشور ليظهر هنا'
-            : `${roomMessages.length} منشور`;
+        document.getElementById('waActiveRoomSub').textContent = `${roomMessages.length} منشور`;
         const msgBox = document.getElementById('waMessagesList');
 
         if (!roomMessages.length) {
-            msgBox.innerHTML = `<div class="empty-state" style="background:rgba(255,255,255,0.8); border-radius:10px;">${isTeacher ? 'لا توجد منشورات هنا بعد. اختر الصف وحدد المادة وأرسل منشورك ليُضاف إلى قائمتك.' : 'لا توجد منشورات في هذا القسم حالياً'}</div>`;
+            msgBox.innerHTML = `<div class="empty-state" style="background:rgba(255,255,255,0.8); border-radius:10px;">لا توجد منشورات هنا بعد. اضغط على زر (+) لإضافة منشور أو مادة جديدة.</div>`;
             return;
         }
 
@@ -1318,7 +1395,7 @@
             waFileLabel.textContent = waFileInput.files[0].name;
             waFileBox.classList.add('has-file');
         } else {
-            waFileLabel.textContent = 'مرفق اختياري';
+            waFileLabel.textContent = 'مرفق';
             waFileBox.classList.remove('has-file');
         }
     });
@@ -1336,15 +1413,11 @@
             const data = await res.json();
             if (data.status === 'success') {
                 unlockTeacherRoom(chosenClass, chosenSubject);
-                const keepClass = document.getElementById('waComposerClass').value;
-                const keepType = document.getElementById('waComposerType').value;
-                const keepSubj = document.getElementById('waComposerSubject').value;
+                expandedStaffClasses[chosenClass] = true;
                 e.target.reset();
-                document.getElementById('waComposerClass').value = keepClass;
-                document.getElementById('waComposerType').value = keepType;
-                document.getElementById('waComposerSubject').value = keepSubj;
-                waFileLabel.textContent = 'مرفق اختياري';
+                waFileLabel.textContent = 'مرفق';
                 waFileBox.classList.remove('has-file');
+                closeMiniComposer();
                 await loadDynamicFilters();
                 await loadTasks(true);
             } else {
@@ -1353,7 +1426,7 @@
         } catch (err) {
             alert("حدث خطأ أثناء الإرسال.");
         } finally {
-            btn.disabled = false; btn.textContent = "➤";
+            btn.disabled = false; btn.textContent = "إرسال ➤";
         }
     });
 
@@ -1510,6 +1583,11 @@
         if (!burgerDropdown.contains(e.target) && e.target !== btnBurger) {
             burgerDropdown.classList.add('hidden');
             btnBurger.classList.remove('open');
+        }
+        const pop = document.getElementById('miniComposePopover');
+        const fab = document.getElementById('fabComposeBtn');
+        if (pop && fab && !pop.classList.contains('hidden') && !pop.contains(e.target) && !fab.contains(e.target)) {
+            closeMiniComposer();
         }
     });
 
@@ -1736,6 +1814,7 @@
             staffWaShell.classList.remove('hidden');
             staffWaShell.classList.remove('mobile-room-open');
             studentAgendaCard.classList.add('hidden');
+            closeMiniComposer();
 
             if (currentUser.role === 'admin') {
                 adminOnlyMenuItems.classList.remove('hidden');
@@ -2094,6 +2173,7 @@
             const data = await res.json(); alert(data.message);
             if (data.status === 'success') {
                 unlockTeacherRoom(chosenClass, chosenSubject);
+                expandedStaffClasses[chosenClass] = true;
                 e.target.reset();
                 taskFileLabel.textContent = 'اختياري';
                 taskFileBox.classList.remove('has-file');

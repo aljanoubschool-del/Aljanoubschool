@@ -236,7 +236,6 @@
             box-shadow: 0 1px 2px rgba(11, 20, 26, 0.13);
             border: 1px solid rgba(0,0,0,0.05);
             position: relative;
-            cursor: pointer;
             transition: background 0.15s ease;
         }
         .wa-bubble.own-msg {
@@ -1055,6 +1054,8 @@
     let selectedWaRoom = 'all';
     let expandedStaffClasses = {};
     let studentPollTimer = null;
+    let autoSeenObserver = null;
+    let pendingSeenTimers = {};
 
     window.toggleMiniComposer = function() {
         const pop = document.getElementById('miniComposePopover');
@@ -1138,6 +1139,71 @@
         if (target) {
             target.is_unread = 0;
         }
+    }
+
+    function clearUnreadBadgeDomOnly(taskId) {
+        setTaskReadLocally(taskId);
+        const bubble = document.querySelector(`.wa-bubble[data-task-id="${taskId}"]`);
+        if (bubble) {
+            bubble.classList.remove('is-unread-bubble');
+            const badge = bubble.querySelector('.tag-new-alert');
+            if (badge) badge.remove();
+        }
+        if (currentUser && currentUser.role === 'student') {
+            renderStudentCategoriesBar();
+        } else if (currentUser && (currentUser.role === 'admin' || currentUser.role === 'teacher')) {
+            const visibleTasks = currentUser.role === 'teacher'
+                ? tasksData.filter(t => t.teacher_name === currentUser.full_name)
+                : tasksData;
+            const unreadCount = visibleTasks.filter(t => isTaskUnread(t)).length;
+            document.getElementById('waTotalMsgBadge').textContent = unreadCount > 0
+                ? `${visibleTasks.length} (${unreadCount} جديد)`
+                : `${visibleTasks.length} منشور`;
+        }
+    }
+
+    function setupAutoSeenOnViewport(containerEl) {
+        if (autoSeenObserver) {
+            autoSeenObserver.disconnect();
+            autoSeenObserver = null;
+        }
+        Object.keys(pendingSeenTimers).forEach(k => clearTimeout(pendingSeenTimers[k]));
+        pendingSeenTimers = {};
+
+        if (!currentUser || !containerEl) return;
+
+        autoSeenObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                const taskId = entry.target.dataset.taskId;
+                if (!taskId) return;
+
+                if (entry.isIntersecting && entry.intersectionRatio >= 0.45) {
+                    if (!pendingSeenTimers[taskId]) {
+                        pendingSeenTimers[taskId] = setTimeout(async () => {
+                            delete pendingSeenTimers[taskId];
+                            const target = tasksData.find(t => String(t.id) === String(taskId));
+                            if (target && isTaskUnread(target)) {
+                                clearUnreadBadgeDomOnly(taskId);
+                                await recordUserView(taskId);
+                            }
+                            if (autoSeenObserver) autoSeenObserver.unobserve(entry.target);
+                        }, 350);
+                    }
+                } else {
+                    if (pendingSeenTimers[taskId]) {
+                        clearTimeout(pendingSeenTimers[taskId]);
+                        delete pendingSeenTimers[taskId];
+                    }
+                }
+            });
+        }, {
+            root: containerEl,
+            threshold: [0.45]
+        });
+
+        containerEl.querySelectorAll('.wa-bubble[data-unread="1"]').forEach(el => {
+            autoSeenObserver.observe(el);
+        });
     }
 
     function syncStudentSubjectsAndNotifications(tasks) {
@@ -1253,15 +1319,6 @@
         if (roomKey.startsWith('class:')) return false;
         return getTaskRoomKey(task) === roomKey;
     }
-
-    window.markStaffBubbleRead = async function(taskId) {
-        if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) return;
-        const target = tasksData.find(t => String(t.id) === String(taskId));
-        if (!target || !isTaskUnread(target)) return;
-        setTaskReadLocally(taskId);
-        renderWhatsAppChat();
-        await recordUserView(taskId);
-    };
 
     function renderWhatsAppChat() {
         if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) return;
@@ -1416,7 +1473,7 @@
                 </div>
             ` : '';
 
-            return `<div class="wa-bubble ${isOwn ? 'own-msg' : ''} ${isExam ? 'is-exam' : ''} ${isUnread ? 'is-unread-bubble' : ''}" onclick="markStaffBubbleRead(${task.id})">
+            return `<div class="wa-bubble ${isOwn ? 'own-msg' : ''} ${isExam ? 'is-exam' : ''} ${isUnread ? 'is-unread-bubble' : ''}" data-task-id="${task.id}" data-unread="${isUnread ? '1' : '0'}">
                 <div class="wa-bubble-sender">
                     <span>${isAdmin ? `📚 ${task.subject_name}` : `👩‍🏫 ${task.teacher_name}`}</span>
                     <div class="tags">
@@ -1427,12 +1484,12 @@
                 </div>
                 <div class="task-subject">${task.task_type} • ${task.subject_name} • <span style="font-size:0.7rem; color:var(--muted);">📅 ${task.due_date}</span></div>
                 <div class="task-body">${task.description}</div>
-                ${task.file_path ? (hasImg ? `<a href="${task.file_path}" target="_blank" onclick="event.stopPropagation(); markStaffBubbleRead(${task.id})"><img src="${task.file_path}" class="task-img"></a>` : `<a href="${task.file_path}" target="_blank" class="btn-xs btn-file" onclick="event.stopPropagation(); markStaffBubbleRead(${task.id})">📄 ${task.file_name || 'تحميل المرفق'}</a>`) : ''}
-                ${task.attachment_url ? `<a href="${task.attachment_url}" target="_blank" class="btn-xs btn-file" onclick="event.stopPropagation(); markStaffBubbleRead(${task.id})">🔗 فتح الرابط</a>` : ''}
+                ${task.file_path ? (hasImg ? `<a href="${task.file_path}" target="_blank"><img src="${task.file_path}" class="task-img"></a>` : `<a href="${task.file_path}" target="_blank" class="btn-xs btn-file">📄 ${task.file_name || 'تحميل المرفق'}</a>`) : ''}
+                ${task.attachment_url ? `<a href="${task.attachment_url}" target="_blank" class="btn-xs btn-file">🔗 فتح الرابط</a>` : ''}
                 <div class="task-footer">
                     <span>🕒 ${sentTime}</span>
-                    <div class="task-btns" onclick="event.stopPropagation()">
-                        <button type="button" class="btn-xs btn-views" onclick="markStaffBubbleRead(${task.id}); toggleTaskViewers(${task.id})">👁️ (${viewsCount})</button>
+                    <div class="task-btns">
+                        <button type="button" class="btn-xs btn-views" onclick="toggleTaskViewers(${task.id})">👁️ (${viewsCount})</button>
                         <a href="https://wa.me/?text=${waText}" target="_blank" class="btn-xs btn-wa">📲</a>
                         <button type="button" class="btn-xs btn-del" onclick="deleteTask(${task.id})">حذف</button>
                     </div>
@@ -1442,6 +1499,7 @@
         }).join('');
 
         msgBox.scrollTop = msgBox.scrollHeight;
+        setupAutoSeenOnViewport(msgBox);
     }
 
     document.getElementById('waChatSearchInput').addEventListener('input', renderWhatsAppChat);
@@ -1496,23 +1554,14 @@
         renderTasks();
     };
 
-    window.markTaskReadForStudent = async function(taskId) {
-        if (!currentUser || currentUser.role !== 'student') return;
-        const target = tasksData.find(t => String(t.id) === String(taskId));
-        if (!target || !isTaskUnread(target)) return;
-        setTaskReadLocally(taskId);
-        renderStudentCategoriesBar();
-        renderTasks();
-        await recordUserView(taskId);
-    };
-
     window.markAllStudentTasksRead = async function() {
         if (!currentUser || currentUser.role !== 'student') return;
         const classTasks = tasksData.filter(t => t.class_level === currentUser.class_level);
         const unread = classTasks.filter(t => isTaskUnread(t));
-        classTasks.forEach(t => { t.is_unread = 0; });
-        renderStudentCategoriesBar();
-        renderTasks();
+        classTasks.forEach(t => {
+            t.is_unread = 0;
+            clearUnreadBadgeDomOnly(t.id);
+        });
         for (const t of unread) {
             await recordUserView(t.id);
         }
@@ -2361,7 +2410,7 @@
             const sentTime = task.created_at ? task.created_at.slice(0, 16) : '';
             const waText = encodeURIComponent(`📚 *معهد الجنوب - ${task.task_type}*\n🎓 الاختصاص: ${task.class_level}\n📖 المادة: ${task.subject_name}\n📅 الموعد: ${task.due_date}\n📝 ${task.description}`);
 
-            return `<div class="wa-bubble ${isExam ? 'is-exam' : ''} ${isDone ? 'completed-bubble' : ''} ${isUnread ? 'is-unread-bubble' : ''}" onclick="markTaskReadForStudent(${task.id})">
+            return `<div class="wa-bubble ${isExam ? 'is-exam' : ''} ${isDone ? 'completed-bubble' : ''} ${isUnread ? 'is-unread-bubble' : ''}" data-task-id="${task.id}" data-unread="${isUnread ? '1' : '0'}">
                 <div class="wa-bubble-sender">
                     <span>👩‍🏫 ${task.teacher_name}</span>
                     <div class="tags">
@@ -2372,12 +2421,12 @@
                 </div>
                 <div class="task-subject">${task.task_type} • ${task.subject_name} • <span style="font-size:0.7rem; color:var(--muted);">📅 ${task.due_date}</span></div>
                 <div class="task-body">${task.description}</div>
-                ${task.file_path ? (hasImg ? `<a href="${task.file_path}" target="_blank" onclick="event.stopPropagation(); markTaskReadForStudent(${task.id})"><img src="${task.file_path}" class="task-img"></a>` : `<a href="${task.file_path}" target="_blank" class="btn-xs btn-file" onclick="event.stopPropagation(); markTaskReadForStudent(${task.id})">📄 ${task.file_name || 'تحميل المرفق'}</a>`) : ''}
-                ${task.attachment_url ? `<a href="${task.attachment_url}" target="_blank" class="btn-xs btn-file" onclick="event.stopPropagation(); markTaskReadForStudent(${task.id})">🔗 فتح الرابط</a>` : ''}
+                ${task.file_path ? (hasImg ? `<a href="${task.file_path}" target="_blank"><img src="${task.file_path}" class="task-img"></a>` : `<a href="${task.file_path}" target="_blank" class="btn-xs btn-file">📄 ${task.file_name || 'تحميل المرفق'}</a>`) : ''}
+                ${task.attachment_url ? `<a href="${task.attachment_url}" target="_blank" class="btn-xs btn-file">🔗 فتح الرابط</a>` : ''}
                 <div class="task-footer">
                     <span>🕒 نُشر: ${sentTime}</span>
-                    <div class="task-btns" onclick="event.stopPropagation()">
-                        <button class="btn-xs btn-done ${isDone ? 'is-done' : ''}" onclick="markTaskReadForStudent(${task.id}); toggleComplete(${task.id})">${isDone ? '✔️ منجز' : '⬜ إنجاز'}</button>
+                    <div class="task-btns">
+                        <button class="btn-xs btn-done ${isDone ? 'is-done' : ''}" onclick="toggleComplete(${task.id})">${isDone ? '✔️ منجز' : '⬜ إنجاز'}</button>
                         <a href="https://wa.me/?text=${waText}" target="_blank" class="btn-xs btn-wa">📲 مشاركة</a>
                     </div>
                 </div>
@@ -2385,6 +2434,7 @@
         }).join('');
 
         list.scrollTop = list.scrollHeight;
+        setupAutoSeenOnViewport(list);
     }
 
     checkSession();

@@ -7,48 +7,50 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
         :root {
-            --primary: #0f172a; --accent: #2563eb; --accent-dark: #1d4ed8;
+            --primary: #1e293b; --accent: #2563eb; --accent-dark: #1d4ed8;
             --accent-soft: #eff6ff; --accent-border: #bfdbfe;
-            --bg: #f1f5f9; --card: #ffffff; --border: #e2e8f0;
+            --bg: #e2e8f0; --card: #ffffff; --border: #e2e8f0;
             --text: #1e293b; --muted: #64748b; --success: #10b981;
             --danger: #ef4444; --warning: #f59e0b;
-            --paper: #fffdf8; --ruled: #e7eef8; --margin-line: #fca5a5;
-            --ribbon-from: #ef4444; --ribbon-to: #b91c1c;
+            --cover-bg: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+            --paper: #fffdf7; --ruled: #e6ecf5; --margin-line: #f87171;
         }
 
-        /* طابع الشباب */
+        /* طابع شبابي */
         body.theme-boys {
-            --primary: #0f294a; --accent: #0284c7; --accent-dark: #0369a1;
+            --primary: #0f2942; --accent: #0284c7; --accent-dark: #0369a1;
             --accent-soft: #e0f2fe; --accent-border: #bae6fd;
-            --bg: #eaf2f8; --paper: #f8fbff; --ruled: #dceaf7; --margin-line: #7dd3fc;
-            --ribbon-from: #0284c7; --ribbon-to: #0369a1;
+            --bg: #dbe7f3;
+            --cover-bg: linear-gradient(145deg, #173a5e 0%, #0b1e33 100%);
+            --paper: #f8fbff; --ruled: #d9e8f5; --margin-line: #38bdf8;
         }
 
-        /* طابع البنات */
+        /* طابع بناتي */
         body.theme-girls {
-            --primary: #4a1535; --accent: #db2777; --accent-dark: #be185d;
+            --primary: #4a1936; --accent: #db2777; --accent-dark: #be185d;
             --accent-soft: #fdf2f8; --accent-border: #fbcfe8;
-            --bg: #fdf4f8; --paper: #fffafc; --ruled: #f9e2ee; --margin-line: #f472b6;
-            --ribbon-from: #ec4899; --ribbon-to: #be185d;
+            --bg: #f6e4ee;
+            --cover-bg: linear-gradient(145deg, #6b214c 0%, #3d0f2b 100%);
+            --paper: #fff9fc; --ruled: #f8dce9; --margin-line: #f472b6;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
         body { background: var(--bg); color: var(--text); font-size: 13px; line-height: 1.45; padding-bottom: 2.5rem; transition: background 0.25s ease; }
 
         /* الشريط العلوي */
-        .topbar { background: var(--primary); color: #fff; padding: 0.55rem 0.9rem; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: background 0.25s ease; }
+        .topbar { background: var(--primary); color: #fff; padding: 0.55rem 0.9rem; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.12); transition: background 0.25s ease; }
         .topbar-inner { max-width: 760px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; position: relative; }
         .brand { display: flex; align-items: center; gap: 0.5rem; }
-        .brand-logo { width: 30px; height: 30px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; font-weight: 800; flex-shrink: 0; transition: background 0.25s ease; }
+        .brand-logo { width: 30px; height: 30px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; font-weight: 800; flex-shrink: 0; }
         .brand-title { font-size: 0.95rem; font-weight: 800; line-height: 1.15; }
-        .brand-sub { font-size: 0.65rem; color: rgba(255,255,255,0.72); }
+        .brand-sub { font-size: 0.65rem; color: rgba(255,255,255,0.75); }
 
         .user-controls { display: flex; align-items: center; gap: 0.45rem; position: relative; }
         .user-badge { background: rgba(255,255,255,0.14); padding: 0.18rem 0.55rem; border-radius: 20px; font-size: 0.7rem; font-weight: 700; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .btn-burger {
             width: 34px; height: 34px; border-radius: 8px;
             background: rgba(255,255,255,0.14); color: #fff;
-            border: 1px solid rgba(255,255,255,0.18);
+            border: 1px solid rgba(255,255,255,0.2);
             font-size: 1.15rem; font-weight: 800; line-height: 1;
             display: flex; align-items: center; justify-content: center;
             cursor: pointer; position: relative;
@@ -56,7 +58,7 @@
         .btn-burger.open { background: var(--accent); border-color: var(--accent); }
         .notif-dot { position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; background: var(--danger); border-radius: 50%; border: 2px solid var(--primary); }
 
-        /* القائمة الجانبية المنسدلة (3 شحطات) */
+        /* القائمة الجانبية المنسدلة */
         .dropdown-menu {
             position: absolute; top: 40px; left: 0; width: 235px;
             background: #fff; border-radius: 12px;
@@ -82,7 +84,6 @@
         .card-title { font-size: 0.88rem; font-weight: 800; color: var(--primary); }
         .stats-pill { font-size: 0.68rem; font-weight: 700; background: #f1f5f9; color: var(--muted); padding: 0.15rem 0.5rem; border-radius: 20px; }
 
-        /* الحقول المدمجة */
         .filters-compact { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-bottom: 0.75rem; }
         .filters-compact.has-teacher-filter .span-full { grid-column: span 2; }
         input, select, textarea {
@@ -94,7 +95,6 @@
         input[type="file"] { padding: 0.22rem 0.45rem; font-size: 0.73rem; }
         input:focus, select:focus, textarea:focus { background: #fff; border-color: var(--accent); }
 
-        /* شريط التوليد السريع مع رقم التلميذ */
         .quick-gen-bar {
             display: grid;
             grid-template-columns: 82px 1.3fr 1fr auto;
@@ -117,7 +117,6 @@
             padding: 0.15rem 0.5rem; border-radius: 6px; font-size: 0.7rem; font-weight: 700; cursor: pointer;
         }
 
-        /* شارة رقم التلميذ */
         .student-num-badge {
             display: inline-block;
             background: var(--accent-soft);
@@ -131,7 +130,6 @@
             border: 1px solid var(--accent-border);
         }
 
-        /* شريط إحصائيات التلاميذ حسب الاختصاص */
         .spec-summary-strip {
             display: flex; gap: 0.35rem; flex-wrap: wrap;
             margin-bottom: 0.65rem; padding-bottom: 0.55rem; border-bottom: 1px dashed #e2e8f0;
@@ -158,39 +156,59 @@
         .btn-success { background: var(--success); color: #fff; }
         .btn-dark { background: var(--primary); color: #fff; }
 
-        /* صفحة تسجيل الدخول بشكل مفكرة */
-        .login-wrap { max-width: 395px; margin: 1.25rem auto; position: relative; }
-        .login-wrap::before {
-            content: "";
-            position: absolute;
-            inset: 7px -5px -7px 5px;
-            background: #e2e8f0;
-            border: 1px solid #cbd5e1;
-            border-radius: 14px;
-            z-index: 0;
-            transform: rotate(-1.1deg);
-        }
-        .notebook-cover {
+        /* مفكرة واقعية ذات غلاف جلدي وحلقات */
+        .login-wrap { max-width: 390px; margin: 1.35rem auto; }
+        .realistic-notebook {
+            background: var(--cover-bg);
+            border-radius: 16px 6px 6px 16px;
+            padding: 0.75rem 0.65rem 0.75rem 1.35rem;
             position: relative;
-            z-index: 1;
-            background: var(--primary);
-            border-radius: 14px;
-            padding: 0.45rem;
-            box-shadow: 0 14px 28px rgba(15, 23, 42, 0.16);
+            box-shadow:
+                0 18px 34px rgba(15, 23, 42, 0.22),
+                inset -3px 0 6px rgba(0, 0, 0, 0.28);
+            border: 1px solid rgba(255, 255, 255, 0.12);
             transition: background 0.25s ease;
         }
-        .notebook-ribbon {
+        /* شريط سمك الأوراق الجانبي */
+        .realistic-notebook::after {
+            content: "";
             position: absolute;
-            top: -4px;
-            left: 22px;
-            width: 14px;
-            height: 26px;
-            background: linear-gradient(180deg, var(--ribbon-from), var(--ribbon-to));
-            border-radius: 0 0 5px 5px;
-            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.25);
-            z-index: 3;
+            top: 8px;
+            bottom: 8px;
+            left: 3px;
+            width: 8px;
+            border-radius: 6px 0 0 6px;
+            background: repeating-linear-gradient(
+                to bottom,
+                #f8fafc 0px,
+                #f8fafc 3px,
+                #cbd5e1 3px,
+                #cbd5e1 5px
+            );
+            opacity: 0.9;
         }
-        .notebook-page {
+        /* حلقات الدفتر المعدنية على الحافة اليمنى */
+        .spiral-rings {
+            position: absolute;
+            top: 22px;
+            bottom: 22px;
+            right: -6px;
+            width: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            z-index: 4;
+            pointer-events: none;
+        }
+        .spiral-ring {
+            width: 14px;
+            height: 7px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #94a3b8 0%, #f1f5f9 50%, #64748b 100%);
+            box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35);
+        }
+
+        .notebook-inner-sheet {
             position: relative;
             background-color: var(--paper);
             background-image: repeating-linear-gradient(
@@ -200,142 +218,238 @@
                 var(--ruled) 27px,
                 var(--ruled) 28px
             );
-            border-radius: 10px;
-            padding: 0.95rem 1.05rem 0.9rem 1.35rem;
-            border: 1px solid #e5dec9;
+            border-radius: 10px 4px 4px 10px;
+            padding: 0.95rem 1.25rem 0.85rem 1rem;
+            box-shadow: -2px 2px 8px rgba(0, 0, 0, 0.18);
             overflow: hidden;
-            transition: background-color 0.25s ease;
         }
-        .notebook-page::before {
+        /* خط الهامش */
+        .notebook-inner-sheet::before {
             content: "";
             position: absolute;
             top: 0;
             bottom: 0;
-            left: 26px;
+            right: 26px;
             width: 1.5px;
             background: var(--margin-line);
-            opacity: 0.65;
+            opacity: 0.55;
             pointer-events: none;
         }
-        .notebook-header {
+
+        /* ملصق اسم المعهد على الغلاف/الورقة */
+        .cover-label-tag {
             position: relative;
+            background: #fef9c3;
+            color: #422006;
+            border: 1px solid #fde047;
+            border-radius: 8px;
+            padding: 0.55rem 0.7rem;
             text-align: center;
-            padding-bottom: 0.55rem;
-            margin-bottom: 0.55rem;
-            border-bottom: 1.5px dashed #cbd5e1;
+            margin-bottom: 0.65rem;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
         }
-        .notebook-badge {
-            display: inline-block;
-            background: var(--accent-soft);
-            color: var(--accent-dark);
-            border: 1px solid var(--accent-border);
-            font-size: 0.66rem;
+        .cover-label-tag h1 {
+            font-size: 1.02rem;
             font-weight: 800;
-            padding: 0.12rem 0.55rem;
-            border-radius: 20px;
-            margin-bottom: 0.25rem;
+            line-height: 1.2;
         }
-        .notebook-title {
-            font-size: 1.05rem;
-            font-weight: 800;
-            color: var(--primary);
-            letter-spacing: -0.2px;
-        }
-        .notebook-subtitle {
-            font-size: 0.7rem;
-            color: var(--muted);
+        .cover-label-tag p {
+            font-size: 0.69rem;
+            color: #713f12;
             font-weight: 600;
-            margin-top: 0.08rem;
+            margin-top: 0.1rem;
         }
 
-        /* مبدّل ألوان شباب / بنات / افتراضي */
-        .style-picker {
+        /* شريط الألوان والستيكرات */
+        .notebook-tools-row {
             position: relative;
             display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 0.3rem;
-            margin-bottom: 0.65rem;
+            justify-content: space-between;
+            gap: 0.4rem;
+            margin-bottom: 0.55rem;
             flex-wrap: wrap;
         }
-        .style-chip {
-            border: 1px solid #cbd5e1;
-            background: rgba(255, 255, 255, 0.9);
-            color: var(--text);
-            padding: 0.2rem 0.55rem;
+        .color-dots {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 0.22rem 0.45rem;
             border-radius: 20px;
-            font-size: 0.68rem;
-            font-weight: 700;
+            border: 1px solid #e2e8f0;
+        }
+        .color-dot-btn {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            font-size: 0.7rem;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+        .color-dot-btn[data-theme="default"] { background: #1e293b; color: #fff; }
+        .color-dot-btn[data-theme="boys"] { background: #0284c7; color: #fff; }
+        .color-dot-btn[data-theme="girls"] { background: #db2777; color: #fff; }
+        .color-dot-btn.active {
+            transform: scale(1.15);
+            border-color: #facc15;
+            box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.15);
+        }
+
+        .btn-sticker-toggle {
+            background: rgba(255, 255, 255, 0.92);
+            color: var(--primary);
+            border: 1px solid #cbd5e1;
+            border-radius: 20px;
+            padding: 0.22rem 0.6rem;
+            font-size: 0.7rem;
+            font-weight: 800;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 0.22rem;
-            transition: 0.15s ease;
+            gap: 0.25rem;
         }
-        .style-chip.active-boys {
-            background: #e0f2fe;
-            border-color: #0284c7;
-            color: #0369a1;
-            box-shadow: 0 1px 4px rgba(2, 132, 199, 0.2);
-        }
-        .style-chip.active-girls {
-            background: #fdf2f8;
-            border-color: #db2777;
-            color: #be185d;
-            box-shadow: 0 1px 4px rgba(219, 39, 119, 0.2);
-        }
-        .style-chip.active-default {
-            background: #eff6ff;
-            border-color: #2563eb;
-            color: #1d4ed8;
+        .btn-sticker-toggle:hover {
+            border-color: var(--accent);
+            background: var(--accent-soft);
         }
 
-        .notebook-page .auth-switch {
+        /* لوحة اختيار الستيكرات */
+        .stickers-picker-box {
+            position: relative;
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 0.5rem 0.6rem;
+            margin-bottom: 0.65rem;
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+        }
+        .sticker-group-label {
+            font-size: 0.66rem;
+            font-weight: 800;
+            color: var(--muted);
+            margin-bottom: 0.25rem;
+        }
+        .sticker-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.3rem;
+            margin-bottom: 0.4rem;
+        }
+        .sticker-opt-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.12s ease, background 0.12s ease;
+        }
+        .sticker-opt-btn:hover {
+            transform: scale(1.12);
+            background: var(--accent-soft);
+            border-color: var(--accent);
+        }
+        .stickers-picker-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px dashed #e2e8f0;
+            padding-top: 0.35rem;
+            font-size: 0.66rem;
+            color: var(--muted);
+        }
+        .btn-clear-stickers {
+            background: #fee2e2;
+            color: var(--danger);
+            border: none;
+            border-radius: 6px;
+            padding: 0.12rem 0.45rem;
+            font-size: 0.66rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* الستيكرات الملصقة على المفكرة */
+        .placed-stickers-layer {
+            position: relative;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            min-height: 0;
+            margin-bottom: 0.45rem;
+        }
+        .placed-sticker {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.15rem;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 999px;
+            padding: 0.1rem 0.45rem;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            user-select: none;
+        }
+        .placed-sticker .remove-x {
+            font-size: 0.65rem;
+            color: var(--muted);
+            font-weight: 800;
+        }
+        .placed-sticker:hover .remove-x {
+            color: var(--danger);
+        }
+
+        .notebook-inner-sheet .auth-switch {
             position: relative;
             display: flex;
             gap: 0.3rem;
-            margin-bottom: 0.7rem;
+            margin-bottom: 0.65rem;
             background: rgba(241, 245, 249, 0.92);
             padding: 0.22rem;
             border-radius: 8px;
             border: 1px solid #e2e8f0;
         }
-        .notebook-page .auth-switch button {
+        .notebook-inner-sheet .auth-switch button {
             flex: 1;
-            padding: 0.38rem;
+            padding: 0.36rem;
             border: none;
             background: transparent;
             border-radius: 6px;
             font-weight: 700;
-            font-size: 0.75rem;
+            font-size: 0.74rem;
             color: var(--muted);
             cursor: pointer;
         }
-        .notebook-page .auth-switch button.active {
+        .notebook-inner-sheet .auth-switch button.active {
             background: #fff;
             color: var(--primary);
             box-shadow: 0 1px 3px rgba(0,0,0,0.08);
         }
-        .notebook-page .form-group {
+        .notebook-inner-sheet .form-group {
             position: relative;
-            margin-bottom: 0.55rem;
+            margin-bottom: 0.5rem;
         }
-        .notebook-page input {
-            background: rgba(255, 255, 255, 0.92);
-            border: 1px solid #cbd5e1;
+        .notebook-inner-sheet input {
+            background: rgba(255, 255, 255, 0.94);
         }
-        .notebook-page input:focus {
-            background: #fff;
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-        }
-        .notebook-footer-note {
+        .notebook-sheet-foot {
             position: relative;
-            margin-top: 0.65rem;
-            padding-top: 0.45rem;
+            margin-top: 0.6rem;
+            padding-top: 0.4rem;
             border-top: 1px solid #e2e8f0;
             text-align: center;
-            font-size: 0.67rem;
+            font-size: 0.66rem;
             color: var(--muted);
             font-weight: 600;
         }
@@ -375,7 +489,6 @@
         .btn-del { background: #fee2e2; color: var(--danger); }
         .btn-file { background: var(--accent-soft); color: var(--accent); margin-bottom: 0.35rem; }
 
-        /* قائمة المشاهدين للمنشور */
         .viewers-box {
             margin-top: 0.5rem;
             background: #faf5ff;
@@ -390,7 +503,6 @@
         }
         .viewer-item:last-child { border-bottom: none; }
 
-        /* خانات الاختصاصات المنفصلة للتلاميذ */
         .specialty-group-card {
             border: 1px solid #cbd5e1;
             border-right: 4px solid var(--accent);
@@ -483,12 +595,12 @@
                     </div>
                     <div class="menu-divider"></div>
                 </div>
-                <div style="padding:0.25rem 0.5rem;">
-                    <div style="font-size:0.66rem; color:var(--muted); font-weight:700; margin-bottom:0.25rem;">لون المفكرة:</div>
-                    <div style="display:flex; gap:0.25rem;">
-                        <button type="button" class="style-chip" data-theme="default" onclick="applyNotebookTheme('default')">📘</button>
-                        <button type="button" class="style-chip" data-theme="boys" onclick="applyNotebookTheme('boys')">⚡ شباب</button>
-                        <button type="button" class="style-chip" data-theme="girls" onclick="applyNotebookTheme('girls')">🌸 بنات</button>
+                <div style="padding:0.25rem 0.5rem; display:flex; align-items:center; justify-content:space-between;">
+                    <span style="font-size:0.68rem; color:var(--muted); font-weight:700;">اللون:</span>
+                    <div class="color-dots" style="border:none; padding:0;">
+                        <button type="button" class="color-dot-btn" data-theme="default" title="افتراضي" onclick="applyNotebookTheme('default')">📘</button>
+                        <button type="button" class="color-dot-btn" data-theme="boys" title="أزرق" onclick="applyNotebookTheme('boys')">⚡</button>
+                        <button type="button" class="color-dot-btn" data-theme="girls" title="وردي" onclick="applyNotebookTheme('girls')">🌸</button>
                     </div>
                 </div>
                 <div class="menu-divider"></div>
@@ -501,22 +613,68 @@
 </header>
 
 <div class="container">
-    <!-- تسجيل الدخول بشكل مفكرة -->
+    <!-- صفحة تسجيل الدخول بشكل مفكرة واقعية -->
     <div id="authBox" class="login-wrap">
-        <div class="notebook-cover">
-            <div class="notebook-ribbon" aria-hidden="true"></div>
-            <div class="notebook-page">
-                <div class="notebook-header">
-                    <div class="notebook-badge">📓 دفتر المتابعة المدرسية</div>
-                    <div class="notebook-title">مفكرة معهد الجنوب</div>
-                    <div class="notebook-subtitle">سجّل دخولك لمتابعة الدروس، الفروض، والإعلانات</div>
+        <div class="realistic-notebook">
+            <div class="spiral-rings" aria-hidden="true">
+                <span class="spiral-ring"></span>
+                <span class="spiral-ring"></span>
+                <span class="spiral-ring"></span>
+                <span class="spiral-ring"></span>
+                <span class="spiral-ring"></span>
+                <span class="spiral-ring"></span>
+                <span class="spiral-ring"></span>
+                <span class="spiral-ring"></span>
+            </div>
+
+            <div class="notebook-inner-sheet">
+                <div class="cover-label-tag">
+                    <h1>مفكرة معهد الجنوب</h1>
+                    <p>دروس • فروض • إعلانات</p>
                 </div>
 
-                <div class="style-picker" aria-label="اختيار لون المفكرة">
-                    <button type="button" class="style-chip" data-theme="default" onclick="applyNotebookTheme('default')">📓 كلاسيك</button>
-                    <button type="button" class="style-chip" data-theme="boys" onclick="applyNotebookTheme('boys')">⚡ شباب</button>
-                    <button type="button" class="style-chip" data-theme="girls" onclick="applyNotebookTheme('girls')">🌸 بنات</button>
+                <div class="notebook-tools-row">
+                    <div class="color-dots" aria-label="ألوان المفكرة">
+                        <button type="button" class="color-dot-btn" data-theme="default" title="كلاسيك" onclick="applyNotebookTheme('default')">📘</button>
+                        <button type="button" class="color-dot-btn" data-theme="boys" title="شباب" onclick="applyNotebookTheme('boys')">⚡</button>
+                        <button type="button" class="color-dot-btn" data-theme="girls" title="بنات" onclick="applyNotebookTheme('girls')">🌸</button>
+                    </div>
+
+                    <button type="button" class="btn-sticker-toggle" id="btnToggleStickers">
+                        <span>✨ ستيكرات</span>
+                    </button>
                 </div>
+
+                <!-- قائمة الستيكرات عند الضغط على زر ستيكرات -->
+                <div class="stickers-picker-box hidden" id="stickersPickerBox">
+                    <div class="sticker-group-label">ستيكرات شباب ⚡</div>
+                    <div class="sticker-options">
+                        <button type="button" class="sticker-opt-btn" onclick="addStickerToNotebook('⚡')">⚡</button>
+                        <button type="button" class="sticker-opt-btn" onclick="addStickerToNotebook('🎯')">🎯</button>
+                        <button type="button" class="sticker-opt-btn" onclick="addStickerToNotebook('🔥')">🔥</button>
+                        <button type="button" class="sticker-opt-btn" onclick="addStickerToNotebook('⚽')">⚽</button>
+                        <button type="button" class="sticker-opt-btn" onclick="addStickerToNotebook('🎧')">🎧</button>
+                        <button type="button" class="sticker-opt-btn" onclick="addStickerToNotebook('🚀')">🚀</button>
+                    </div>
+
+                    <div class="sticker-group-label">ستيكرات بنات 🌸</div>
+                    <div class="sticker-options">
+                        <button type="button" class="sticker-opt-btn" onclick="addStickerToNotebook('🌸')">🌸</button>
+                        <button type="button" class="sticker-opt-btn" onclick="addStickerToNotebook('🎀')">🎀</button>
+                        <button type="button" class="sticker-opt-btn" onclick="addStickerToNotebook('✨')">✨</button>
+                        <button type="button" class="sticker-opt-btn" onclick="addStickerToNotebook('🦋')">🦋</button>
+                        <button type="button" class="sticker-opt-btn" onclick="addStickerToNotebook('🌷')">🌷</button>
+                        <button type="button" class="sticker-opt-btn" onclick="addStickerToNotebook('💫')">💫</button>
+                    </div>
+
+                    <div class="stickers-picker-footer">
+                        <span>اضغط على الستيكر للصقه، أو على الملصق لإزالته</span>
+                        <button type="button" class="btn-clear-stickers" onclick="clearNotebookStickers()">إزالة الكل</button>
+                    </div>
+                </div>
+
+                <!-- مكان ظهور الستيكرات المختارة على الصفحة -->
+                <div class="placed-stickers-layer" id="placedStickersLayer"></div>
 
                 <div class="auth-switch">
                     <button class="active" id="tabLogin">تسجيل الدخول</button>
@@ -526,7 +684,7 @@
                 <form id="loginForm">
                     <div class="form-group"><label>اسم المستخدم</label><input type="text" name="username" placeholder="أدخل اسم المستخدم" required></div>
                     <div class="form-group"><label>كلمة المرور</label><input type="password" name="password" placeholder="••••••••" required></div>
-                    <button type="submit" class="btn btn-primary">فتح المفكرة</button>
+                    <button type="submit" class="btn btn-primary">دخول</button>
                 </form>
 
                 <form id="registerForm" class="hidden">
@@ -536,7 +694,7 @@
                     <button type="submit" class="btn btn-primary">إرسال طلب للمدير</button>
                 </form>
 
-                <div class="notebook-footer-note">معهد الجنوب • المفكرة الإلكترونية الموحدة</div>
+                <div class="notebook-sheet-foot">معهد الجنوب • المفكرة الإلكترونية</div>
             </div>
         </div>
     </div>
@@ -711,6 +869,7 @@
     let filtersData = { classes: [], types: [] };
     let completedIds = JSON.parse(localStorage.getItem('instituteCompletedTasks')) || [];
     let recordedTaskViews = JSON.parse(localStorage.getItem('instituteRecordedTaskViews')) || [];
+    let notebookStickers = JSON.parse(localStorage.getItem('instituteNotebookStickers')) || [];
     let openViewersTaskIds = {};
 
     window.applyNotebookTheme = function(themeName) {
@@ -720,15 +879,52 @@
         if (valid === 'boys') document.body.classList.add('theme-boys');
         if (valid === 'girls') document.body.classList.add('theme-girls');
 
-        document.querySelectorAll('.style-chip').forEach(btn => {
-            btn.classList.remove('active-default', 'active-boys', 'active-girls');
-            if (btn.dataset.theme === valid) {
-                btn.classList.add(`active-${valid}`);
-            }
+        document.querySelectorAll('.color-dot-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.theme === valid);
         });
     };
 
+    document.getElementById('btnToggleStickers').addEventListener('click', () => {
+        document.getElementById('stickersPickerBox').classList.toggle('hidden');
+    });
+
+    function renderNotebookStickers() {
+        const layer = document.getElementById('placedStickersLayer');
+        if (!notebookStickers.length) {
+            layer.innerHTML = '';
+            return;
+        }
+        layer.innerHTML = notebookStickers.map((emoji, idx) => `
+            <span class="placed-sticker" title="اضغط للإزالة" onclick="removeNotebookSticker(${idx})">
+                <span>${emoji}</span>
+                <span class="remove-x">×</span>
+            </span>
+        `).join('');
+    }
+
+    window.addStickerToNotebook = function(emoji) {
+        if (notebookStickers.length >= 12) {
+            notebookStickers.shift();
+        }
+        notebookStickers.push(emoji);
+        localStorage.setItem('instituteNotebookStickers', JSON.stringify(notebookStickers));
+        renderNotebookStickers();
+    };
+
+    window.removeNotebookSticker = function(index) {
+        notebookStickers.splice(index, 1);
+        localStorage.setItem('instituteNotebookStickers', JSON.stringify(notebookStickers));
+        renderNotebookStickers();
+    };
+
+    window.clearNotebookStickers = function() {
+        notebookStickers = [];
+        localStorage.setItem('instituteNotebookStickers', JSON.stringify(notebookStickers));
+        renderNotebookStickers();
+    };
+
     applyNotebookTheme(localStorage.getItem('instituteNotebookTheme') || 'default');
+    renderNotebookStickers();
 
     const ALL_SECTIONS = [
         'agendaSection',

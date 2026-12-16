@@ -1708,8 +1708,9 @@
     checkSession();
 </script>
     <footer style="text-align:center; font-size:0.7rem; color:#64748b; margin-top:0.8rem; font-weight:700; line-height:1.5;">
-    <div<:copy•معهد الجنوب</div>
-    <div> • The Programmer: Ali Hassan Nasser El Dine & TS2 Management and Marketing</div>
+    <div></div>:copy•معهد الجنوب</div>
+    <div> • The Programmer: Ali Hassan Nasser El Dine</div>
+          <div> •TS2 Management and Marketing</div>
 </footer>
 
 </body>

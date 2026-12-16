@@ -14,25 +14,69 @@
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
         body { background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 3rem; }
-        .topbar { background: var(--primary); color: #fff; padding: 1rem 1.2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.08); position: sticky; top: 0; z-index: 50; }
-        .topbar-inner { max-width: 820px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; }
-        .brand { display: flex; align-items: center; gap: 0.6rem; }
-        .brand-logo { width: 38px; height: 38px; background: var(--accent); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 800; }
-        .brand-title { font-size: 1.1rem; font-weight: 800; line-height: 1.2; }
-        .brand-sub { font-size: 0.75rem; color: #94a3b8; }
-        .user-controls { display: flex; align-items: center; gap: 0.6rem; }
-        .user-badge { background: rgba(255,255,255,0.1); padding: 0.3rem 0.75rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
-        .btn-logout { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); padding: 0.35rem 0.75rem; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
-        .container { max-width: 820px; margin: 1.5rem auto 0; padding: 0 1rem; }
-        .card { background: var(--card); border-radius: 16px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 4px 12px rgba(0,0,0,0.03); border: 1px solid var(--border); margin-bottom: 1.2rem; }
-        .card-title { font-size: 1.1rem; font-weight: 800; color: var(--primary); margin-bottom: 1rem; display: flex; align-items: center; justify-content: space-between; }
-        .nav-tabs { display: flex; gap: 0.5rem; background: #e2e8f0; padding: 0.35rem; border-radius: 12px; margin-bottom: 1.2rem; }
-        .nav-tab { flex: 1; padding: 0.65rem 0.5rem; border: none; background: transparent; border-radius: 9px; font-size: 0.88rem; font-weight: 700; color: var(--muted); cursor: pointer; }
-        .nav-tab.active { background: #fff; color: var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+
+        /* الهيدر النظيف مع زر الـ 3 نقط */
+        .topbar { background: var(--primary); color: #fff; padding: 0.85rem 1.1rem; box-shadow: 0 2px 10px rgba(0,0,0,0.08); position: sticky; top: 0; z-index: 100; }
+        .topbar-inner { max-width: 820px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; position: relative; }
+        .brand { display: flex; align-items: center; gap: 0.65rem; }
+        .brand-logo { width: 38px; height: 38px; background: var(--accent); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 800; flex-shrink: 0; }
+        .brand-title { font-size: 1.05rem; font-weight: 800; line-height: 1.2; }
+        .brand-sub { font-size: 0.74rem; color: #94a3b8; }
+
+        .user-controls { display: flex; align-items: center; gap: 0.5rem; position: relative; }
+        .user-badge { background: rgba(255,255,255,0.1); padding: 0.3rem 0.7rem; border-radius: 20px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
+        .btn-dots {
+            width: 38px; height: 38px; border-radius: 10px;
+            background: rgba(255,255,255,0.12); color: #fff;
+            border: 1px solid rgba(255,255,255,0.15);
+            font-size: 1.35rem; font-weight: 800; line-height: 1;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: 0.2s;
+        }
+        .btn-dots:hover, .btn-dots.open { background: var(--accent); border-color: var(--accent); }
+
+        /* القائمة المنسدلة للـ 3 نقط */
+        .dropdown-menu {
+            position: absolute;
+            top: 48px;
+            left: 0;
+            width: 230px;
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.2);
+            border: 1px solid var(--border);
+            padding: 0.45rem;
+            z-index: 200;
+            animation: fadeIn 0.15s ease-out;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+        .menu-item {
+            width: 100%;
+            display: flex; align-items: center; gap: 0.6rem;
+            padding: 0.65rem 0.85rem;
+            border: none; background: transparent;
+            border-radius: 10px;
+            font-size: 0.88rem; font-weight: 700; color: var(--text);
+            text-align: right; cursor: pointer; transition: 0.15s;
+        }
+        .menu-item:hover { background: #f1f5f9; }
+        .menu-item.active { background: #eff6ff; color: var(--accent); }
+        .menu-divider { height: 1px; background: var(--border); margin: 0.35rem 0; }
+        .menu-item.danger { color: var(--danger); }
+        .menu-item.danger:hover { background: #fef2f2; }
+
+        .container { max-width: 820px; margin: 1.2rem auto 0; padding: 0 1rem; }
+        .card { background: var(--card); border-radius: 16px; padding: 1.4rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 4px 12px rgba(0,0,0,0.03); border: 1px solid var(--border); margin-bottom: 1.2rem; }
+        .card-title { font-size: 1.08rem; font-weight: 800; color: var(--primary); margin-bottom: 1rem; display: flex; align-items: center; justify-content: space-between; }
+
         .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.9rem; margin-bottom: 0.9rem; }
         .form-group { display: flex; flex-direction: column; margin-bottom: 0.85rem; }
         label { font-size: 0.85rem; font-weight: 700; color: var(--text); margin-bottom: 0.3rem; }
-        input, select, textarea { width: 100%; padding: 0.7rem 0.85rem; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 0.92rem; background: #f8fafc; color: var(--text); outline: none; }
+        input, select, textarea {
+            width: 100%; min-height: 44px; padding: 0.65rem 0.85rem;
+            border: 1px solid #cbd5e1; border-radius: 10px;
+            font-size: 0.92rem; background: #f8fafc; color: var(--text); outline: none;
+        }
         input:focus, select:focus, textarea:focus { background: #fff; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
         .input-row { display: flex; gap: 0.4rem; }
         .btn-mini { background: #e2e8f0; color: var(--primary); border: none; border-radius: 10px; padding: 0 0.85rem; font-weight: 700; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
@@ -40,10 +84,12 @@
         .btn-primary { background: var(--accent); color: #fff; }
         .btn-success { background: var(--success); color: #fff; }
         .btn-dark { background: var(--primary); color: #fff; }
+
         .login-wrap { max-width: 440px; margin: 2rem auto; }
         .auth-switch { display: flex; gap: 0.5rem; margin-bottom: 1.2rem; background: #f1f5f9; padding: 0.3rem; border-radius: 10px; }
         .auth-switch button { flex: 1; padding: 0.55rem; border: none; background: transparent; border-radius: 8px; font-weight: 700; font-size: 0.85rem; color: var(--muted); cursor: pointer; }
         .auth-switch button.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+
         .filters-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-bottom: 1.2rem; }
         .task-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 1.1rem; margin-bottom: 0.9rem; }
         .task-card.completed { opacity: 0.55; background: #f8fafc; }
@@ -64,6 +110,7 @@
         .btn-done.is-done { background: var(--success); color: #fff; }
         .btn-del { background: #fee2e2; color: var(--danger); }
         .btn-file { background: #eff6ff; color: var(--accent); }
+
         .user-item { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.7rem; padding: 0.85rem; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 0.6rem; background: #f8fafc; }
         .code-pill { font-family: monospace; background: #e2e8f0; padding: 0.15rem 0.45rem; border-radius: 6px; font-weight: 700; font-size: 0.85rem; }
         .cred-result { background: #ecfdf5; border: 1px solid #a7f3d0; padding: 0.9rem; border-radius: 12px; margin-top: 0.9rem; }
@@ -85,9 +132,20 @@
                 <div class="brand-sub" id="topSubTitle">المفكرة الإلكترونية</div>
             </div>
         </div>
+
         <div id="loggedUserBar" class="user-controls hidden">
             <span class="user-badge" id="headerRoleBadge"></span>
-            <button class="btn-logout" id="btnGlobalLogout">خروج</button>
+            <button class="btn-dots" id="btnDotsMenu" aria-label="القائمة">⋮</button>
+
+            <div class="dropdown-menu hidden" id="dotsDropdown">
+                <div id="staffMenuItems" class="hidden">
+                    <button class="menu-item active" data-tab="agendaSection">📋 المفكرة والواجبات</button>
+                    <button class="menu-item" data-tab="publishSection">➕ نشر واجب جديد</button>
+                    <button class="menu-item" data-tab="usersSection">👥 الطلاب والحسابات</button>
+                    <div class="menu-divider"></div>
+                </div>
+                <button class="menu-item danger" id="btnGlobalLogout">🚪 تسجيل خروج</button>
+            </div>
         </div>
     </div>
 </header>
@@ -113,12 +171,7 @@
         </div>
     </div>
 
-    <div id="staffNavTabs" class="nav-tabs hidden">
-        <button class="nav-tab active" data-tab="agendaSection">📋 المفكرة والواجبات</button>
-        <button class="nav-tab" data-tab="publishSection">➕ نشر واجب</button>
-        <button class="nav-tab" data-tab="usersSection">👥 الطلاب والحسابات</button>
-    </div>
-
+    <!-- القسم 1: الدروس والواجبات -->
     <div id="agendaSection" class="hidden">
         <div class="card">
             <div class="card-title"><span id="listHeading">📋 الدروس والواجبات</span></div>
@@ -134,12 +187,13 @@
                 <select id="filterClass"><option value="all">كل الصفوف</option></select>
                 <select id="filterType"><option value="all">كل التصنيفات</option></select>
                 <input type="text" id="filterSubject" placeholder="🔍 ابحث بالمادة...">
-                <input type="date" id="filterDate">
+                <input type="text" onfocus="(this.type='date')" onblur="if(!this.value)this.type='text'" id="filterDate" placeholder="📅 تصفية حسب التاريخ">
             </div>
             <div id="taskList"></div>
         </div>
     </div>
 
+    <!-- القسم 2: نشر واجب جديد -->
     <div id="publishSection" class="hidden">
         <div class="card">
             <div class="card-title"><span>➕ نشر درس أو واجب جديد</span></div>
@@ -172,6 +226,7 @@
         </div>
     </div>
 
+    <!-- القسم 3: الطلاب والحسابات والإعدادات -->
     <div id="usersSection" class="hidden">
         <div class="card">
             <div class="card-title"><span>🎓 إضافة طلاب وتوليد حسابات تلقائياً</span></div>
@@ -213,13 +268,37 @@
     let filtersData = { classes: [], types: [] };
     let completedIds = JSON.parse(localStorage.getItem('instituteCompletedTasks')) || [];
 
-    document.querySelectorAll('.nav-tab').forEach(btn => {
-        btn.addEventListener('click', () => {
-            document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            ['agendaSection', 'publishSection', 'usersSection'].forEach(id => document.getElementById(id).classList.add('hidden'));
-            document.getElementById(btn.dataset.tab).classList.remove('hidden');
+    const btnDots = document.getElementById('btnDotsMenu');
+    const dotsDropdown = document.getElementById('dotsDropdown');
+
+    // فتح وإغلاق قائمة الـ 3 نقط
+    btnDots.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dotsDropdown.classList.toggle('hidden');
+        btnDots.classList.toggle('open');
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!dotsDropdown.contains(e.target) && e.target !== btnDots) {
+            dotsDropdown.classList.add('hidden');
+            btnDots.classList.remove('open');
+        }
+    });
+
+    function switchSection(tabId) {
+        document.querySelectorAll('#staffMenuItems .menu-item').forEach(b => {
+            b.classList.toggle('active', b.dataset.tab === tabId);
         });
+        ['agendaSection', 'publishSection', 'usersSection'].forEach(id => {
+            document.getElementById(id).classList.add('hidden');
+        });
+        document.getElementById(tabId).classList.remove('hidden');
+        dotsDropdown.classList.add('hidden');
+        btnDots.classList.remove('open');
+    }
+
+    document.querySelectorAll('#staffMenuItems .menu-item').forEach(btn => {
+        btn.addEventListener('click', () => switchSection(btn.dataset.tab));
     });
 
     async function loadDynamicFilters(selectAfterAdd = null) {
@@ -280,7 +359,7 @@
     function routeUserByRole() {
         const authBox = document.getElementById('authBox');
         const loggedUserBar = document.getElementById('loggedUserBar');
-        const staffNavTabs = document.getElementById('staffNavTabs');
+        const staffMenuItems = document.getElementById('staffMenuItems');
         const agendaSection = document.getElementById('agendaSection');
         const publishSection = document.getElementById('publishSection');
         const usersSection = document.getElementById('usersSection');
@@ -291,18 +370,17 @@
 
         if (!currentUser) {
             authBox.classList.remove('hidden'); loggedUserBar.classList.add('hidden');
-            staffNavTabs.classList.add('hidden'); agendaSection.classList.add('hidden');
+            staffMenuItems.classList.add('hidden'); agendaSection.classList.add('hidden');
             publishSection.classList.add('hidden'); usersSection.classList.add('hidden');
             document.getElementById('topSubTitle').textContent = "بوابة تسجيل الدخول";
             return;
         }
 
-        authBox.classList.add('hidden'); loggedUserBar.classList.remove('hidden'); agendaSection.classList.remove('hidden');
+        authBox.classList.add('hidden'); loggedUserBar.classList.remove('hidden');
+        switchSection('agendaSection');
 
         if (currentUser.role === 'admin' || currentUser.role === 'teacher') {
-            staffNavTabs.classList.remove('hidden'); publishSection.classList.add('hidden'); usersSection.classList.add('hidden');
-            document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
-            document.querySelector('.nav-tab[data-tab="agendaSection"]').classList.add('active');
+            staffMenuItems.classList.remove('hidden');
             banner.classList.add('hidden'); chooseBox.classList.add('hidden'); filterClassEl.classList.remove('hidden');
 
             if (currentUser.role === 'admin') {
@@ -318,14 +396,14 @@
             }
             loadUsersList(); loadTasks();
         } else {
-            staffNavTabs.classList.add('hidden'); publishSection.classList.add('hidden'); usersSection.classList.add('hidden');
+            staffMenuItems.classList.add('hidden');
             filterClassEl.classList.add('hidden');
             document.getElementById('topSubTitle').textContent = "مفكرة التلميذ";
 
             if (currentUser.class_level) {
                 chooseBox.classList.add('hidden'); banner.classList.remove('hidden');
                 document.getElementById('studentClassBadgeText').textContent = currentUser.class_level;
-                document.getElementById('headerRoleBadge').textContent = `🎓 ${currentUser.full_name} (${currentUser.class_level})`;
+                document.getElementById('headerRoleBadge').textContent = `🎓 ${currentUser.full_name}`;
                 document.getElementById('filtersRow').classList.remove('hidden');
                 loadTasks();
             } else {
@@ -397,6 +475,8 @@
     });
 
     document.getElementById('btnGlobalLogout').addEventListener('click', async () => {
+        dotsDropdown.classList.add('hidden');
+        btnDots.classList.remove('open');
         await fetch('api.php?action=logout', { credentials: 'same-origin' });
         currentUser = null; tasksData = []; routeUserByRole();
     });
@@ -412,7 +492,7 @@
         }
         box.innerHTML = data.users.map(u => {
             const wa = u.plain_pass ? encodeURIComponent(`🎓 *مفكرة معهد الجنوب*\nمرحباً *${u.full_name}*\n🔗 ${siteUrl}\n👤 اليوزر: ${u.username}\n🔑 الباسورد: ${u.plain_pass}`) : '';
-            const clsSel = u.role === 'student' ? `<select style="width:auto; padding:0.3rem 0.5rem; font-size:0.8rem;" onchange="updateStudentClassByStaff(${u.id}, this.value)"><option value="none">بدون صف</option>${filtersData.classes.map(c => `<option value="${c.filter_value}" ${u.class_level === c.filter_value ? 'selected' : ''}>${c.filter_value}</option>`).join('')}</select>` : '';
+            const clsSel = u.role === 'student' ? `<select style="width:auto; min-height:34px; padding:0.25rem 0.5rem; font-size:0.8rem;" onchange="updateStudentClassByStaff(${u.id}, this.value)"><option value="none">بدون صف</option>${filtersData.classes.map(c => `<option value="${c.filter_value}" ${u.class_level === c.filter_value ? 'selected' : ''}>${c.filter_value}</option>`).join('')}</select>` : '';
             return `<div class="user-item">
                 <div>
                     <strong>${u.full_name}</strong> <span class="tag ${u.role === 'teacher' ? 'tag-blue' : 'tag-gray'}">${u.role === 'teacher' ? 'أستاذ' : 'تلميذ'}</span>
@@ -450,7 +530,7 @@
                 e.target.reset();
                 await loadDynamicFilters();
                 loadTasks();
-                document.querySelector('.nav-tab[data-tab="agendaSection"]').click();
+                switchSection('agendaSection');
             }
         } catch (err) { alert("حدث خطأ."); }
         finally { btn.disabled = false; btn.textContent = "نشر في المفكرة"; }

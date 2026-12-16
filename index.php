@@ -1707,5 +1707,10 @@
 
     checkSession();
 </script>
+    <footer style="text-align:center; font-size:0.7rem; color:#64748b; margin-top:0.8rem; font-weight:700; line-height:1.5;">
+    <div>The Programmer: Ali Hassan Nasr El Dine — Haddad TS</div>
+    <div>معهد الجنوب • The Programmer: Ali Hassan Nasr El Dine — TS Management and Marketing</div>
+</footer>
+
 </body>
 </html>

@@ -12,11 +12,10 @@ header('Content-Type: application/json; charset=utf-8');
 require_once 'db.php';
 
 // دعم استقبال البيانات سواء كانت FormData أو JSON
-if (empty($_POST)) {
-    $rawInput = file_get_contents('php://input');
+if (empty($_POST)) {$rawInput = file_get_contents('php://input');
     $jsonInput = json_decode($rawInput, true);
     if (is_array($jsonInput)) {
-        $_POST = $jsonInput;
+        $_POST =$jsonInput;
     }
 }
 
@@ -73,63 +72,55 @@ try {
 } catch (PDOException $e) {}
 
 // إضافة الفلاتر الافتراضية
-$stmtCheckFilters = $pdo->query("SELECT COUNT(*) FROM custom_filters");
-if ($stmtCheckFilters->fetchColumn() == 0) {
-    $defaultClasses = ['BP', 'BT1', 'BT2', 'BT3', 'TS1', 'TS2'];
-    $insFilter = $pdo->prepare("INSERT IGNORE INTO custom_filters (filter_category, filter_value) VALUES ('class_level', ?)");
-    foreach ($defaultClasses as $cls) {
+$stmtCheckFilters =$pdo->query("SELECT COUNT(*) FROM custom_filters");
+if ($stmtCheckFilters->fetchColumn() == 0) {$defaultClasses = ['BP', 'BT1', 'BT2', 'BT3', 'TS1', 'TS2'];
+    $insFilter =$pdo->prepare("INSERT IGNORE INTO custom_filters (filter_category, filter_value) VALUES ('class_level', ?)");
+    foreach ($defaultClasses as$cls) {
         $insFilter->execute([$cls]);
     }
 
     $defaultTypes = ['واجب', 'امتحان', 'إعلان', 'ملخص / درس'];
-    $insType = $pdo->prepare("INSERT IGNORE INTO custom_filters (filter_category, filter_value) VALUES ('task_type', ?)");
-    foreach ($defaultTypes as $tp) {
+    $insType =$pdo->prepare("INSERT IGNORE INTO custom_filters (filter_category, filter_value) VALUES ('task_type', ?)");
+    foreach ($defaultTypes as$tp) {
         $insType->execute([$tp]);
     }
 }
 
 // إنشاء حساب المدير الافتراضي
-$stmtAdmin = $pdo->prepare("SELECT id FROM users WHERE role = 'admin' LIMIT 1");
+$stmtAdmin =$pdo->prepare("SELECT id FROM users WHERE role = 'admin' LIMIT 1");
 $stmtAdmin->execute();
 if (!$stmtAdmin->fetch()) {
-    $defaultAdminUser = getenv('ADMIN_USER') ?: 'admin';
-    $defaultAdminPass = getenv('ADMIN_PASS') ?: 'admin123';
+    $defaultAdminUser = getenv('ADMIN_USER') ?: 'admin';$defaultAdminPass = getenv('ADMIN_PASS') ?: 'admin123';
     $hash = password_hash($defaultAdminPass, PASSWORD_DEFAULT);
-    $ins = $pdo->prepare("INSERT INTO users (full_name, username, password_hash, role, status) VALUES (?, ?, ?, 'admin', 'approved')");
-    $ins->execute(['مدير معهد الجنوب', $defaultAdminUser, $hash]);
+    $ins =$pdo->prepare("INSERT INTO users (full_name, username, password_hash, role, status) VALUES (?, ?, ?, 'admin', 'approved')");
+    $ins->execute(['مدير معهد الجنوب', $defaultAdminUser,$hash]);
 }
 
 // توليد يوزر تلقائي من اسم التلميذ
-function generateUniqueStudentUsername($pdo, $fullName) {
-    $arMap = [
+function generateUniqueStudentUsername($pdo, $fullName) {$arMap = [
         'أ'=>'a','إ'=>'e','آ'=>'a','ا'=>'a','ب'=>'b','ت'=>'t','ث'=>'th',
         'ج'=>'j','ح'=>'h','خ'=>'kh','د'=>'d','ذ'=>'z','ر'=>'r','ز'=>'z',
         'س'=>'s','ش'=>'sh','ص'=>'s','ض'=>'d','ط'=>'t','ظ'=>'z','ع'=>'a',
         'غ'=>'gh','ف'=>'f','ق'=>'k','ك'=>'k','ل'=>'l','م'=>'m','ن'=>'n',
         'ه'=>'h','ة'=>'a','و'=>'w','ؤ'=>'o','ي'=>'y','ى'=>'a','ئ'=>'e','ء'=>'a'
     ];
-    $clean = mb_strtolower(trim($fullName), 'UTF-8');
-    $latin = '';
-    $chars = preg_split('//u', $clean, -1, PREG_SPLIT_NO_EMPTY);
-    foreach ($chars as $ch) {
-        if (isset($arMap[$ch])) {
-            $latin .= $arMap[$ch];
+    $clean = mb_strtolower(trim($fullName), 'UTF-8');$latin = '';
+    $chars = preg_split('//u',$clean, -1, PREG_SPLIT_NO_EMPTY);
+    foreach ($chars as$ch) {
+        if (isset($arMap[$ch])) {$latin .= $arMap[$ch];
         } elseif (preg_match('/[a-z0-9]/', $ch)) {
-            $latin .= $ch;
-        } elseif ($ch === ' ' || $ch === '-' || $ch === '_') {
-            $latin .= '_';
+            $latin .=$ch;
+        } elseif ($ch === ' ' \vert{}\vert{}$ch === '-' || $ch === '_') {$latin .= '_';
         }
     }
     $latin = preg_replace('/_+/', '_', trim($latin, '_'));
-    if (strlen($latin) < 3) {
-        $latin = 'std';
+    if (strlen($latin) < 3) {$latin = 'std';
     }
     $latin = substr($latin, 0, 14);
 
-    $stmtCheck = $pdo->prepare("SELECT id FROM users WHERE username = ?");
+    $stmtCheck =$pdo->prepare("SELECT id FROM users WHERE username = ?");
     for ($i = 0; $i < 20; $i++) {
-        $randNum = rand(100, 999);
-        $candidate = $latin . $randNum;
+        $randNum = rand(100, 999);$candidate = $latin .$randNum;
         $stmtCheck->execute([$candidate]);
         if (!$stmtCheck->fetch()) {
             return $candidate;
@@ -143,11 +134,11 @@ $action = $_POST['action'] ?? $_GET['action'] ?? '';
 // 1. فحص الجلسة
 if ($action === 'check_session') {
     if (isset($_SESSION['user_id'])) {
-        $stmtU = $pdo->prepare("SELECT class_level FROM users WHERE id = ?");
+        $stmtU =$pdo->prepare("SELECT class_level FROM users WHERE id = ?");
         $stmtU->execute([$_SESSION['user_id']]);
-        $freshU = $stmtU->fetch();
+        $freshU =$stmtU->fetch();
         if ($freshU) {
-            $_SESSION['user_class'] = $freshU['class_level'];
+            $_SESSION['user_class'] =$freshU['class_level'];
         }
 
         echo json_encode([
@@ -168,40 +159,39 @@ if ($action === 'check_session') {
 
 // 2. جلب الفلاتر
 if ($action === 'get_filters') {
-    $stmt = $pdo->query("SELECT id, filter_category, filter_value FROM custom_filters ORDER BY id ASC");
-    $all = $stmt->fetchAll();
+    $stmt =$pdo->query("SELECT id, filter_category, filter_value FROM custom_filters ORDER BY id ASC");
+    $all =$stmt->fetchAll();
 
-    $classes = [];
-    $types = [];
-    foreach ($all as $row) {
+    $classes = [];$types = [];
+    foreach ($all as$row) {
         if ($row['filter_category'] === 'class_level') {
-            $classes[] = $row;
+            $classes[] =$row;
         } elseif ($row['filter_category'] === 'task_type') {
-            $types[] = $row;
+            $types[] =$row;
         }
     }
 
-    echo json_encode(['status' => 'success', 'classes' => $classes, 'types' => $types]);
+    echo json_encode(['status' => 'success', 'classes' => $classes, 'types' =>$types]);
     exit;
 }
 
 // 3. إضافة فلتر جديد
 if ($action === 'add_filter') {
-    if (!isset($_SESSION['user_id']) || !in_array($_SESSION['user_role'], ['admin', 'teacher'])) {
+    if (!isset($_SESSION['user_id']) \vert{}\vert{} !in_array($_SESSION['user_role'], ['admin', 'teacher'])) {
         echo json_encode(['status' => 'error', 'message' => 'غير مصرح لك.']);
         exit;
     }
 
-    $category = $_POST['filter_category'] ?? '';
+    $category =$_POST['filter_category'] ?? '';
     $value = trim($_POST['filter_value'] ?? '');
 
-    if (!in_array($category, ['class_level', 'task_type']) || empty($value)) {
+    if (!in_array($category, ['class_level', 'task_type']) \vert{}\vert{} empty($value)) {
         echo json_encode(['status' => 'error', 'message' => 'يرجى كتابة اسم الفلتر بشكل صحيح.']);
         exit;
     }
 
-    $stmt = $pdo->prepare("INSERT IGNORE INTO custom_filters (filter_category, filter_value, created_by) VALUES (?, ?, ?)");
-    $stmt->execute([$category, $value, $_SESSION['user_id']]);
+    $stmt =$pdo->prepare("INSERT IGNORE INTO custom_filters (filter_category, filter_value, created_by) VALUES (?, ?, ?)");
+    $stmt->execute([$category, $value,$_SESSION['user_id']]);
 
     echo json_encode([
         'status' => 'success',
@@ -213,13 +203,13 @@ if ($action === 'add_filter') {
 
 // 4. حذف فلتر
 if ($action === 'delete_filter') {
-    if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'admin') {
+    if (!isset($_SESSION['user_id']) \vert{}\vert{}$_SESSION['user_role'] !== 'admin') {
         echo json_encode(['status' => 'error', 'message' => 'حذف الفلاتر متاح للمدير فقط.']);
         exit;
     }
 
     $fid = intval($_POST['filter_id'] ?? 0);
-    $stmt = $pdo->prepare("DELETE FROM custom_filters WHERE id = ?");
+    $stmt =$pdo->prepare("DELETE FROM custom_filters WHERE id = ?");
     $stmt->execute([$fid]);
     echo json_encode(['status' => 'success', 'message' => 'تم حذف الفلتر.']);
     exit;
@@ -229,523 +219,6 @@ if ($action === 'delete_filter') {
 if ($action === 'register_teacher') {
     $full_name = trim($_POST['full_name'] ?? '');
     $username = trim($_POST['username'] ?? '');
-    $password = $_POST['password'] ?? '';
+    $password =$_POST['password'] ?? '';
 
-    if (empty($full_name) || empty($username) || empty($password)) {
-        echo json_encode(['status' => 'error', 'message' => 'يرجى تعبئة جميع الحقول.']);
-        exit;
-    }
-
-    $stmt = $pdo->prepare("SELECT id FROM users WHERE username = ?");
-    $stmt->execute([$username]);
-    if ($stmt->fetch()) {
-        echo json_encode(['status' => 'error', 'message' => 'اسم المستخدم مسجل مسبقاً، اختر اسماً آخر.']);
-        exit;
-    }
-
-    $hash = password_hash($password, PASSWORD_DEFAULT);
-    $stmt = $pdo->prepare("INSERT INTO users (full_name, username, password_hash, role, status) VALUES (?, ?, ?, 'teacher', 'pending')");
-    $stmt->execute([$full_name, $username, $hash]);
-
-    echo json_encode([
-        'status' => 'pending_approval',
-        'message' => 'تم إرسال طلب حساب الأستاذ بنجاح! يرجى انتظار موافقة مدير معهد الجنوب لتفعيله.'
-    ]);
-    exit;
-}
-
-// 6. إضافة اسم طالب وتوليد يوزر تلقائياً (أو استخدام يوزر تسلسلي مخصص إذا أُرسل)
-if ($action === 'quick_add_students') {
-    if (!isset($_SESSION['user_id']) || !in_array($_SESSION['user_role'], ['admin', 'teacher'])) {
-        echo json_encode(['status' => 'error', 'message' => 'هذه الصلاحية للإدارة والأساتذة فقط.']);
-        exit;
-    }
-
-    $rawNames = trim($_POST['student_names'] ?? '');
-    $classLevel = trim($_POST['class_level'] ?? '');
-    $customUsername = preg_replace('/[^a-zA-Z0-9_-]/', '', trim($_POST['custom_username'] ?? ''));
-
-    if ($classLevel === '' || $classLevel === 'none') {
-        $classLevel = null;
-    }
-
-    if (empty($rawNames)) {
-        echo json_encode(['status' => 'error', 'message' => 'يرجى كتابة اسم الطالب.']);
-        exit;
-    }
-
-    $lines = preg_split('/\r\n|\r|\n/', $rawNames);
-    $createdStudents = [];
-
-    $insStmt = $pdo->prepare("
-        INSERT INTO users (full_name, username, password_hash, plain_pass, role, class_level, status) 
-        VALUES (?, ?, ?, ?, 'student', ?, 'approved')
-    ");
-    $chkUserStmt = $pdo->prepare("SELECT id FROM users WHERE username = ?");
-
-    foreach ($lines as $idx => $line) {
-        $name = trim($line);
-        if (empty($name)) continue;
-
-        $chosenUsername = '';
-        if (!empty($customUsername)) {
-            $candidate = (count($lines) === 1) ? $customUsername : ($customUsername . '_' . ($idx + 1));
-            $chkUserStmt->execute([$candidate]);
-            if (!$chkUserStmt->fetch()) {
-                $chosenUsername = $candidate;
-            }
-        }
-        if (empty($chosenUsername)) {
-            $chosenUsername = generateUniqueStudentUsername($pdo, $name);
-        }
-
-        $autoPassword = strval(rand(100000, 999999));
-        $hash = password_hash($autoPassword, PASSWORD_DEFAULT);
-
-        $insStmt->execute([$name, $chosenUsername, $hash, $autoPassword, $classLevel]);
-
-        $createdStudents[] = [
-            'id' => $pdo->lastInsertId(),
-            'full_name' => $name,
-            'username' => $chosenUsername,
-            'password' => $autoPassword,
-            'class_level' => $classLevel
-        ];
-    }
-
-    if (count($createdStudents) === 0) {
-        echo json_encode(['status' => 'error', 'message' => 'لم يتم إدخال أي اسم صالح.']);
-        exit;
-    }
-
-    echo json_encode([
-        'status' => 'success',
-        'message' => 'تم إنشاء ' . count($createdStudents) . ' حساب تلميذ وتوليد اليوزر تلقائياً!',
-        'created' => $createdStudents
-    ]);
-    exit;
-}
-
-// 6.5 تعيين أو تعديل صف الطالب
-if ($action === 'set_student_class') {
-    if (!isset($_SESSION['user_id'])) {
-        echo json_encode(['status' => 'error', 'message' => 'يجب تسجيل الدخول أولاً.']);
-        exit;
-    }
-
-    $newClass = trim($_POST['class_level'] ?? '');
-    if ($newClass === '' || $newClass === 'none') {
-        $newClass = null;
-    }
-
-    if ($_SESSION['user_role'] === 'student') {
-        if (empty($newClass)) {
-            echo json_encode(['status' => 'error', 'message' => 'يرجى اختيار صفك الدراسي.']);
-            exit;
-        }
-        $stmt = $pdo->prepare("UPDATE users SET class_level = ? WHERE id = ? AND role = 'student'");
-        $stmt->execute([$newClass, $_SESSION['user_id']]);
-        $_SESSION['user_class'] = $newClass;
-        echo json_encode(['status' => 'success', 'message' => "تم تثبيت صفك ($newClass) بنجاح!", 'class_level' => $newClass]);
-        exit;
-    } elseif (in_array($_SESSION['user_role'], ['admin', 'teacher'])) {
-        $targetId = intval($_POST['user_id'] ?? 0);
-        $stmt = $pdo->prepare("UPDATE users SET class_level = ? WHERE id = ? AND role = 'student'");
-        $stmt->execute([$newClass, $targetId]);
-        echo json_encode(['status' => 'success', 'message' => 'تم تحديث صف التلميذ بنجاح!']);
-        exit;
-    }
-
-    echo json_encode(['status' => 'error', 'message' => 'غير مصرح لك.']);
-    exit;
-}
-
-// 7. تسجيل الدخول الموحد
-if ($action === 'login') {
-    $username = trim($_POST['username'] ?? '');
-    $password = $_POST['password'] ?? '';
-
-    $stmt = $pdo->prepare("SELECT * FROM users WHERE username = ?");
-    $stmt->execute([$username]);
-    $user = $stmt->fetch();
-
-    if ($user && password_verify($password, $user['password_hash'])) {
-        if ($user['role'] !== 'admin' && $user['status'] !== 'approved') {
-            echo json_encode([
-                'status' => 'error',
-                'message' => 'حسابك قيد المراجعة حالياً. يجب أن يوافق عليه مدير معهد الجنوب أولاً.'
-            ]);
-            exit;
-        }
-
-        $_SESSION['user_id'] = $user['id'];
-        $_SESSION['user_name'] = $user['full_name'];
-        $_SESSION['user_username'] = $user['username'];
-        $_SESSION['user_role'] = $user['role'];
-        $_SESSION['user_class'] = $user['class_level'];
-
-        echo json_encode([
-            'status' => 'success',
-            'user' => [
-                'id' => $user['id'],
-                'full_name' => $user['full_name'],
-                'username' => $user['username'],
-                'role' => $user['role'],
-                'class_level' => $user['class_level']
-            ]
-        ]);
-    } else {
-        echo json_encode(['status' => 'error', 'message' => 'اسم المستخدم أو كلمة المرور غير صحيحة.']);
-    }
-    exit;
-}
-
-// 8. تسجيل الخروج
-if ($action === 'logout') {
-    session_destroy();
-    echo json_encode(['status' => 'success']);
-    exit;
-}
-
-// 9. جلب المستخدمين
-if ($action === 'get_users') {
-    if (!isset($_SESSION['user_id']) || !in_array($_SESSION['user_role'], ['admin', 'teacher'])) {
-        echo json_encode(['status' => 'error', 'message' => 'غير مصرح لك.']);
-        exit;
-    }
-
-    if ($_SESSION['user_role'] === 'admin') {
-        $stmt = $pdo->query("SELECT id, full_name, username, plain_pass, role, class_level, status, created_at FROM users WHERE role != 'admin' ORDER BY FIELD(role, 'student', 'teacher'), id DESC");
-    } else {
-        $stmt = $pdo->query("SELECT id, full_name, username, plain_pass, role, class_level, status, created_at FROM users WHERE role = 'student' ORDER BY id DESC");
-    }
-    echo json_encode(['status' => 'success', 'users' => $stmt->fetchAll()]);
-    exit;
-}
-
-if ($action === 'approve_user') {
-    if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'admin') {
-        echo json_encode(['status' => 'error', 'message' => 'غير مصرح لك.']);
-        exit;
-    }
-
-    $uid = intval($_POST['user_id'] ?? 0);
-    $stmt = $pdo->prepare("UPDATE users SET status = 'approved' WHERE id = ? AND role != 'admin'");
-    $stmt->execute([$uid]);
-    echo json_encode(['status' => 'success', 'message' => 'تم تفعيل الحساب بنجاح!']);
-    exit;
-}
-
-if ($action === 'delete_user') {
-    if (!isset($_SESSION['user_id']) || !in_array($_SESSION['user_role'], ['admin', 'teacher'])) {
-        echo json_encode(['status' => 'error', 'message' => 'غير مصرح لك.']);
-        exit;
-    }
-
-    $uid = intval($_POST['user_id'] ?? 0);
-
-    if ($_SESSION['user_role'] === 'teacher') {
-        $chk = $pdo->prepare("SELECT role FROM users WHERE id = ?");
-        $chk->execute([$uid]);
-        $target = $chk->fetch();
-        if (!$target || $target['role'] !== 'student') {
-            echo json_encode(['status' => 'error', 'message' => 'يمكنك حذف حسابات التلاميذ فقط.']);
-            exit;
-        }
-    }
-
-    $filesStmt = $pdo->prepare("SELECT file_path FROM tasks WHERE teacher_id = ?");
-    $filesStmt->execute([$uid]);
-    foreach ($filesStmt->fetchAll() as $row) {
-        if (!empty($row['file_path']) && file_exists(__DIR__ . '/' . $row['file_path'])) {
-            unlink(__DIR__ . '/' . $row['file_path']);
-        }
-    }
-
-    $pdo->prepare("DELETE FROM tasks WHERE teacher_id = ?")->execute([$uid]);
-    $stmt = $pdo->prepare("DELETE FROM users WHERE id = ? AND role != 'admin'");
-    $stmt->execute([$uid]);
-    echo json_encode(['status' => 'success', 'message' => 'تم حذف الحساب بنجاح.']);
-    exit;
-}
-
-// 10. تعديل بيانات المدير
-if ($action === 'update_admin_credentials') {
-    if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'admin') {
-        echo json_encode(['status' => 'error', 'message' => 'غير مصرح لك.']);
-        exit;
-    }
-
-    $new_name = trim($_POST['full_name'] ?? '');
-    $new_user = trim($_POST['username'] ?? '');
-    $new_pass = $_POST['password'] ?? '';
-
-    if (empty($new_name) || empty($new_user)) {
-        echo json_encode(['status' => 'error', 'message' => 'الاسم واسم المستخدم مطلوبان.']);
-        exit;
-    }
-
-    if (!empty($new_pass)) {
-        $hash = password_hash($new_pass, PASSWORD_DEFAULT);
-        $stmt = $pdo->prepare("UPDATE users SET full_name = ?, username = ?, password_hash = ? WHERE id = ?");
-        $stmt->execute([$new_name, $new_user, $hash, $_SESSION['user_id']]);
-    } else {
-        $stmt = $pdo->prepare("UPDATE users SET full_name = ?, username = ? WHERE id = ?");
-        $stmt->execute([$new_name, $new_user, $_SESSION['user_id']]);
-    }
-
-    $_SESSION['user_name'] = $new_name;
-    $_SESSION['user_username'] = $new_user;
-
-    echo json_encode(['status' => 'success', 'message' => 'تم تحديث بيانات المدير بنجاح!']);
-    exit;
-}
-
-// 10.5 تسجيل مشاهدة التلميذ لفرض أو إعلان
-if ($action === 'mark_task_seen') {
-    if (!isset($_SESSION['user_id']) || ($_SESSION['user_role'] ?? '') !== 'student') {
-        echo json_encode(['status' => 'ignored']);
-        exit;
-    }
-
-    $taskId = intval($_POST['task_id'] ?? 0);
-    $studentId = intval($_SESSION['user_id']);
-
-    if ($taskId <= 0) {
-        echo json_encode(['status' => 'error', 'message' => 'رقم المنشور غير صالح.']);
-        exit;
-    }
-
-    $chkTask = $pdo->prepare("SELECT id, class_level FROM tasks WHERE id = ?");
-    $chkTask->execute([$taskId]);
-    $taskRow = $chkTask->fetch();
-
-    if (!$taskRow) {
-        echo json_encode(['status' => 'error', 'message' => 'المنشور غير موجود.']);
-        exit;
-    }
-
-    $insView = $pdo->prepare("
-        INSERT INTO task_views (task_id, student_id, seen_at)
-        VALUES (?, ?, CURRENT_TIMESTAMP)
-        ON DUPLICATE KEY UPDATE seen_at = CURRENT_TIMESTAMP
-    ");
-    $insView->execute([$taskId, $studentId]);
-
-    echo json_encode(['status' => 'success']);
-    exit;
-}
-
-// دالة مساعدة لإرفاق قائمة المشاهدين لكل مهمة للأساتذة والمدير
-function attachViewersToTasks(PDO $pdo, array $tasks): array {
-    if (empty($tasks)) {
-        return [];
-    }
-
-    $taskIds = array_map(fn($t) => intval($t['id']), $tasks);
-    $placeholders = implode(',', array_fill(0, count($taskIds), '?'));
-
-    $sql = "
-        SELECT 
-            tv.task_id,
-            tv.student_id,
-            tv.seen_at,
-            u.full_name,
-            u.username,
-            u.class_level
-        FROM task_views tv
-        JOIN users u ON tv.student_id = u.id
-        WHERE tv.task_id IN ($placeholders)
-        ORDER BY tv.seen_at DESC
-    ";
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute($taskIds);
-    $rows = $stmt->fetchAll();
-
-    $byTask = [];
-    foreach ($rows as $r) {
-        $tid = intval($r['task_id']);
-        if (!isset($byTask[$tid])) {
-            $byTask[$tid] = [];
-        }
-        $byTask[$tid][] = [
-            'student_id' => intval($r['student_id']),
-            'full_name' => $r['full_name'],
-            'username' => $r['username'],
-            'class_level' => $r['class_level'],
-            'seen_at' => $r['seen_at']
-        ];
-    }
-
-    foreach ($tasks as &$task) {
-        $tid = intval($task['id']);
-        $list = $byTask[$tid] ?? [];
-        $task['seen_by'] = $list;
-        $task['views_count'] = count($list);
-    }
-    unset($task);
-
-    return $tasks;
-}
-
-// 11. جلب المهام
-if ($action === 'get_tasks') {
-    if (!isset($_SESSION['user_id'])) {
-        echo json_encode(['status' => 'error', 'message' => 'يجب تسجيل الدخول أولاً.']);
-        exit;
-    }
-
-    $role = $_SESSION['user_role'];
-
-    if ($role === 'student') {
-        $stmtU = $pdo->prepare("SELECT class_level FROM users WHERE id = ?");
-        $stmtU->execute([$_SESSION['user_id']]);
-        $uRow = $stmtU->fetch();
-        $studentClass = $uRow ? trim($uRow['class_level'] ?? '') : '';
-
-        if (empty($studentClass)) {
-            echo json_encode(['status' => 'need_class', 'tasks' => []]);
-            exit;
-        }
-
-        $stmt = $pdo->prepare("
-            SELECT tasks.*, users.full_name AS teacher_name 
-            FROM tasks 
-            JOIN users ON tasks.teacher_id = users.id 
-            WHERE tasks.class_level = ?
-            ORDER BY tasks.due_date ASC, tasks.created_at DESC
-        ");
-        $stmt->execute([$studentClass]);
-        echo json_encode(['status' => 'success', 'tasks' => $stmt->fetchAll(), 'student_class' => $studentClass]);
-        exit;
-    } elseif ($role === 'teacher') {
-        $stmt = $pdo->prepare("
-            SELECT tasks.*, users.full_name AS teacher_name 
-            FROM tasks 
-            JOIN users ON tasks.teacher_id = users.id 
-            WHERE tasks.teacher_id = ?
-            ORDER BY tasks.due_date ASC, tasks.created_at DESC
-        ");
-        $stmt->execute([$_SESSION['user_id']]);
-        $tasks = attachViewersToTasks($pdo, $stmt->fetchAll());
-        echo json_encode(['status' => 'success', 'tasks' => $tasks]);
-        exit;
-    } else {
-        $stmt = $pdo->query("
-            SELECT tasks.*, users.full_name AS teacher_name 
-            FROM tasks 
-            JOIN users ON tasks.teacher_id = users.id 
-            ORDER BY tasks.due_date ASC, tasks.created_at DESC
-        ");
-        $tasks = attachViewersToTasks($pdo, $stmt->fetchAll());
-        echo json_encode(['status' => 'success', 'tasks' => $tasks]);
-        exit;
-    }
-}
-
-// 12. نشر مادة / واجب
-if ($action === 'add_task') {
-    if (!isset($_SESSION['user_id']) || !in_array($_SESSION['user_role'], ['admin', 'teacher'])) {
-        echo json_encode(['status' => 'error', 'message' => 'هذه الصلاحية للأساتذة والإدارة فقط.']);
-        exit;
-    }
-
-    $class_level = trim($_POST['class_level'] ?? '');
-    $subject_name = trim($_POST['subject_name'] ?? '');
-    $task_type = trim($_POST['task_type'] ?? 'واجب');
-    $due_date = $_POST['due_date'] ?? '';
-    $description = trim($_POST['description'] ?? '');
-    $attachment_url = trim($_POST['attachment_url'] ?? '');
-
-    if (empty($class_level) || empty($subject_name) || empty($due_date) || empty($description)) {
-        echo json_encode(['status' => 'error', 'message' => 'يرجى ملء جميع الحقول المطلوبة.']);
-        exit;
-    }
-
-    $pdo->prepare("INSERT IGNORE INTO custom_filters (filter_category, filter_value, created_by) VALUES ('class_level', ?, ?)")->execute([$class_level, $_SESSION['user_id']]);
-    $pdo->prepare("INSERT IGNORE INTO custom_filters (filter_category, filter_value, created_by) VALUES ('task_type', ?, ?)")->execute([$task_type, $_SESSION['user_id']]);
-
-    $file_path = null;
-    $file_name = null;
-
-    if (isset($_FILES['task_file']) && $_FILES['task_file']['error'] === UPLOAD_ERR_OK) {
-        $upload_dir = __DIR__ . '/uploads/';
-        if (!is_dir($upload_dir)) {
-            mkdir($upload_dir, 0775, true);
-        }
-
-        $original_name = basename($_FILES['task_file']['name']);
-        $ext = strtolower(pathinfo($original_name, PATHINFO_EXTENSION));
-        $allowed_exts = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'txt', 'zip'];
-
-        if (!in_array($ext, $allowed_exts)) {
-            echo json_encode(['status' => 'error', 'message' => 'صيغة الملف غير مدعومة.']);
-            exit;
-        }
-
-        if ($_FILES['task_file']['size'] > 15 * 1024 * 1024) {
-            echo json_encode(['status' => 'error', 'message' => 'الحد الأقصى لحجم الملف 15MB.']);
-            exit;
-        }
-
-        $safe_filename = uniqid('file_', true) . '.' . $ext;
-        if (move_uploaded_file($_FILES['task_file']['tmp_name'], $upload_dir . $safe_filename)) {
-            $file_path = 'uploads/' . $safe_filename;
-            $file_name = $original_name;
-        }
-    }
-
-    $stmt = $pdo->prepare("
-        INSERT INTO tasks (teacher_id, class_level, subject_name, task_type, due_date, description, attachment_url, file_path, file_name) 
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ");
-    $stmt->execute([
-        $_SESSION['user_id'],
-        $class_level,
-        $subject_name,
-        $task_type,
-        $due_date,
-        $description,
-        $attachment_url ?: null,
-        $file_path,
-        $file_name
-    ]);
-
-    echo json_encode(['status' => 'success', 'message' => "تم النشر لصف ($class_level) في مفكرة معهد الجنوب بنجاح!"]);
-    exit;
-}
-
-// 13. حذف مهمة
-if ($action === 'delete_task') {
-    if (!isset($_SESSION['user_id']) || !in_array($_SESSION['user_role'], ['admin', 'teacher'])) {
-        echo json_encode(['status' => 'error', 'message' => 'غير مصرح لك.']);
-        exit;
-    }
-
-    $task_id = intval($_POST['task_id'] ?? 0);
-    $is_admin = ($_SESSION['user_role'] === 'admin');
-
-    if ($is_admin) {
-        $stmt = $pdo->prepare("SELECT file_path FROM tasks WHERE id = ?");
-        $stmt->execute([$task_id]);
-    } else {
-        $stmt = $pdo->prepare("SELECT file_path FROM tasks WHERE id = ? AND teacher_id = ?");
-        $stmt->execute([$task_id, $_SESSION['user_id']]);
-    }
-
-    $task = $stmt->fetch();
-    if ($task) {
-        if (!empty($task['file_path']) && file_exists(__DIR__ . '/' . $task['file_path'])) {
-            unlink(__DIR__ . '/' . $task['file_path']);
-        }
-        $del = $pdo->prepare("DELETE FROM tasks WHERE id = ?");
-        $del->execute([$task_id]);
-        echo json_encode(['status' => 'success', 'message' => 'تم الحذف بنجاح.']);
-    } else {
-        echo json_encode(['status' => 'error', 'message' => 'لا تملك صلاحية حذف هذه المهمة.']);
-    }
-    exit;
-}
-
-echo json_encode(['status' => 'error', 'message' => 'طلب غير صالح.']);
-?>
+    if (empty($full_name) \vert{}\vert{} empty($username)

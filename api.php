@@ -56,6 +56,16 @@ CREATE TABLE IF NOT EXISTS tasks (
     file_name VARCHAR(255) DEFAULT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS task_views (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    task_id INT NOT NULL,
+    student_id INT NOT NULL,
+    seen_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY unique_task_student_view (task_id, student_id),
+    CONSTRAINT fk_task_views_task FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE,
+    CONSTRAINT fk_task_views_student FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ");
 
 try {
@@ -244,7 +254,7 @@ if ($action === 'register_teacher') {
     exit;
 }
 
-// 6. إضافة اسم طالب وتوليد يوزر تلقائياً
+// 6. إضافة اسم طالب وتوليد يوزر تلقائياً (أو استخدام يوزر تسلسلي مخصص إذا أُرسل)
 if ($action === 'quick_add_students') {
     if (!isset($_SESSION['user_id']) || !in_array($_SESSION['user_role'], ['admin', 'teacher'])) {
         echo json_encode(['status' => 'error', 'message' => 'هذه الصلاحية للإدارة والأساتذة فقط.']);
@@ -253,6 +263,8 @@ if ($action === 'quick_add_students') {
 
     $rawNames = trim($_POST['student_names'] ?? '');
     $classLevel = trim($_POST['class_level'] ?? '');
+    $customUsername = preg_replace('/[^a-zA-Z0-9_-]/', '', trim($_POST['custom_username'] ?? ''));
+
     if ($classLevel === '' || $classLevel === 'none') {
         $classLevel = null;
     }
@@ -269,21 +281,33 @@ if ($action === 'quick_add_students') {
         INSERT INTO users (full_name, username, password_hash, plain_pass, role, class_level, status) 
         VALUES (?, ?, ?, ?, 'student', ?, 'approved')
     ");
+    $chkUserStmt = $pdo->prepare("SELECT id FROM users WHERE username = ?");
 
-    foreach ($lines as $line) {
+    foreach ($lines as $idx => $line) {
         $name = trim($line);
         if (empty($name)) continue;
 
-        $autoUsername = generateUniqueStudentUsername($pdo, $name);
+        $chosenUsername = '';
+        if (!empty($customUsername)) {
+            $candidate = (count($lines) === 1) ? $customUsername : ($customUsername . '_' . ($idx + 1));
+            $chkUserStmt->execute([$candidate]);
+            if (!$chkUserStmt->fetch()) {
+                $chosenUsername = $candidate;
+            }
+        }
+        if (empty($chosenUsername)) {
+            $chosenUsername = generateUniqueStudentUsername($pdo, $name);
+        }
+
         $autoPassword = strval(rand(100000, 999999));
         $hash = password_hash($autoPassword, PASSWORD_DEFAULT);
 
-        $insStmt->execute([$name, $autoUsername, $hash, $autoPassword, $classLevel]);
+        $insStmt->execute([$name, $chosenUsername, $hash, $autoPassword, $classLevel]);
 
         $createdStudents[] = [
             'id' => $pdo->lastInsertId(),
             'full_name' => $name,
-            'username' => $autoUsername,
+            'username' => $chosenUsername,
             'password' => $autoPassword,
             'class_level' => $classLevel
         ];
@@ -477,7 +501,94 @@ if ($action === 'update_admin_credentials') {
     exit;
 }
 
-// 11. جلب المهام (التلميذ يرى دروس صفه فقط بشكل صارم ومؤمّن من السيرفر)
+// 10.5 تسجيل مشاهدة التلميذ لفرض أو إعلان
+if ($action === 'mark_task_seen') {
+    if (!isset($_SESSION['user_id']) || ($_SESSION['user_role'] ?? '') !== 'student') {
+        echo json_encode(['status' => 'ignored']);
+        exit;
+    }
+
+    $taskId = intval($_POST['task_id'] ?? 0);
+    $studentId = intval($_SESSION['user_id']);
+
+    if ($taskId <= 0) {
+        echo json_encode(['status' => 'error', 'message' => 'رقم المنشور غير صالح.']);
+        exit;
+    }
+
+    $chkTask = $pdo->prepare("SELECT id, class_level FROM tasks WHERE id = ?");
+    $chkTask->execute([$taskId]);
+    $taskRow = $chkTask->fetch();
+
+    if (!$taskRow) {
+        echo json_encode(['status' => 'error', 'message' => 'المنشور غير موجود.']);
+        exit;
+    }
+
+    $insView = $pdo->prepare("
+        INSERT INTO task_views (task_id, student_id, seen_at)
+        VALUES (?, ?, CURRENT_TIMESTAMP)
+        ON DUPLICATE KEY UPDATE seen_at = CURRENT_TIMESTAMP
+    ");
+    $insView->execute([$taskId, $studentId]);
+
+    echo json_encode(['status' => 'success']);
+    exit;
+}
+
+// دالة مساعدة لإرفاق قائمة المشاهدين لكل مهمة للأساتذة والمدير
+function attachViewersToTasks(PDO $pdo, array $tasks): array {
+    if (empty($tasks)) {
+        return [];
+    }
+
+    $taskIds = array_map(fn($t) => intval($t['id']), $tasks);
+    $placeholders = implode(',', array_fill(0, count($taskIds), '?'));
+
+    $sql = "
+        SELECT 
+            tv.task_id,
+            tv.student_id,
+            tv.seen_at,
+            u.full_name,
+            u.username,
+            u.class_level
+        FROM task_views tv
+        JOIN users u ON tv.student_id = u.id
+        WHERE tv.task_id IN ($placeholders)
+        ORDER BY tv.seen_at DESC
+    ";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($taskIds);
+    $rows = $stmt->fetchAll();
+
+    $byTask = [];
+    foreach ($rows as $r) {
+        $tid = intval($r['task_id']);
+        if (!isset($byTask[$tid])) {
+            $byTask[$tid] = [];
+        }
+        $byTask[$tid][] = [
+            'student_id' => intval($r['student_id']),
+            'full_name' => $r['full_name'],
+            'username' => $r['username'],
+            'class_level' => $r['class_level'],
+            'seen_at' => $r['seen_at']
+        ];
+    }
+
+    foreach ($tasks as &$task) {
+        $tid = intval($task['id']);
+        $list = $byTask[$tid] ?? [];
+        $task['seen_by'] = $list;
+        $task['views_count'] = count($list);
+    }
+    unset($task);
+
+    return $tasks;
+}
+
+// 11. جلب المهام
 if ($action === 'get_tasks') {
     if (!isset($_SESSION['user_id'])) {
         echo json_encode(['status' => 'error', 'message' => 'يجب تسجيل الدخول أولاً.']);
@@ -516,7 +627,8 @@ if ($action === 'get_tasks') {
             ORDER BY tasks.due_date ASC, tasks.created_at DESC
         ");
         $stmt->execute([$_SESSION['user_id']]);
-        echo json_encode(['status' => 'success', 'tasks' => $stmt->fetchAll()]);
+        $tasks = attachViewersToTasks($pdo, $stmt->fetchAll());
+        echo json_encode(['status' => 'success', 'tasks' => $tasks]);
         exit;
     } else {
         $stmt = $pdo->query("
@@ -525,7 +637,8 @@ if ($action === 'get_tasks') {
             JOIN users ON tasks.teacher_id = users.id 
             ORDER BY tasks.due_date ASC, tasks.created_at DESC
         ");
-        echo json_encode(['status' => 'success', 'tasks' => $stmt->fetchAll()]);
+        $tasks = attachViewersToTasks($pdo, $stmt->fetchAll());
+        echo json_encode(['status' => 'success', 'tasks' => $tasks]);
         exit;
     }
 }

@@ -83,7 +83,7 @@
         /* Staff Messaging Stream Layout */
         .wa-chat-shell {
             display: grid;
-            grid-template-columns: 280px 1fr;
+            grid-template-columns: 290px 1fr;
             background: #fff;
             border-radius: 12px;
             overflow: hidden;
@@ -109,7 +109,7 @@
         .wa-sidebar-title { font-size: 0.82rem; font-weight: 800; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
         .wa-chat-list { overflow-y: auto; flex: 1; }
         .wa-chat-item {
-            padding: 0.55rem 0.7rem;
+            padding: 0.52rem 0.7rem;
             border-bottom: 1px solid #f0f2f5;
             cursor: pointer;
             display: flex;
@@ -120,9 +120,9 @@
         .wa-chat-item:hover { background: #f5f6f6; }
         .wa-chat-item.active { background: #e9edef; }
         .wa-avatar {
-            width: 36px; height: 36px; border-radius: 50%;
+            width: 34px; height: 34px; border-radius: 50%;
             background: var(--wa-teal); color: #fff;
-            font-weight: 800; font-size: 0.76rem;
+            font-weight: 800; font-size: 0.74rem;
             display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         }
         .wa-chat-meta { flex: 1; min-width: 0; }
@@ -132,13 +132,16 @@
         .wa-chat-preview { font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 0.08rem; }
         .wa-unread-pill { background: var(--wa-green); color: #062e29; font-size: 0.63rem; font-weight: 800; padding: 0.02rem 0.42rem; border-radius: 10px; }
 
+        .class-block-box {
+            border-bottom: 1px solid #e2e8f0;
+            background: #fff;
+        }
         .class-group-head {
             display: flex;
             justify-content: space-between;
             align-items: center;
             padding: 0.45rem 0.65rem;
             background: #f1f5f9;
-            border-bottom: 1px solid #e2e8f0;
             cursor: pointer;
             font-size: 0.76rem;
             font-weight: 800;
@@ -147,18 +150,27 @@
         }
         .class-group-head:hover { background: #e2e8f0; }
         .class-group-head.active-class { background: #dcfce7; color: var(--primary-dark); }
-        .class-subj-item {
-            padding: 0.4rem 1.05rem 0.4rem 0.65rem;
-            border-bottom: 1px solid #f1f5f9;
+        .class-subjects-visible-list {
+            padding: 0.25rem 0.5rem 0.35rem 0.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.22rem;
             background: #fcfcfd;
+        }
+        .class-subj-item {
+            padding: 0.34rem 0.55rem;
+            border-radius: 7px;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
             cursor: pointer;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 0.3rem;
+            transition: all 0.12s ease;
         }
-        .class-subj-item:hover { background: #f5f6f6; }
-        .class-subj-item.active { background: #e9edef; }
+        .class-subj-item:hover { background: #f0fdf4; border-color: #86efac; }
+        .class-subj-item.active { background: #dcfce7; border-color: var(--wa-teal); }
 
         .wa-main-pane {
             display: flex;
@@ -682,7 +694,7 @@
             <aside class="wa-sidebar">
                 <div class="wa-sidebar-head">
                     <div class="wa-sidebar-title">
-                        <span>📚 الاختصاصات والمواد</span>
+                        <span>📚 الصفوف والمواد</span>
                         <span class="stats-pill" id="waTotalMsgBadge">0</span>
                     </div>
                     <input type="text" id="waChatSearchInput" placeholder="بحث في الصفوف أو المواد...">
@@ -944,7 +956,6 @@
     let openViewersTaskIds = {};
     let selectedStudentCategory = 'all';
     let selectedWaRoom = 'all';
-    let expandedStaffClasses = {};
     let studentPollTimer = null;
 
     function getStudentStorageKey(prefix) {
@@ -1087,17 +1098,6 @@
         if (src.attachment_url) document.getElementById('waComposerUrl').value = src.attachment_url;
     };
 
-    window.toggleStaffClassExpand = function(className) {
-        expandedStaffClasses[className] = !expandedStaffClasses[className];
-        selectedWaRoom = `class:${className}`;
-        const waClassSel = document.getElementById('waComposerClass');
-        if (waClassSel && Array.from(waClassSel.options).some(o => o.value === className)) {
-            waClassSel.value = className;
-        }
-        document.getElementById('staffWhatsAppShell').classList.add('mobile-room-open');
-        renderWhatsAppChat();
-    };
-
     window.selectWaRoom = function(roomKey) {
         selectedWaRoom = roomKey;
         const waClassSel = document.getElementById('waComposerClass');
@@ -1202,31 +1202,23 @@
         });
 
         const classesHtml = classEntries.map(entry => {
-            const isExpanded = !!expandedStaffClasses[entry.className] || selectedWaRoom === `class:${entry.className}` || Object.values(entry.subjects).some(s => s.roomKey === selectedWaRoom);
             const isClassSelected = selectedWaRoom === `class:${entry.className}`;
             const subjectsArr = Object.values(entry.subjects);
 
             const subItemsHtml = subjectsArr.length ? subjectsArr.map(subj => {
                 const isSubjActive = selectedWaRoom === subj.roomKey;
-                const latest = subj.tasks[0];
                 return `<div class="class-subj-item ${isSubjActive ? 'active' : ''}" onclick="event.stopPropagation(); selectWaRoom('${subj.roomKey.replace(/'/g, "\\'")}')">
-                    <div style="min-width:0; flex:1;">
-                        <div style="font-size:0.74rem; font-weight:800; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">• ${subj.name}</div>
-                        ${latest ? `<div style="font-size:0.66rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${latest.task_type}: ${latest.description}</div>` : ''}
-                    </div>
+                    <span style="font-size:0.74rem; font-weight:800; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">• ${subj.name}</span>
                     <span class="wa-unread-pill">${subj.tasks.length}</span>
                 </div>`;
-            }).join('') : `<div style="padding:0.35rem 1.05rem; font-size:0.68rem; color:var(--muted); background:#fcfcfd; border-bottom:1px solid #f1f5f9;">لا توجد مواد منشورة بعد</div>`;
+            }).join('') : `<div style="padding:0.2rem 0.55rem 0.3rem; font-size:0.67rem; color:var(--muted);">لا توجد مواد بعد</div>`;
 
-            return `<div>
-                <div class="class-group-head ${isClassSelected ? 'active-class' : ''}" onclick="toggleStaffClassExpand('${entry.className.replace(/'/g, "\\'")}')">
+            return `<div class="class-block-box">
+                <div class="class-group-head ${isClassSelected ? 'active-class' : ''}" onclick="selectWaRoom('class:${entry.className.replace(/'/g, "\\'")}')">
                     <span>🎓 ${entry.className}</span>
-                    <span style="display:flex; align-items:center; gap:0.3rem;">
-                        <span class="badge-count">${entry.total}</span>
-                        <span style="font-size:0.68rem; color:var(--muted);">${isExpanded ? '▾' : '▸'}</span>
-                    </span>
+                    <span class="badge-count">${entry.total}</span>
                 </div>
-                <div class="${isExpanded ? '' : 'hidden'}">${subItemsHtml}</div>
+                <div class="class-subjects-visible-list">${subItemsHtml}</div>
             </div>`;
         }).join('');
 
@@ -1344,7 +1336,6 @@
             const data = await res.json();
             if (data.status === 'success') {
                 unlockTeacherRoom(chosenClass, chosenSubject);
-                expandedStaffClasses[chosenClass] = true;
                 const keepClass = document.getElementById('waComposerClass').value;
                 const keepType = document.getElementById('waComposerType').value;
                 const keepSubj = document.getElementById('waComposerSubject').value;
@@ -2103,7 +2094,6 @@
             const data = await res.json(); alert(data.message);
             if (data.status === 'success') {
                 unlockTeacherRoom(chosenClass, chosenSubject);
-                expandedStaffClasses[chosenClass] = true;
                 e.target.reset();
                 taskFileLabel.textContent = 'اختياري';
                 taskFileBox.classList.remove('has-file');

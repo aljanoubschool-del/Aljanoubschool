@@ -1,7 +1,24 @@
 <?php
+$sessDir = '/tmp/php_sessions';
+if (!is_dir($sessDir)) {
+    @mkdir($sessDir, 0777, true);
+}
+session_save_path($sessDir);
+ini_set('session.cookie_samesite', 'Lax');
+ini_set('session.cookie_secure', '0');
 session_start();
+
 header('Content-Type: application/json; charset=utf-8');
 require_once 'db.php';
+
+// دعم استقبال البيانات سواء كانت FormData أو JSON
+if (empty($_POST)) {
+    $rawInput = file_get_contents('php://input');
+    $jsonInput = json_decode($rawInput, true);
+    if (is_array($jsonInput)) {
+        $_POST = $jsonInput;
+    }
+}
 
 // إنشاء الجداول تلقائياً
 $pdo->exec("

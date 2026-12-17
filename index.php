@@ -808,6 +808,11 @@
                         <label>الصفوف / الاختصاصات التي تدرّسها (طلب للمدير)</label>
                         <div id="registerTeacherClassesPicker" class="teacher-classes-picker"></div>
                     </div>
+                    <div class="form-group" id="registerTeacherSubjectsGroup">
+                        <label>المواد التي تدرّسها (تظهر فوراً عند التلاميذ)</label>
+                        <input type="text" id="registerTeacherSubjects" name="taught_subjects" placeholder="مثال: محاسبة، تسويق، إعلان" required>
+                        <div id="registerTeacherSubjectsChips" class="suggested-subjects-row"></div>
+                    </div>
                     <button type="submit" class="btn btn-primary">إرسال طلب للمدير</button>
                 </form>
 
@@ -1097,6 +1102,7 @@
     const DEFAULT_SUBJECT_SUGGESTIONS = ["إعلان", "محاسبة", "تسويق", "فرنسي", "إنكليزي", "رياضيات", "معلوماتية", "تمريض"];
     const TEACHER_CLASSES_MAP_KEY = 'instituteTeacherAssignedClassesMap';
     const PENDING_TEACHER_REQUESTS_KEY = 'institutePendingTeacherRequests';
+    const CLASS_SUBJECTS_MAP_KEY = 'instituteClassSubjectsMap';
 
     const ALL_SECTIONS = ['agendaSection', 'publishSection', 'studentsSection', 'teachersSection', 'specialtiesSection', 'adminSettingsSection'];
 
@@ -1125,6 +1131,53 @@
     let studentPollTimer = null;
     let autoSeenObserver = null;
     let pendingSeenTimers = {};
+
+    function parseSubjectsList(raw) {
+        return Array.from(new Set(
+            String(raw || '').split(/[,،\r\n]+/).map(s => s.trim()).filter(Boolean)
+        ));
+    }
+
+    function getClassSubjectsMap() {
+        try { return JSON.parse(localStorage.getItem(CLASS_SUBJECTS_MAP_KEY)) || {}; }
+        catch (e) { return {}; }
+    }
+
+    function registerSubjectsForClasses(classesArr, subjectsArr) {
+        if (!Array.isArray(classesArr) || !Array.isArray(subjectsArr)) return;
+        const map = getClassSubjectsMap();
+        classesArr.forEach(cls => {
+            const cleanCls = String(cls || '').trim();
+            if (!cleanCls || cleanCls === 'none') return;
+            const existing = Array.isArray(map[cleanCls]) ? map[cleanCls] : [];
+            map[cleanCls] = Array.from(new Set([...existing, ...subjectsArr.map(s => String(s || '').trim()).filter(Boolean)]));
+        });
+        localStorage.setItem(CLASS_SUBJECTS_MAP_KEY, JSON.stringify(map));
+    }
+
+    function getSubjectsForClass(className) {
+        const cleanCls = String(className || '').trim();
+        if (!cleanCls || cleanCls === 'none') return [];
+        const map = getClassSubjectsMap();
+        return Array.isArray(map[cleanCls]) ? map[cleanCls] : [];
+    }
+
+    function renderRegisterTeacherSubjectsChips() {
+        const box = document.getElementById('registerTeacherSubjectsChips');
+        if (!box) return;
+        box.innerHTML = DEFAULT_SUBJECT_SUGGESTIONS.map(sub =>
+            `<button type="button" class="subj-quick-chip" onclick="addQuickSubjectToRegister('${sub.replace(/'/g, "\\'")}')">+ ${sub}</button>`
+        ).join('');
+    }
+
+    window.addQuickSubjectToRegister = function(sub) {
+        const inp = document.getElementById('registerTeacherSubjects');
+        if (!inp) return;
+        const list = parseSubjectsList(inp.value);
+        if (!list.includes(sub)) list.push(sub);
+        inp.value = list.join('، ');
+        inp.focus();
+    };
 
     function getTeacherClassesMap() {
         try { return JSON.parse(localStorage.getItem(TEACHER_CLASSES_MAP_KEY)) || {}; }
@@ -1186,6 +1239,7 @@
 
         if (!sourceClasses.length) {
             box.innerHTML = '<span style="font-size:0.7rem; color:var(--muted);">لا توجد صفوف متاحة حالياً.</span>';
+            renderRegisterTeacherSubjectsChips();
             return;
         }
 
@@ -1195,6 +1249,7 @@
                 <span>${cls}</span>
             </label>
         `).join('');
+        renderRegisterTeacherSubjectsChips();
     }
 
     window.editTeacherClassesByAdmin = async function(userId, username, fullName) {
@@ -1404,7 +1459,8 @@
     function syncStudentSubjectsAndNotifications(tasks) {
         if (!currentUser || currentUser.role !== 'student') return;
         const savedSubjects = getSavedStudentSubjects();
-        const subjectSet = new Set(savedSubjects);
+        const classSubjects = getSubjectsForClass(currentUser.class_level);
+        const subjectSet = new Set([...savedSubjects, ...classSubjects]);
         tasks.forEach(t => {
             const subj = (t.subject_name || '').trim();
             if (subj) subjectSet.add(subj);
@@ -2318,6 +2374,7 @@
         document.getElementById('tabRegister').classList.add('active'); document.getElementById('tabLogin').classList.remove('active');
         document.getElementById('registerForm').classList.remove('hidden'); document.getElementById('loginForm').classList.add('hidden');
         renderRegisterTeacherClassesPicker();
+        renderRegisterTeacherSubjectsChips();
     });
 
     document.getElementById('loginForm').addEventListener('submit', async e => {
@@ -2336,6 +2393,13 @@
             alert('يرجى اختيار صف أو اختصاص واحد على الأقل تدرّسه.');
             return;
         }
+        const taughtSubjects = parseSubjectsList(document.getElementById('registerTeacherSubjects')?.value || '');
+        if (!taughtSubjects.length) {
+            alert('يرجى كتابة مادة واحدة على الأقل تدرّسها.');
+            return;
+        }
+        registerSubjectsForClasses(selectedClasses, taughtSubjects);
+
         const unameVal = (e.target.username.value || '').trim();
         const fullNameVal = (e.target.full_name.value || '').trim();
         saveTeacherClassesForUsername(unameVal, selectedClasses);
@@ -2346,6 +2410,7 @@
             role: 'teacher',
             status: 'pending',
             assigned_classes: selectedClasses,
+            taught_subjects: taughtSubjects,
             from_local_fallback: true
         });
 
@@ -2353,6 +2418,7 @@
         fd.append('action', 'register_teacher');
         fd.append('requested_classes', JSON.stringify(selectedClasses));
         fd.append('class_level', selectedClasses[0]);
+        fd.append('taught_subjects', JSON.stringify(taughtSubjects));
 
         try {
             const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });

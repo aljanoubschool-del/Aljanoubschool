@@ -64,6 +64,15 @@ CREATE TABLE IF NOT EXISTS task_views (
     CONSTRAINT fk_task_views_task FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE,
     CONSTRAINT fk_task_views_student FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS class_subjects (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    class_level VARCHAR(100) NOT NULL,
+    subject_name VARCHAR(100) NOT NULL,
+    teacher_id INT DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY unique_class_subject (class_level, subject_name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ");
 
 try {
@@ -133,6 +142,34 @@ function generateUniqueStudentUsername($pdo, $fullName) {
     return 'std_' . uniqid();
 }
 
+function saveClassSubjectsMysql(PDO $pdo, array $classLevels, array $subjects, ?int $teacherId = null): void {
+    if (empty($classLevels) || empty($subjects)) {
+        return;
+    }
+
+    $stmt = $pdo->prepare("
+        INSERT IGNORE INTO class_subjects (class_level, subject_name, teacher_id)
+        VALUES (?, ?, ?)
+    ");
+
+    foreach ($classLevels as $cls) {
+        $cleanCls = trim((string)$cls);
+        if ($cleanCls === '' || $cleanCls === 'none') continue;
+
+        foreach ($subjects as $sub) {
+            $cleanSub = trim((string)$sub);
+            if ($cleanSub === '') continue;
+
+            $stmt->execute([$cleanCls, $cleanSub, $teacherId]);
+        }
+    }
+}
+
+function getAllClassSubjectsMysql(PDO $pdo): array {
+    $stmtSub = $pdo->query("SELECT class_level, subject_name FROM class_subjects ORDER BY id ASC");
+    return $stmtSub ? $stmtSub->fetchAll() : [];
+}
+
 $action = $_POST['action'] ?? $_GET['action'] ?? '';
 
 if ($action === 'check_session') {
@@ -174,7 +211,12 @@ if ($action === 'get_filters') {
         }
     }
 
-    echo json_encode(['status' => 'success', 'classes' => $classes, 'types' => $types]);
+    echo json_encode([
+        'status' => 'success',
+        'classes' => $classes,
+        'types' => $types,
+        'class_subjects' => getAllClassSubjectsMysql($pdo)
+    ]);
     exit;
 }
 
@@ -236,10 +278,26 @@ if ($action === 'register_teacher') {
     $hash = password_hash($password, PASSWORD_DEFAULT);
     $stmt = $pdo->prepare("INSERT INTO users (full_name, username, password_hash, role, status) VALUES (?, ?, ?, 'teacher', 'pending')");
     $stmt->execute([$full_name, $username, $hash]);
+    $newTeacherId = intval($pdo->lastInsertId());
+
+    $rawSubjects = $_POST['taught_subjects'] ?? $_POST['subjects'] ?? '[]';
+    $decodedSubjects = json_decode($rawSubjects, true);
+    if (!is_array($decodedSubjects)) {
+        $decodedSubjects = preg_split('/[,،\r\n]+/u', (string)$rawSubjects);
+    }
+    $cleanSubjects = array_values(array_unique(array_filter(array_map('trim', $decodedSubjects))));
+
+    $rawClasses = $_POST['requested_classes'] ?? $_POST['assigned_classes'] ?? '[]';
+    $decodedClasses = json_decode($rawClasses, true);
+    if (!is_array($decodedClasses) || empty($decodedClasses)) {
+        $decodedClasses = !empty($_POST['class_level']) ? [$_POST['class_level']] : [];
+    }
+
+    saveClassSubjectsMysql($pdo, $decodedClasses, $cleanSubjects, $newTeacherId ?: null);
 
     echo json_encode([
         'status' => 'pending_approval',
-        'message' => 'تم إرسال طلب حساب الأستاذ بنجاح! يرجى انتظار موافقة مدير معهد الجنوب لتفعيله.'
+        'message' => 'تم إرسال طلب حساب الأستاذ وحفظ المواد بنجاح! يرجى انتظار موافقة مدير معهد الجنوب لتفعيله.'
     ]);
     exit;
 }
@@ -530,7 +588,6 @@ if ($action === 'update_admin_credentials') {
     exit;
 }
 
-// تسجيل مشاهدة المنشور لأي مستخدم مسجل (تلميذ، معلمة/أستاذ، مدير)
 if ($action === 'mark_task_seen') {
     if (!isset($_SESSION['user_id'])) {
         echo json_encode(['status' => 'ignored']);
@@ -623,6 +680,7 @@ if ($action === 'get_tasks') {
 
     $role = $_SESSION['user_role'];
     $currentUserId = intval($_SESSION['user_id']);
+    $classSubjectsRows = getAllClassSubjectsMysql($pdo);
 
     if ($role === 'student') {
         $stmtU = $pdo->prepare("SELECT class_level FROM users WHERE id = ?");
@@ -631,7 +689,11 @@ if ($action === 'get_tasks') {
         $studentClass = $uRow ? trim($uRow['class_level'] ?? '') : '';
 
         if (empty($studentClass)) {
-            echo json_encode(['status' => 'need_class', 'tasks' => []]);
+            echo json_encode([
+                'status' => 'need_class',
+                'tasks' => [],
+                'class_subjects' => $classSubjectsRows
+            ]);
             exit;
         }
 
@@ -649,7 +711,12 @@ if ($action === 'get_tasks') {
             ORDER BY tasks.due_date ASC, tasks.created_at DESC
         ");
         $stmt->execute([$currentUserId, $studentClass]);
-        echo json_encode(['status' => 'success', 'tasks' => $stmt->fetchAll(), 'student_class' => $studentClass]);
+        echo json_encode([
+            'status' => 'success',
+            'tasks' => $stmt->fetchAll(),
+            'student_class' => $studentClass,
+            'class_subjects' => $classSubjectsRows
+        ]);
         exit;
     } elseif ($role === 'teacher') {
         $stmt = $pdo->prepare("
@@ -667,7 +734,11 @@ if ($action === 'get_tasks') {
         ");
         $stmt->execute([$currentUserId, $currentUserId]);
         $tasks = attachViewersToTasks($pdo, $stmt->fetchAll());
-        echo json_encode(['status' => 'success', 'tasks' => $tasks]);
+        echo json_encode([
+            'status' => 'success',
+            'tasks' => $tasks,
+            'class_subjects' => $classSubjectsRows
+        ]);
         exit;
     } else {
         $stmt = $pdo->prepare("
@@ -684,7 +755,11 @@ if ($action === 'get_tasks') {
         ");
         $stmt->execute([$currentUserId]);
         $tasks = attachViewersToTasks($pdo, $stmt->fetchAll());
-        echo json_encode(['status' => 'success', 'tasks' => $tasks]);
+        echo json_encode([
+            'status' => 'success',
+            'tasks' => $tasks,
+            'class_subjects' => $classSubjectsRows
+        ]);
         exit;
     }
 }
@@ -755,6 +830,8 @@ if ($action === 'add_task') {
         $file_path,
         $file_name
     ]);
+
+    saveClassSubjectsMysql($pdo, [$class_level], [$subject_name], intval($_SESSION['user_id']));
 
     echo json_encode(['status' => 'success', 'message' => "تم النشر لصف ($class_level) في مفكرة معهد الجنوب بنجاح!"]);
     exit;

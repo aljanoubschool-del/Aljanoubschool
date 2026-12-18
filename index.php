@@ -1052,6 +1052,56 @@
     </div>
 
     <div id="specialtiesSection" class="hidden">
+        <!-- خانة رفع ملف PDF أو Word للمدير لتوليد حسابات التلاميذ والمعلمات -->
+        <div class="card" id="bulkDocImporterCard">
+            <div class="card-header">
+                <span class="card-title">📄 استيراد أسامي (PDF / Word) وتوليد يوزرات وباسوردات</span>
+                <span class="stats-pill" id="importedNamesCountBadge">0 حساب</span>
+            </div>
+
+            <div class="form-grid" style="margin-bottom:0.5rem;">
+                <div class="form-group" style="margin-bottom:0;">
+                    <label>اختر ملف PDF أو Word (.docx / .txt)</label>
+                    <label class="file-picker-box" id="docImportBox" for="docImportFileInput">
+                        <span class="file-picker-label" id="docImportFileLabel">اختر ملف PDF أو DOCX...</span>
+                        <span class="file-picker-tag">📤 رفع</span>
+                    </label>
+                    <input type="file" id="docImportFileInput" class="hidden-file-input" accept=".pdf,.docx,.txt,.csv">
+                </div>
+
+                <div class="form-group" style="margin-bottom:0;">
+                    <label>الصف / الاختصاص للتلاميذ</label>
+                    <select id="docImportClassSelect">
+                        <option value="none">— بدون تحديد اختصاص —</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom:0;">
+                    <label>تعيين الافتراضي للمستخرجين</label>
+                    <select id="docImportDefaultRole">
+                        <option value="student">🎓 تلاميذ</option>
+                        <option value="teacher">👩‍🏫 معلمات / أساتذة</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:0.35rem; flex-wrap:wrap; margin-bottom:0.5rem;">
+                <button type="button" class="btn-gen-sm" id="btnExtractDocNames">🔍 استخراج الأسامي وتوليد الحسابات</button>
+                <button type="button" class="btn-compact btn-dark" id="btnSaveImportedAccounts">💾 حفظ الكل في النظام</button>
+                <button type="button" class="btn-mini" id="btnCopyAllImported">📋 نسخ الكل</button>
+            </div>
+
+            <div id="docManualFallbackBox" class="form-group hidden">
+                <label>لم يتمكن السيرفر من قراءة نص الـ PDF تلقائياً — الصق الأسامي هنا (كل اسم بسطر):</label>
+                <textarea id="docManualTextFallback" rows="4" placeholder="مثال:&#10;أ. مريم حسن (معلمة)&#10;علي نصر الدين&#10;فاطمة علي"></textarea>
+                <div style="margin-top:0.35rem;">
+                    <button type="button" class="btn-gen-sm" id="btnParseManualFallback">⚡ توليد من النص الملصوق</button>
+                </div>
+            </div>
+
+            <div id="importedAccountsPreview" class="cred-result hidden"></div>
+        </div>
+
         <div class="card">
             <div class="card-header">
                 <span class="card-title">🏷️ إدارة الاختصاصات والصفوف (للمدير فقط)</span>
@@ -2101,6 +2151,15 @@
         document.getElementById('studentFirstClassSelect').innerHTML = allClassOpts;
         document.getElementById('filterStudentClass').innerHTML = '<option value="all">كل خانات الاختصاصات</option><option value="none">📌 غير محدد الاختصاص</option>' + allClassOpts;
 
+        const docClassSel = document.getElementById('docImportClassSelect');
+        if (docClassSel) {
+            const prevDocCls = docClassSel.value;
+            docClassSel.innerHTML = '<option value="none">— بدون تحديد اختصاص —</option>' + allClassOpts;
+            if (prevDocCls && Array.from(docClassSel.options).some(o => o.value === prevDocCls)) {
+                docClassSel.value = prevDocCls;
+            }
+        }
+
         const typeOpts = filtersData.types.map(t => `<option value="${t.filter_value}">${t.filter_value}</option>`).join('');
         const tType = document.getElementById('teacherTypeSelect');
         tType.innerHTML = typeOpts;
@@ -2830,6 +2889,290 @@
         list.scrollTop = list.scrollHeight;
         setupAutoSeenOnViewport(list);
     }
+
+    (function initDocBulkImporter() {
+        const fileInput = document.getElementById('docImportFileInput');
+        const fileLabel = document.getElementById('docImportFileLabel');
+        const fileBox = document.getElementById('docImportBox');
+        const classSelect = document.getElementById('docImportClassSelect');
+        const roleSelect = document.getElementById('docImportDefaultRole');
+        const extractBtn = document.getElementById('btnExtractDocNames');
+        const saveBtn = document.getElementById('btnSaveImportedAccounts');
+        const copyBtn = document.getElementById('btnCopyAllImported');
+        const fallbackBox = document.getElementById('docManualFallbackBox');
+        const fallbackText = document.getElementById('docManualTextFallback');
+        const fallbackBtn = document.getElementById('btnParseManualFallback');
+        const previewBox = document.getElementById('importedAccountsPreview');
+        const countBadge = document.getElementById('importedNamesCountBadge');
+
+        if (!fileInput || !extractBtn) return;
+
+        let generatedDrafts = [];
+
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files && fileInput.files[0]) {
+                fileLabel.textContent = fileInput.files[0].name;
+                fileBox.classList.add('has-file');
+                fallbackBox.classList.add('hidden');
+            } else {
+                fileLabel.textContent = 'اختر ملف PDF أو DOCX...';
+                fileBox.classList.remove('has-file');
+            }
+        });
+
+        function generateCleanPassword(length = 6) {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let pass = '';
+            for (let i = 0; i < length; i++) {
+                pass += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return pass;
+        }
+
+        function detectRoleFromLine(line, fallbackRole) {
+            if (/(معلمة|معلم|أستاذ|استاذ|أ\.|د\.|مدرسة|مدرس)/i.test(line)) {
+                return 'teacher';
+            }
+            if (/(تلميذ|تلميذة|طالب|طالبة)/i.test(line)) {
+                return 'student';
+            }
+            return fallbackRole;
+        }
+
+        function cleanPersonName(rawLine) {
+            return String(rawLine || '')
+                .replace(/^[\s•\-–—*#\d\.\)\(]+/, '')
+                .replace(/\((معلمة|معلم|أستاذ|استاذ|تلميذ|تلميذة|طالب|طالبة)\)/gi, '')
+                .replace(/\s{2,}/g, ' ')
+                .trim();
+        }
+
+        function parseLinesToAccounts(rawText, defaultRole, classLevel) {
+            const lines = String(rawText || '')
+                .split(/\r?\n/)
+                .map(l => l.trim())
+                .filter(l => l.length >= 2);
+
+            let stSeq = getNextSequentialUsernameNum();
+            let trSeq = 101;
+            let stNum = getNextStudentNumber();
+
+            const usedUsernames = new Set(
+                allUsersData.map(u => String(u.username || '').toLowerCase())
+            );
+
+            const drafts = [];
+            lines.forEach(line => {
+                const cleanName = cleanPersonName(line);
+                if (!cleanName || cleanName.length < 2) return;
+
+                const role = detectRoleFromLine(line, defaultRole);
+                let username = '';
+
+                if (role === 'teacher') {
+                    do {
+                        username = 'tr' + trSeq++;
+                    } while (usedUsernames.has(username));
+                } else {
+                    do {
+                        username = 'st' + stSeq++;
+                    } while (usedUsernames.has(username));
+                }
+
+                usedUsernames.add(username);
+
+                const password = generateCleanPassword(6);
+                const displayFullName = role === 'student' ? `[${stNum++}] ${cleanName}` : cleanName;
+
+                drafts.push({
+                    raw_name: cleanName,
+                    full_name: displayFullName,
+                    username,
+                    password,
+                    role,
+                    class_level: role === 'student' ? classLevel : 'none'
+                });
+            });
+
+            return drafts;
+        }
+
+        async function readDocxTextInBrowser(file) {
+            const buf = await file.arrayBuffer();
+            const bytes = new Uint8Array(buf);
+            const textDecoder = new TextDecoder('utf-8', { fatal: false });
+            const rawStr = textDecoder.decode(bytes);
+            const xmlMatches = rawStr.match(/<w:t[^>]*>([\s\S]*?)<\/w:t>/g) || [];
+            if (xmlMatches.length) {
+                return xmlMatches
+                    .map(tag => tag.replace(/<[^>]+>/g, ''))
+                    .join(' ')
+                    .replace(/\s{2,}/g, '\n');
+            }
+            return '';
+        }
+
+        function renderDraftsPreview() {
+            countBadge.textContent = `${generatedDrafts.length} حساب`;
+            if (!generatedDrafts.length) {
+                previewBox.classList.add('hidden');
+                previewBox.innerHTML = '';
+                return;
+            }
+
+            previewBox.classList.remove('hidden');
+            previewBox.innerHTML = `
+                <div style="font-weight:800; color:#065f46; margin-bottom:0.4rem; font-size:0.78rem;">
+                    ✅ تم توليد ${generatedDrafts.length} حساب (راجعها ثم اضغط "حفظ الكل في النظام"):
+                </div>
+                ${generatedDrafts.map((item, idx) => `
+                    <div class="compact-row" style="background:#fff; border-radius:6px; margin-bottom:0.25rem; padding:0.35rem 0.5rem;">
+                        <div class="row-info">
+                            <span class="row-name">
+                                <span class="tag ${item.role === 'teacher' ? 'tag-teacher' : 'tag-blue'}">${item.role === 'teacher' ? '👩‍🏫 معلمة/أستاذ' : '🎓 تلميذ'}</span>
+                                ${item.full_name}
+                            </span>
+                            <span class="row-creds">
+                                اليوزر: <span class="code-pill">${item.username}</span> |
+                                الباسورد: <span class="code-pill">${item.password}</span>
+                                ${item.class_level && item.class_level !== 'none' ? ` | الصف: <strong>${item.class_level}</strong>` : ''}
+                            </span>
+                        </div>
+                        <div class="row-actions">
+                            <select class="mini-select" onchange="window.__updateImportedRole(${idx}, this.value)">
+                                <option value="student" ${item.role === 'student' ? 'selected' : ''}>تلميذ</option>
+                                <option value="teacher" ${item.role === 'teacher' ? 'selected' : ''}>معلمة/أستاذ</option>
+                            </select>
+                            <button type="button" class="btn-xs btn-del" onclick="window.__removeImportedRow(${idx})">✕</button>
+                        </div>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        window.__updateImportedRole = function(idx, newRole) {
+            if (!generatedDrafts[idx]) return;
+            generatedDrafts[idx].role = newRole;
+            generatedDrafts[idx].class_level = newRole === 'student' ? classSelect.value : 'none';
+            renderDraftsPreview();
+        };
+
+        window.__removeImportedRow = function(idx) {
+            generatedDrafts.splice(idx, 1);
+            renderDraftsPreview();
+        };
+
+        extractBtn.addEventListener('click', async () => {
+            const file = fileInput.files && fileInput.files[0];
+            if (!file) {
+                alert('يرجى اختيار ملف PDF أو Word أولاً.');
+                return;
+            }
+
+            extractBtn.disabled = true;
+            extractBtn.textContent = '⏳ جاري الاستخراج...';
+            const defaultRole = roleSelect.value;
+            const classLevel = classSelect.value;
+
+            try {
+                let extractedText = '';
+                const lowerName = file.name.toLowerCase();
+
+                const fd = new FormData();
+                fd.append('action', 'extract_names_from_doc');
+                fd.append('doc_file', file);
+
+                try {
+                    const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
+                    const data = await res.json();
+                    if (data.status === 'success' && data.text) {
+                        extractedText = data.text;
+                    }
+                } catch (e) {}
+
+                if (!extractedText) {
+                    if (lowerName.endsWith('.txt') || lowerName.endsWith('.csv')) {
+                        extractedText = await file.text();
+                    } else if (lowerName.endsWith('.docx')) {
+                        extractedText = await readDocxTextInBrowser(file);
+                    }
+                }
+
+                if (!extractedText || !extractedText.trim()) {
+                    fallbackBox.classList.remove('hidden');
+                    alert('لم أتمكن من قراءة نص هذا الملف تلقائياً (قد يكون PDF مصوراً). الصق الأسامي في المربع الظاهر واضغط "توليد من النص الملصوق".');
+                    return;
+                }
+
+                generatedDrafts = parseLinesToAccounts(extractedText, defaultRole, classLevel);
+                renderDraftsPreview();
+            } finally {
+                extractBtn.disabled = false;
+                extractBtn.textContent = '🔍 استخراج الأسامي وتوليد الحسابات';
+            }
+        });
+
+        fallbackBtn.addEventListener('click', () => {
+            const txt = fallbackText.value.trim();
+            if (!txt) {
+                alert('اكتب أو الصق الأسامي أولاً.');
+                return;
+            }
+            generatedDrafts = parseLinesToAccounts(txt, roleSelect.value, classSelect.value);
+            renderDraftsPreview();
+        });
+
+        saveBtn.addEventListener('click', async () => {
+            if (!generatedDrafts.length) {
+                alert('لا توجد حسابات مولّدة لحفظها.');
+                return;
+            }
+
+            saveBtn.disabled = true;
+            saveBtn.textContent = '⏳ جاري الحفظ...';
+            let savedCount = 0;
+
+            try {
+                for (const acc of generatedDrafts) {
+                    const fd = new FormData();
+                    fd.append('action', 'quick_add_students');
+                    fd.append('student_names', acc.full_name);
+                    fd.append('class_level', acc.class_level || 'none');
+                    fd.append('custom_username', acc.username);
+                    fd.append('custom_password', acc.password);
+                    fd.append('role', acc.role);
+
+                    const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
+                    const data = await res.json();
+                    if (data.status === 'success') {
+                        savedCount++;
+                    }
+                }
+
+                alert(`تم حفظ ${savedCount} حساب بنجاح ✅`);
+                await loadUsersList();
+            } catch (err) {
+                alert('حدث خطأ أثناء حفظ الحسابات.');
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.textContent = '💾 حفظ الكل في النظام';
+            }
+        });
+
+        copyBtn.addEventListener('click', () => {
+            if (!generatedDrafts.length) {
+                alert('لا يوجد شيء لنسخه.');
+                return;
+            }
+            const textToCopy = generatedDrafts
+                .map(d => `${d.role === 'teacher' ? 'معلمة/أستاذ' : 'تلميذ'}: ${d.full_name} | اليوزر: ${d.username} | الباسورد: ${d.password}`)
+                .join('\n');
+            navigator.clipboard.writeText(textToCopy);
+            const old = copyBtn.textContent;
+            copyBtn.textContent = '✔️ تم النسخ';
+            setTimeout(() => { copyBtn.textContent = old; }, 1300);
+        });
+    })();
 
     (async function safeBoot() {
         try {

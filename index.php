@@ -89,10 +89,11 @@
             width: 100%;
             max-width: 100%;
             margin: 0;
-            padding: 0.45rem 0.55rem;
+            padding: 0.4rem 0.5rem;
             flex: 1 1 auto;
             display: flex;
             flex-direction: column;
+            min-height: calc(100dvh - 52px);
         }
         .container > div:not(.hidden) {
             flex: 1 1 auto;
@@ -177,7 +178,6 @@
             user-select: none;
         }
         .class-group-head:hover { background: #e2e8f0; }
-        .class-group-head.active-class { background: #dcfce7; color: var(--primary-dark); }
         .class-subj-item {
             padding: 0.4rem 1.05rem 0.4rem 0.68rem;
             border-bottom: 1px solid #f1f5f9;
@@ -384,9 +384,6 @@
             display: inline-flex; align-items: center; gap: 0.3rem; transition: all 0.14s ease;
         }
         .subject-cat-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-        .subject-cat-btn.has-alert { border-color: var(--danger); background: #fef2f2; }
-        .subject-cat-btn.active.has-alert { background: var(--primary); border-color: var(--warning); }
-        .cat-count-sub { font-size: 0.64rem; opacity: 0.75; }
         .cat-alert-badge { background: var(--danger); color: #fff; font-size: 0.62rem; font-weight: 800; padding: 0.02rem 0.38rem; border-radius: 10px; }
 
         .tag-new-alert { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
@@ -433,33 +430,37 @@
         }
 
         .spec-summary-strip { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.65rem; padding-bottom: 0.55rem; border-bottom: 1px dashed #e2e8f0; }
-        .spec-stat-pill {
-            background: #f8fafc; border: 1px solid #cbd5e1; padding: 0.2rem 0.55rem; border-radius: 20px;
-            font-size: 0.71rem; font-weight: 700; color: var(--text); cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem;
-        }
-        .spec-stat-pill span { background: var(--wa-teal); color: #fff; padding: 0 0.38rem; border-radius: 10px; font-size: 0.66rem; }
 
         .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.55rem; margin-bottom: 0.55rem; }
         .form-group { display: flex; flex-direction: column; margin-bottom: 0.5rem; }
         label { font-size: 0.74rem; font-weight: 700; color: var(--text); margin-bottom: 0.2rem; }
-        .btn { width: 100%; height: 36px; border: none; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+        .btn { width: 100%; height: 38px; border: none; border-radius: 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
         .btn-compact { width: auto; height: 34px; padding: 0 0.9rem; border: none; border-radius: 8px; font-size: 0.76rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; }
         .btn-primary { background: var(--wa-teal); color: #fff; }
         .btn-primary:hover { background: var(--primary-dark); }
         .btn-dark { background: var(--primary); color: #fff; }
 
-        .login-wrap { width: 100%; max-width: 410px; margin: auto; }
+        /* الصفحة الأولى بكامل الشاشة بدون أزرار شباب وبنات */
+        .login-wrap {
+            width: 100%;
+            max-width: 100%;
+            flex: 1 1 auto;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+        }
         .realistic-notebook {
-            background: var(--cover-bg); border-radius: 16px 6px 6px 16px;
-            padding: 0.75rem 0.65rem 0.75rem 1.35rem; position: relative;
+            flex: 1 1 auto;
+            width: 100%;
+            min-height: 100%;
+            background: var(--cover-bg);
+            border-radius: 14px;
+            padding: 0.8rem 0.75rem 0.8rem 1.4rem;
+            position: relative;
             box-shadow: 0 18px 34px rgba(15, 23, 42, 0.22), inset -3px 0 6px rgba(0, 0, 0, 0.28);
             border: 1px solid rgba(255, 255, 255, 0.12);
-        }
-        .realistic-notebook::after {
-            content: ""; position: absolute; top: 8px; bottom: 8px; left: 3px; width: 8px;
-            border-radius: 6px 0 0 6px;
-            background: repeating-linear-gradient(to bottom, #f8fafc 0px, #f8fafc 3px, #cbd5e1 3px, #cbd5e1 5px);
-            opacity: 0.9;
+            display: flex;
+            flex-direction: column;
         }
         .spiral-rings {
             position: absolute; top: 22px; bottom: 22px; right: -6px; width: 14px;
@@ -472,57 +473,57 @@
         }
 
         .notebook-inner-sheet {
-            position: relative; background-color: var(--paper);
+            position: relative;
+            flex: 1 1 auto;
+            width: 100%;
+            min-height: 100%;
+            background-color: var(--paper);
             background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, var(--ruled) 27px, var(--ruled) 28px);
-            border-radius: 10px 4px 4px 10px; padding: 0.95rem 1.25rem 0.85rem 1rem;
-            box-shadow: -2px 2px 8px rgba(0, 0, 0, 0.18); overflow: visible;
+            border-radius: 10px 4px 4px 10px;
+            padding: 1.2rem 1.35rem 1rem 1.1rem;
+            box-shadow: -2px 2px 8px rgba(0, 0, 0, 0.18);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
         }
         .notebook-inner-sheet::before {
             content: ""; position: absolute; top: 0; bottom: 0; right: 26px; width: 1.5px;
             background: var(--margin-line); opacity: 0.55; pointer-events: none; border-radius: 10px 4px 4px 10px;
         }
 
+        .cover-label-tag,
+        .notebook-inner-sheet .auth-switch,
+        .notebook-inner-sheet form,
+        .notebook-sheet-foot {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
         .cover-label-tag {
-            position: relative; background: #fef9c3; color: #422006; border: 1px solid #fde047;
-            border-radius: 8px; padding: 0.55rem 0.7rem; text-align: center; margin-bottom: 0.65rem;
+            background: #fef9c3; color: #422006; border: 1px solid #fde047;
+            border-radius: 10px; padding: 0.7rem 0.85rem; text-align: center; margin-bottom: 0.85rem;
             box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
         }
-        .cover-label-tag h1 { font-size: 1.02rem; font-weight: 800; line-height: 1.2; }
-        .cover-label-tag p { font-size: 0.69rem; color: #713f12; font-weight: 600; margin-top: 0.1rem; }
-
-        .sticker-bar { position: relative; display: flex; align-items: center; justify-content: center; gap: 0.45rem; margin-bottom: 0.65rem; }
-        .sticker-pick-btn {
-            background: #ffffff; color: var(--text); border: 1px solid #cbd5e1;
-            border-radius: 20px; padding: 0.24rem 0.7rem; font-size: 0.76rem; font-weight: 800;
-            cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem;
-        }
-        .edge-sticker {
-            position: absolute; z-index: 6; width: 34px; height: 34px; border-radius: 50%;
-            background: #ffffff; border: 1.5px solid #e2e8f0; box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
-            display: inline-flex; align-items: center; justify-content: center; font-size: 1.15rem;
-            cursor: pointer; user-select: none;
-        }
-        .edge-pos-0 { top: -14px; left: 16px; transform: rotate(-10deg); }
-        .edge-pos-1 { bottom: -14px; left: 20px; transform: rotate(8deg); }
-        .edge-pos-2 { top: 28%; left: -15px; transform: rotate(-12deg); }
-        .edge-pos-3 { bottom: 24%; left: -15px; transform: rotate(10deg); }
-        .edge-pos-4 { top: -14px; left: 68px; transform: rotate(9deg); }
-        .edge-pos-5 { bottom: -14px; left: 76px; transform: rotate(-9deg); }
+        .cover-label-tag h1 { font-size: 1.12rem; font-weight: 800; line-height: 1.25; }
+        .cover-label-tag p { font-size: 0.74rem; color: #713f12; font-weight: 600; margin-top: 0.15rem; }
 
         .notebook-inner-sheet .auth-switch {
-            position: relative; display: flex; gap: 0.3rem; margin-bottom: 0.65rem;
-            background: rgba(241, 245, 249, 0.92); padding: 0.22rem; border-radius: 8px; border: 1px solid #e2e8f0;
+            display: flex; gap: 0.35rem; margin-bottom: 0.85rem;
+            background: rgba(241, 245, 249, 0.92); padding: 0.25rem; border-radius: 9px; border: 1px solid #e2e8f0;
         }
         .notebook-inner-sheet .auth-switch button {
-            flex: 1; padding: 0.36rem; border: none; background: transparent;
-            border-radius: 6px; font-weight: 700; font-size: 0.74rem; color: var(--muted); cursor: pointer;
+            flex: 1; padding: 0.42rem; border: none; background: transparent;
+            border-radius: 7px; font-weight: 700; font-size: 0.78rem; color: var(--muted); cursor: pointer;
         }
         .notebook-inner-sheet .auth-switch button.active { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-        .notebook-inner-sheet .form-group { position: relative; margin-bottom: 0.5rem; }
-        .notebook-inner-sheet input { background: rgba(255, 255, 255, 0.94); }
+        .notebook-inner-sheet .form-group { margin-bottom: 0.65rem; }
+        .notebook-inner-sheet input { background: rgba(255, 255, 255, 0.95); height: 38px; }
         .notebook-sheet-foot {
-            position: relative; margin-top: 0.6rem; padding-top: 0.4rem;
-            border-top: 1px solid #e2e8f0; text-align: center; font-size: 0.66rem; color: var(--muted); font-weight: 600;
+            margin-top: 1rem; padding-top: 0.5rem;
+            border-top: 1px solid #e2e8f0; text-align: center; font-size: 0.68rem; color: var(--muted); font-weight: 600;
         }
 
         .teacher-classes-picker {
@@ -668,44 +669,39 @@
             </div>
 
             <div class="notebook-inner-sheet" id="notebookSheet">
-                <div id="edgeStickersContainer"></div>
-
-                <div class="cover-label-tag">
-                    <h1>مفكرة معهد الجنوب</h1>
-                    <p>دروس • فروض • إعلانات</p>
-                </div>
-
-                <div class="sticker-bar" aria-label="ستيكرات المفكرة">
-                    <button type="button" class="sticker-pick-btn" onclick="addEdgeSticker('⚡')"><span>⚡</span><span>شباب</span></button>
-                    <button type="button" class="sticker-pick-btn" onclick="addEdgeSticker('🌸')"><span>🌸</span><span>بنات</span></button>
-                </div>
-
-                <div class="auth-switch">
-                    <button class="active" id="tabLogin">تسجيل الدخول</button>
-                    <button id="tabRegister">طلب حساب معلمة / أستاذ</button>
-                </div>
-
-                <form id="loginForm">
-                    <div class="form-group"><label>اسم المستخدم</label><input type="text" name="username" placeholder="أدخل اسم المستخدم" required></div>
-                    <div class="form-group"><label>كلمة المرور</label><input type="password" name="password" placeholder="••••••••" required></div>
-                    <button type="submit" class="btn btn-primary">دخول</button>
-                </form>
-
-                <form id="registerForm" class="hidden">
-                    <div class="form-group"><label>الاسم الكامل للمعلمة / الأستاذ</label><input type="text" name="full_name" placeholder="مثال: أ. سارة محمد" required></div>
-                    <div class="form-group"><label>اسم المستخدم</label><input type="text" name="username" placeholder="اختر اسم مستخدم" required></div>
-                    <div class="form-group"><label>كلمة المرور</label><input type="password" name="password" placeholder="اختر كلمة مرور" required></div>
-                    <div class="form-group">
-                        <label>الصفوف / الاختصاصات التي تدرّسها (طلب للمدير)</label>
-                        <div id="registerTeacherClassesPicker" class="teacher-classes-picker"></div>
+                <div>
+                    <div class="cover-label-tag">
+                        <h1>مفكرة معهد الجنوب</h1>
+                        <p>دروس • فروض • إعلانات</p>
                     </div>
-                    <div class="form-group" id="registerTeacherSubjectsGroup">
-                        <label>المواد التي تدرّسها (تظهر فوراً عند التلاميذ)</label>
-                        <input type="text" id="registerTeacherSubjects" name="taught_subjects" placeholder="مثال: محاسبة، تسويق، إعلان" required>
-                        <div id="registerTeacherSubjectsChips" class="suggested-subjects-row"></div>
+
+                    <div class="auth-switch">
+                        <button class="active" id="tabLogin">تسجيل الدخول</button>
+                        <button id="tabRegister">طلب حساب معلمة / أستاذ</button>
                     </div>
-                    <button type="submit" class="btn btn-primary">إرسال طلب للمدير</button>
-                </form>
+
+                    <form id="loginForm">
+                        <div class="form-group"><label>اسم المستخدم</label><input type="text" name="username" placeholder="أدخل اسم المستخدم" required></div>
+                        <div class="form-group"><label>كلمة المرور</label><input type="password" name="password" placeholder="••••••••" required></div>
+                        <button type="submit" class="btn btn-primary">دخول</button>
+                    </form>
+
+                    <form id="registerForm" class="hidden">
+                        <div class="form-group"><label>الاسم الكامل للمعلمة / الأستاذ</label><input type="text" name="full_name" placeholder="مثال: أ. سارة محمد" required></div>
+                        <div class="form-group"><label>اسم المستخدم</label><input type="text" name="username" placeholder="اختر اسم مستخدم" required></div>
+                        <div class="form-group"><label>كلمة المرور</label><input type="password" name="password" placeholder="اختر كلمة مرور" required></div>
+                        <div class="form-group">
+                            <label>الصفوف / الاختصاصات التي تدرّسها (طلب للمدير)</label>
+                            <div id="registerTeacherClassesPicker" class="teacher-classes-picker"></div>
+                        </div>
+                        <div class="form-group" id="registerTeacherSubjectsGroup">
+                            <label>المواد التي تدرّسها (تظهر فوراً عند التلاميذ)</label>
+                            <input type="text" id="registerTeacherSubjects" name="taught_subjects" placeholder="مثال: محاسبة، تسويق، إعلان" required>
+                            <div id="registerTeacherSubjectsChips" class="suggested-subjects-row"></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">إرسال طلب للمدير</button>
+                    </form>
+                </div>
 
                 <div class="notebook-sheet-foot">
                     <div>The Programmer: Ali Hassan Nasr El Dine — Haddad TS</div>
@@ -1016,7 +1012,8 @@
 </div>
 
 <footer id="mainFooterCredit" class="site-footer-credit hidden">
-    <span>The Programmer: Ali Hassan Nasr El Dine — Haddad TS</span> • <span>معهد الجنوب • TS Management and Marketing</span>
+    <span>The Programmer: Ali Hassan Nasr El Dine —</span> • 
+    <span>معهد الجنوب • TS Management and Marketing</span>
 </footer>
 
 <script>
@@ -1045,7 +1042,6 @@
     let filtersData = { classes: [], types: [] };
     let completedIds = JSON.parse(localStorage.getItem('instituteCompletedTasks')) || [];
     let recordedTaskViews = JSON.parse(localStorage.getItem('instituteRecordedTaskViews')) || [];
-    let edgeStickers = JSON.parse(localStorage.getItem('instituteEdgeStickers')) || [];
     let openViewersTaskIds = {};
     let selectedStudentCategory = 'all';
     let selectedWaRoom = 'all';
@@ -1440,17 +1436,6 @@
         document.getElementById('taskFileBox').classList.toggle('has-file', !!inp.files[0]);
     });
     function canChangePasswords() { return currentUser && (currentUser.role === 'admin' || (ALLOW_TEACHERS_CHANGE_PASS && currentUser.role === 'teacher')); }
-    function renderEdgeStickers() {
-        document.getElementById('edgeStickersContainer').innerHTML = edgeStickers.map((emoji, idx) => `<span class="edge-sticker edge-pos-${idx % 6}" onclick="removeEdgeSticker(${idx})">${emoji}</span>`).join('');
-    }
-    window.addEdgeSticker = function(emoji) {
-        if (edgeStickers.length >= 6) edgeStickers.shift();
-        edgeStickers.push(emoji);
-        localStorage.setItem('instituteEdgeStickers', JSON.stringify(edgeStickers));
-        renderEdgeStickers();
-    };
-    window.removeEdgeSticker = function(index) { edgeStickers.splice(index, 1); localStorage.setItem('instituteEdgeStickers', JSON.stringify(edgeStickers)); renderEdgeStickers(); };
-    renderEdgeStickers();
 
     const btnBurger = document.getElementById('btnBurgerMenu');
     const burgerDropdown = document.getElementById('burgerDropdown');
@@ -1867,25 +1852,27 @@
                     if (!s) return '';
                     if (/^page\s+\d+(\s+of\s+\d+)?$/i.test(s)) return '';
 
-                    const spacedArabic = s.match(/(?:[\u0600-\u06FF]\s+){2,}[\u0600-\u06FF]/g);
-                    if (spacedArabic) {
+                    s = s.replace(/[\u064B-\u065F\u0670]/g, '');
+                    s = s.replace(/([\u0600-\u06FF])\s+(?=[\u0600-\u06FF])/g, '$1');
+
+                    const arabicChars = (s.match(/[\u0600-\u06FF]/g) || []).length;
+                    const compact = s.replace(/\s+/g, '');
+                    const looksReversed =
+                        arabicChars >= 3 &&
+                        (
+                            /(ةملعم|ذاتسأ|ذيم|بيل|بلاط|ةرادإ|قيوست|ةءارق|ةبساحم)/.test(compact) ||
+                            /[\u0600-\u06FF]\s*[\)\]]/.test(s) ||
+                            /[\(\[]\s*[\u0600-\u06FF]/.test(s)
+                        );
+
+                    if (looksReversed) {
+                        s = [...s].reverse().join('');
                         s = s.replace(/([\u0600-\u06FF])\s+(?=[\u0600-\u06FF])/g, '$1');
+                        s = s.replace(/\(([^)]*)\)/g, (_, inner) => `(${inner})`).replace(/\[([^\]]*)\]/g, (_, inner) => `[${inner}]`);
                     }
 
-                    const tokens = s.split(/\s+/);
-                    const reversedTokens = tokens.map(tok => {
-                        if (!/[\u0600-\u06FF]/.test(tok)) return tok;
-                        const rev = [...tok].reverse().join('');
-                        if (/^(ةملعم|ذاتسأ|ذيم|بيل|بلاط|ةرادإ|قيوست|ةءارق)/.test(rev)) return rev;
-                        return tok;
-                    });
-
-                    const changedCount = reversedTokens.filter((t, i) => t !== tokens[i]).length;
-                    if (changedCount >= Math.max(1, Math.floor(tokens.length * 0.4))) {
-                        s = reversedTokens.reverse().join(' ');
-                    } else {
-                        s = reversedTokens.join(' ');
-                    }
+                    s = s.replace(/إدارة\s*تسويق/g, 'إدارة وتسويق');
+                    s = s.replace(/(^|\s)([أد])\s*\.\s*/g, '$1$2. ');
 
                     return s.replace(/\s{2,}/g, ' ').trim();
                 })
@@ -1926,7 +1913,7 @@
         }
 
         function detectRoleFromLine(line, fallbackRole) {
-            if (/(معلمة|معلم|أستاذ|استاذ|أ\.|د\.|مدرسة|مدرس)/i.test(line)) return 'teacher';
+            if (/(معلمة|معلم|أستاذ|استاذ|مدرسة|مدرس|(^|\s)[أد]\.)/i.test(line)) return 'teacher';
             if (/(تلميذ|تلميذة|طالب|طالبة)/i.test(line)) return 'student';
             return fallbackRole;
         }
@@ -1999,10 +1986,11 @@
                 const rows = {};
                 for (const item of content.items) {
                     const y = Math.round(item.transform[5] / 4) * 4;
-                    (rows[y] = rows[y] || []).push(item.str);
+                    (rows[y] = rows[y] || []).push({ str: item.str, x: item.transform[4] });
                 }
                 Object.keys(rows).sort((a, b) => Number(b) - Number(a)).forEach(y => {
-                    const line = rows[y].join(' ').replace(/\s+/g, ' ').trim();
+                    const sorted = rows[y].sort((a, b) => b.x - a.x);
+                    const line = sorted.map(it => it.str).join(' ').replace(/\s+/g, ' ').trim();
                     if (line) lines.push(line);
                 });
             }
@@ -2035,7 +2023,7 @@
             previewBox.innerHTML = generatedDrafts.map((item, idx) => `
                 <div class="compact-row" style="background:#fff; border-radius:6px; margin-bottom:0.25rem; padding:0.35rem 0.5rem;">
                     <div class="row-info">
-                        <span class="row-name"><span class="tag ${item.role === 'teacher' ? 'tag-teacher' : 'tag-blue'}">${item.role === 'teacher' ? '👩‍🏫 معلمة/أستاذ' : '🎓 تلميذ'}</span> ${item.full_name}</span>
+                        <span class="row-name" dir="auto"><span class="tag ${item.role === 'teacher' ? 'tag-teacher' : 'tag-blue'}">${item.role === 'teacher' ? '👩‍🏫 معلمة/أستاذ' : '🎓 تلميذ'}</span> ${item.full_name}</span>
                         <span class="row-creds">اليوزر: <span class="code-pill">${item.username}</span> | الباس: <span class="code-pill">${item.password}</span>${item.class_level && item.class_level !== 'none' ? ` | الصف: <strong>${item.class_level}</strong>` : ''}</span>
                     </div>
                     <div class="row-actions">

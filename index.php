@@ -719,7 +719,6 @@
                 </div>
 
                 <div class="notebook-sheet-foot">
-                    <div>The Programmer: Ali Hassan Nasr El Dine — Haddad TS</div>
                     <div>معهد الجنوب • The Programmer: Ali Hassan Nasr El Dine — TS Management and Marketing</div>
                 </div>
             </div>

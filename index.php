@@ -442,7 +442,6 @@
         .btn-primary:hover { background: var(--primary-dark); }
         .btn-dark { background: var(--primary); color: #fff; }
 
-        /* الصفحة الأولى بكامل الشاشة بدون أزرار شباب وبنات */
         .login-wrap {
             width: 100%;
             max-width: 100%;
@@ -526,6 +525,18 @@
         .notebook-sheet-foot {
             margin-top: 1rem; padding-top: 0.5rem;
             border-top: 1px solid #e2e8f0; text-align: center; font-size: 0.68rem; color: var(--muted); font-weight: 600;
+        }
+
+        .auth-feedback {
+            margin-top: 0.55rem;
+            padding: 0.42rem 0.6rem;
+            border-radius: 8px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-align: center;
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
         }
 
         .teacher-classes-picker {
@@ -678,14 +689,15 @@
                     </div>
 
                     <div class="auth-switch">
-                        <button class="active" id="tabLogin">تسجيل الدخول</button>
-                        <button id="tabRegister">طلب حساب معلمة / أستاذ</button>
+                        <button type="button" class="active" id="tabLogin">تسجيل الدخول</button>
+                        <button type="button" id="tabRegister">طلب حساب معلمة / أستاذ</button>
                     </div>
 
                     <form id="loginForm">
                         <div class="form-group"><label>اسم المستخدم</label><input type="text" name="username" placeholder="أدخل اسم المستخدم" required></div>
                         <div class="form-group"><label>كلمة المرور</label><input type="password" name="password" placeholder="••••••••" required></div>
-                        <button type="submit" class="btn btn-primary">دخول</button>
+                        <button type="submit" class="btn btn-primary" id="btnLoginSubmit">دخول</button>
+                        <div id="loginErrorMsg" class="auth-feedback hidden"></div>
                     </form>
 
                     <form id="registerForm" class="hidden">
@@ -702,6 +714,7 @@
                             <div id="registerTeacherSubjectsChips" class="suggested-subjects-row"></div>
                         </div>
                         <button type="submit" class="btn btn-primary">إرسال طلب للمدير</button>
+                        <div id="registerErrorMsg" class="auth-feedback hidden"></div>
                     </form>
                 </div>
 
@@ -1087,6 +1100,33 @@
 
     let scannedPdfNamesPublish = [];
     let scannedPdfNamesWa = [];
+
+    function setAuthFeedback(elId, message) {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        if (!message) {
+            el.textContent = '';
+            el.classList.add('hidden');
+            return;
+        }
+        el.textContent = message;
+        el.classList.remove('hidden');
+    }
+
+    async function safeJsonFetch(url, options = {}) {
+        const res = await fetch(url, { credentials: 'same-origin', ...options });
+        const raw = await res.text();
+        let data = null;
+        try {
+            data = JSON.parse(raw);
+        } catch (_) {
+            throw new Error(`رد غير JSON (${res.status}): ${raw.trim().slice(0, 140) || 'استجابة فارغة'}`);
+        }
+        if (!res.ok && (!data || !data.message)) {
+            throw new Error(`خطأ من الخادم (${res.status})`);
+        }
+        return data;
+    }
 
     function fixBrokenArabicPdfText(rawText) {
         return String(rawText || '')
@@ -1590,8 +1630,7 @@
         const sendBtn = document.getElementById('waSendBtn');
         await applyPdfScanAction('wa', e.target, sendBtn, 'إرسال ➤');
         const fd = new FormData(e.target); fd.append('action', 'add_task');
-        const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
-        const data = await res.json();
+        const data = await safeJsonFetch('api.php', { method: 'POST', body: fd });
         if (data.status === 'success') {
             unlockTeacherRoom(document.getElementById('waComposerClass').value, document.getElementById('waComposerSubject').value);
             e.target.reset();
@@ -1600,7 +1639,7 @@
             closeMiniComposer();
             await loadDynamicFilters();
             await loadTasks(true);
-        } else alert(data.message);
+        } else alert(data.message || 'تعذر نشر المنشور.');
     });
 
     window.selectStudentSubjectCategory = function(subjName) { selectedStudentCategory = subjName; renderStudentCategoriesBar(); renderTasks(); };
@@ -1635,3 +1674,619 @@
         document.getElementById('taskFileLabel').textContent = file ? file.name : 'اختياري';
         document.getElementById('taskFileBox').classList.toggle('has-file', !!file);
         if (file && file.name.toLowerCase().endsWith('.pdf')) {
+            const txt = await extractPdfLinesInBrowser(file);
+            scannedPdfNamesPublish = extractNamesFromPdfText(txt);
+            renderPdfScanUI('teacher', scannedPdfNamesPublish);
+        } else {
+            scannedPdfNamesPublish = [];
+            renderPdfScanUI('teacher', scannedPdfNamesPublish);
+        }
+    });
+
+    function canChangePasswords() { return currentUser && (currentUser.role === 'admin' || (ALLOW_TEACHERS_CHANGE_PASS && currentUser.role === 'teacher')); }
+
+    const btnBurger = document.getElementById('btnBurgerMenu');
+    const burgerDropdown = document.getElementById('burgerDropdown');
+    btnBurger.addEventListener('click', e => { e.stopPropagation(); burgerDropdown.classList.toggle('hidden'); btnBurger.classList.toggle('open'); });
+    document.addEventListener('click', e => {
+        if (!burgerDropdown.contains(e.target) && e.target !== btnBurger) { burgerDropdown.classList.add('hidden'); btnBurger.classList.remove('open'); }
+        const pop = document.getElementById('miniComposePopover');
+        const fab = document.getElementById('fabComposeBtn');
+        if (pop && fab && !pop.classList.contains('hidden') && !pop.contains(e.target) && !fab.contains(e.target)) closeMiniComposer();
+    });
+
+    document.getElementById('toggleBulkGenBtn').addEventListener('click', function() {
+        const singleF = document.getElementById('singleStudentForm');
+        const bulkF = document.getElementById('bulkStudentForm');
+        bulkF.classList.toggle('hidden'); singleF.classList.toggle('hidden');
+        this.textContent = bulkF.classList.contains('hidden') ? '📋 عدة أسماء' : '👤 تلميذ واحد';
+    });
+    window.toggleAccordion = id => document.getElementById(id)?.classList.toggle('hidden');
+    window.changeUserPassword = async function(userId, displayName, currentPass = '') {
+        if (!canChangePasswords()) return;
+        const newPass = prompt(`أدخل كلمة المرور الجديدة لـ (${displayName}):`, currentPass || String(Math.floor(100000 + Math.random() * 900000)));
+        if (!newPass || newPass.trim().length < 3) return;
+        const fd = new FormData(); fd.append('action', 'change_user_password'); fd.append('user_id', userId); fd.append('new_password', newPass.trim());
+        const data = await safeJsonFetch('api.php', { method: 'POST', body: fd });
+        alert(data.message);
+        if (data.status === 'success') await loadUsersList();
+    };
+    function switchSection(tabId) {
+        if ((tabId === 'specialtiesSection' || tabId === 'adminSettingsSection') && (!currentUser || currentUser.role !== 'admin')) tabId = 'agendaSection';
+        document.querySelectorAll('#staffMenuItems .menu-item[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+        ALL_SECTIONS.forEach(id => document.getElementById(id)?.classList.add('hidden'));
+        document.getElementById(tabId)?.classList.remove('hidden');
+        burgerDropdown.classList.add('hidden'); btnBurger.classList.remove('open');
+    }
+    document.querySelectorAll('#staffMenuItems .menu-item[data-tab]').forEach(btn => btn.addEventListener('click', () => switchSection(btn.dataset.tab)));
+
+    function parseStudentIdentity(rawFullName, fallbackIndex = null) {
+        const match = String(rawFullName || '').trim().match(/^\[([^\]]+)\]\s*(.+)$/);
+        return match ? { number: match[1].trim(), cleanName: match[2].trim() } : { number: fallbackIndex !== null ? String(fallbackIndex) : '', cleanName: String(rawFullName || '').trim() };
+    }
+    function getNextStudentNumber() {
+        let maxNum = 0;
+        allUsersData.forEach(u => {
+            if (u.role === 'student') {
+                const p = parseStudentIdentity(u.full_name);
+                if (p.number && /^\d+$/.test(p.number)) maxNum = Math.max(maxNum, parseInt(p.number, 10));
+            }
+        });
+        return Math.max(maxNum + 1, allUsersData.filter(u => u.role === 'student').length + 1);
+    }
+    function getNextSequentialUsernameNum() {
+        let maxNum = 1000;
+        allUsersData.forEach(u => { const m = String(u.username || '').match(/^st(\d+)$/i); if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10)); });
+        return maxNum + 1;
+    }
+
+    async function loadDynamicFilters(selectAfterAdd = null) {
+        try {
+            const data = await safeJsonFetch('api.php?action=get_filters');
+            if (data.status === 'success') filtersData = data;
+        } catch (e) {}
+        populateFilterSelects(selectAfterAdd);
+    }
+    function populateFilterSelects(selectAfterAdd = null) {
+        renderRegisterTeacherClassesPicker();
+        const allClassList = filtersData.classes.map(c => c.filter_value);
+        const teacherClasses = (currentUser && currentUser.role === 'teacher') ? getTeacherAllowedClasses() : allClassList;
+        const effectiveTeacherClasses = teacherClasses.length ? teacherClasses : allClassList;
+        const classOpts = effectiveTeacherClasses.map(v => `<option value="${v}">${v}</option>`).join('');
+        const allClassOpts = allClassList.map(v => `<option value="${v}">${v}</option>`).join('');
+
+        document.getElementById('teacherClassSelect').innerHTML = classOpts;
+        document.getElementById('waComposerClass').innerHTML = classOpts;
+        document.getElementById('singleStudentClass').innerHTML = '<option value="none">اختر الاختصاص...</option>' + allClassOpts;
+        document.getElementById('bulkStudentClass').innerHTML = '<option value="none">— بدون تحديد اختصاص —</option>' + allClassOpts;
+        document.getElementById('studentFirstClassSelect').innerHTML = allClassOpts;
+        document.getElementById('filterStudentClass').innerHTML = '<option value="all">كل خانات الاختصاصات</option><option value="none">📌 غير محدد الاختصاص</option>' + allClassOpts;
+        const docClassSel = document.getElementById('docImportClassSelect');
+        if (docClassSel) docClassSel.innerHTML = '<option value="none">— بدون تحديد اختصاص —</option>' + allClassOpts;
+
+        const typeOpts = filtersData.types.map(t => `<option value="${t.filter_value}">${t.filter_value}</option>`).join('');
+        document.getElementById('teacherTypeSelect').innerHTML = typeOpts;
+        document.getElementById('waComposerType').innerHTML = typeOpts;
+        document.getElementById('filterType').innerHTML = '<option value="all">كل التصنيفات</option>' + typeOpts;
+        document.getElementById('waFilterType').innerHTML = '<option value="all">كل التصنيفات</option>' + typeOpts;
+
+        document.getElementById('adminClassChips').innerHTML = filtersData.classes.map(c => `<span class="chip">${c.filter_value} <button type="button" onclick="deleteFilter(${c.id}, '${c.filter_value}')">×</button></span>`).join('');
+        document.getElementById('adminTypeChips').innerHTML = filtersData.types.map(t => `<span class="chip">${t.filter_value} <button type="button" onclick="deleteFilter(${t.id}, '${t.filter_value}')">×</button></span>`).join('');
+    }
+
+    document.getElementById('addSpecialtyDirectForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const inp = document.getElementById('newSpecialtyInput');
+        if (!inp.value.trim()) return;
+        const fd = new FormData(); fd.append('action', 'add_filter'); fd.append('filter_category', 'class_level'); fd.append('filter_value', inp.value.trim());
+        const data = await safeJsonFetch('api.php', { method: 'POST', body: fd });
+        alert(data.message);
+        if (data.status === 'success') { inp.value = ''; await loadDynamicFilters(); renderUsersLists(); renderWhatsAppChat(); }
+    });
+    window.seedInstituteSpecialties = async function() {
+        if (!confirm("هل تريد إضافة جميع اختصاصات المعاهد المهنية؟")) return;
+        const existing = new Set(filtersData.classes.map(c => c.filter_value));
+        let added = 0;
+        for (const spec of INSTITUTE_SPECIALTIES) {
+            if (!existing.has(spec)) {
+                const fd = new FormData(); fd.append('action', 'add_filter'); fd.append('filter_category', 'class_level'); fd.append('filter_value', spec);
+                const data = await safeJsonFetch('api.php', { method: 'POST', body: fd });
+                if (data.status === 'success') added++;
+            }
+        }
+        await loadDynamicFilters(); renderUsersLists(); renderWhatsAppChat();
+        alert(`تمت إضافة ${added} اختصاص جديد بنجاح ✅`);
+    };
+    window.addCustomFilter = async function(category) {
+        const val = prompt(category === 'class_level' ? "اسم الاختصاص الجديد:" : "اسم التصنيف الجديد:");
+        if (!val || !val.trim()) return;
+        const fd = new FormData(); fd.append('action', 'add_filter'); fd.append('filter_category', category); fd.append('filter_value', val.trim());
+        const data = await safeJsonFetch('api.php', { method: 'POST', body: fd });
+        alert(data.message);
+        if (data.status === 'success') await loadDynamicFilters({ category, value: data.value });
+    };
+    window.deleteFilter = async function(id, name) {
+        if (!confirm(`حذف (${name})؟`)) return;
+        const fd = new FormData(); fd.append('action', 'delete_filter'); fd.append('filter_id', id);
+        const data = await safeJsonFetch('api.php', { method: 'POST', body: fd });
+        if (data.status === 'success') { await loadDynamicFilters(); renderUsersLists(); }
+    };
+
+    async function checkSession() {
+        await loadDynamicFilters();
+        try {
+            const data = await safeJsonFetch('api.php?action=check_session');
+            currentUser = (data.status === 'logged_in' && data.user && data.user.role) ? data.user : null;
+        } catch (e) { currentUser = null; }
+        routeUserByRole();
+    }
+    function routeUserByRole() {
+        const authBox = document.getElementById('authBox');
+        const loggedUserBar = document.getElementById('loggedUserBar');
+        const staffMenuItems = document.getElementById('staffMenuItems');
+        const footerCredit = document.getElementById('mainFooterCredit');
+        stopStudentLivePolling();
+        if (!currentUser) {
+            authBox.classList.remove('hidden'); loggedUserBar.classList.add('hidden'); staffMenuItems.classList.add('hidden'); footerCredit.classList.add('hidden');
+            ALL_SECTIONS.forEach(id => document.getElementById(id)?.classList.add('hidden'));
+            renderRegisterTeacherClassesPicker();
+            return;
+        }
+        setAuthFeedback('loginErrorMsg', '');
+        setAuthFeedback('registerErrorMsg', '');
+        authBox.classList.add('hidden'); loggedUserBar.classList.remove('hidden'); footerCredit.classList.remove('hidden');
+        switchSection('agendaSection');
+        if (currentUser.role === 'admin' || currentUser.role === 'teacher') {
+            staffMenuItems.classList.remove('hidden');
+            document.getElementById('staffWhatsAppShell').classList.remove('hidden');
+            document.getElementById('studentAgendaCard').classList.add('hidden');
+            document.getElementById('adminOnlyMenuItems').classList.toggle('hidden', currentUser.role !== 'admin');
+            document.getElementById('headerRoleBadge').textContent = (currentUser.role === 'admin' ? '👑 ' : '👩‍🏫 ') + (currentUser.full_name || currentUser.username || 'حساب');
+            if (currentUser.role === 'admin') {
+                document.getElementById('adminNewName').value = currentUser.full_name || '';
+                document.getElementById('adminNewUser').value = currentUser.username || '';
+            }
+            populateFilterSelects(); loadUsersList(); loadTasks();
+        } else {
+            staffMenuItems.classList.add('hidden');
+            document.getElementById('staffWhatsAppShell').classList.add('hidden');
+            document.getElementById('studentAgendaCard').classList.remove('hidden');
+            document.getElementById('headerRoleBadge').textContent = '🎓 ' + (currentUser.full_name || currentUser.username || 'تلميذ');
+            if (currentUser.class_level && currentUser.class_level !== 'none') {
+                document.getElementById('studentChooseClassBox').classList.add('hidden');
+                document.getElementById('studentChatToolbar').classList.remove('hidden');
+                document.getElementById('studentClassBadgeText').textContent = currentUser.class_level;
+                loadTasks(); startStudentLivePolling();
+            } else {
+                document.getElementById('studentChooseClassBox').classList.remove('hidden');
+                document.getElementById('studentChatToolbar').classList.add('hidden');
+            }
+        }
+    }
+    window.confirmStudentOwnClass = async function() {
+        const cls = document.getElementById('studentFirstClassSelect').value;
+        const fd = new FormData(); fd.append('action', 'set_student_class'); fd.append('class_level', cls);
+        const data = await safeJsonFetch('api.php', { method: 'POST', body: fd });
+        if (data.status === 'success') { currentUser.class_level = data.class_level; routeUserByRole(); }
+    };
+    window.updateStudentClassByStaff = async function(userId, newClass) {
+        const fd = new FormData(); fd.append('action', 'set_student_class'); fd.append('user_id', userId); fd.append('class_level', newClass);
+        const data = await safeJsonFetch('api.php', { method: 'POST', body: fd });
+        if (data.status === 'success') loadUsersList();
+    };
+
+    async function generateStudentsBatch(itemsArray, classLevel, triggerBtn, defaultBtnLabel) {
+        triggerBtn.disabled = true; triggerBtn.textContent = "...";
+        let nextUserNum = getNextSequentialUsernameNum();
+        const createdList = [];
+        try {
+            for (const item of itemsArray) {
+                const fd = new FormData();
+                fd.append('action', 'quick_add_students');
+                fd.append('student_names', `[${item.studentNum}] ${item.name}`);
+                fd.append('class_level', classLevel);
+                fd.append('custom_username', 'st' + nextUserNum);
+                const data = await safeJsonFetch('api.php', { method: 'POST', body: fd });
+                if (data.status === 'success' && data.created?.[0]) {
+                    createdList.push({ ...data.created[0], studentNum: item.studentNum, cleanName: item.name });
+                    nextUserNum++;
+                }
+            }
+            if (createdList.length) {
+                const box = document.getElementById('generatedStudentsResult');
+                box.classList.remove('hidden');
+                box.innerHTML = createdList.map(st => `<div class="compact-row" style="background:#fff; border-radius:6px; margin-bottom:0.25rem; padding:0.3rem 0.5rem;"><span>#${st.studentNum} ${st.cleanName} — <span class="code-pill">${st.username}</span> / <span class="code-pill">${st.password}</span></span></div>`).join('');
+                await loadUsersList();
+            }
+        } finally { triggerBtn.disabled = false; triggerBtn.textContent = defaultBtnLabel; }
+    }
+    document.getElementById('singleStudentForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const name = document.getElementById('singleStudentName').value.trim();
+        const studentNum = document.getElementById('singleStudentNumber').value.trim() || String(getNextStudentNumber());
+        await generateStudentsBatch([{ studentNum, name }], document.getElementById('singleStudentClass').value, document.getElementById('btnSingleGen'), '+ توليد');
+        document.getElementById('singleStudentName').value = '';
+    });
+    document.getElementById('bulkStudentForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const names = document.getElementById('bulkStudentNames').value.split('\n').map(s => s.trim()).filter(Boolean);
+        let startNum = getNextStudentNumber();
+        await generateStudentsBatch(names.map((name, idx) => ({ studentNum: String(startNum + idx), name })), document.getElementById('bulkStudentClass').value, document.getElementById('btnBulkGen'), '⚡ توليد للجميع');
+        document.getElementById('bulkStudentNames').value = '';
+    });
+
+    document.getElementById('tabLogin').addEventListener('click', () => {
+        document.getElementById('tabLogin').classList.add('active');
+        document.getElementById('tabRegister').classList.remove('active');
+        document.getElementById('loginForm').classList.remove('hidden');
+        document.getElementById('registerForm').classList.add('hidden');
+        setAuthFeedback('registerErrorMsg', '');
+    });
+    document.getElementById('tabRegister').addEventListener('click', () => {
+        document.getElementById('tabRegister').classList.add('active');
+        document.getElementById('tabLogin').classList.remove('active');
+        document.getElementById('registerForm').classList.remove('hidden');
+        document.getElementById('loginForm').classList.add('hidden');
+        setAuthFeedback('loginErrorMsg', '');
+        renderRegisterTeacherClassesPicker();
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const form = e.target;
+        const btn = document.getElementById('btnLoginSubmit');
+        const oldText = btn ? btn.textContent : 'دخول';
+        setAuthFeedback('loginErrorMsg', '');
+        if (btn) { btn.disabled = true; btn.textContent = 'جاري الدخول...'; }
+
+        try {
+            const fd = new FormData(form);
+            fd.append('action', 'login');
+            const data = await safeJsonFetch('api.php', { method: 'POST', body: fd });
+            if (data.status === 'success' && data.user) {
+                currentUser = data.user;
+                form.reset();
+                routeUserByRole();
+            } else {
+                setAuthFeedback('loginErrorMsg', data.message || 'اسم المستخدم أو كلمة المرور غير صحيحة.');
+            }
+        } catch (err) {
+            setAuthFeedback('loginErrorMsg', 'تعذر الدخول: ' + (err.message || 'خطأ في الاتصال'));
+        } finally {
+            if (btn) { btn.disabled = false; btn.textContent = oldText; }
+        }
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        setAuthFeedback('registerErrorMsg', '');
+        const selectedClasses = Array.from(document.querySelectorAll('.reg-teacher-class-cb:checked')).map(cb => cb.value);
+        const taughtSubjects = parseSubjectsList(document.getElementById('registerTeacherSubjects').value);
+        if (!selectedClasses.length || !taughtSubjects.length) {
+            setAuthFeedback('registerErrorMsg', 'اختر الصفوف والمواد أولاً.');
+            return;
+        }
+        registerSubjectsForClasses(selectedClasses, taughtSubjects);
+        saveTeacherClassesForUsername(e.target.username.value.trim(), selectedClasses);
+        saveStoredTeacherRequest({ id: 'req_' + Date.now(), full_name: e.target.full_name.value.trim(), username: e.target.username.value.trim(), role: 'teacher', status: 'pending', assigned_classes: selectedClasses, taught_subjects: taughtSubjects, from_local_fallback: true });
+        const fd = new FormData(e.target); fd.append('action', 'register_teacher'); fd.append('requested_classes', JSON.stringify(selectedClasses)); fd.append('taught_subjects', JSON.stringify(taughtSubjects));
+        try {
+            const data = await safeJsonFetch('api.php', { method: 'POST', body: fd });
+            alert(data.message || 'تم إرسال الطلب.');
+        } catch (err) {
+            alert('تم حفظ الطلب محلياً.');
+        }
+        e.target.reset(); document.getElementById('tabLogin').click();
+    });
+
+    document.getElementById('btnGlobalLogout').addEventListener('click', async () => {
+        stopStudentLivePolling();
+        try { await fetch('api.php?action=logout', { credentials: 'same-origin' }); } catch (e) {}
+        currentUser = null; tasksData = []; routeUserByRole();
+    });
+
+    async function loadUsersList() {
+        let serverUsers = [];
+        try {
+            const data = await safeJsonFetch('api.php?action=get_users');
+            if (data.status === 'success') serverUsers = data.users || [];
+        } catch (e) {}
+        const storedReqs = getStoredTeacherRequests();
+        const merged = [...serverUsers];
+        storedReqs.forEach(req => { if (!merged.some(u => String(u.username || '').toLowerCase() === String(req.username || '').toLowerCase())) merged.push(req); else removeStoredTeacherRequest(req.username); });
+        allUsersData = merged;
+        document.getElementById('nextSeqBadge').textContent = `رقم التلميذ التالي: #${getNextStudentNumber()}`;
+        document.getElementById('singleStudentNumber').value = getNextStudentNumber();
+        renderUsersLists();
+    }
+    function renderUsersLists() {
+        const isAdmin = currentUser && currentUser.role === 'admin';
+        const allowPassBtn = canChangePasswords();
+        const teachers = allUsersData.filter(u => u.role === 'teacher');
+        const students = allUsersData.filter(u => u.role === 'student');
+        document.getElementById('menuStudentsCount').textContent = students.length;
+        document.getElementById('menuTeachersCount').textContent = teachers.length;
+        const pendingTeachers = teachers.filter(u => u.status === 'pending');
+        document.getElementById('pendingNotifDot').classList.toggle('hidden', !(pendingTeachers.length && isAdmin));
+        document.getElementById('teachersPendingPill').classList.toggle('hidden', !(pendingTeachers.length && isAdmin));
+        document.getElementById('teachersPendingPill').textContent = `${pendingTeachers.length} بانتظار التفعيل`;
+        document.getElementById('teachersCountLabel').textContent = teachers.length;
+
+        document.getElementById('teachersListContainer').innerHTML = teachers.length ? teachers.map((u, idx) => `
+            <div class="compact-row ${u.status === 'pending' ? 'is-pending' : ''}">
+                <div class="row-info" style="flex:1;">
+                    <span class="row-name">${idx + 1}. ${u.full_name} ${u.status === 'pending' ? '<span class="tag tag-red">⏳ جديد</span>' : ''}</span>
+                    <span class="row-creds">اليوزر: <span class="code-pill">${u.username}</span>${isAdmin && u.plain_pass ? ` | الباس: <span class="code-pill">${u.plain_pass}</span>` : ''}</span>
+                </div>
+                <div class="row-actions">
+                    ${isAdmin ? `<button type="button" class="btn-xs btn-file" onclick="editTeacherClassesByAdmin('${u.id}','${u.username}','${u.full_name}')">📚 الصفوف</button>` : ''}
+                    ${allowPassBtn && !u.from_local_fallback ? `<button type="button" class="btn-xs btn-pass" onclick="changeUserPassword(${u.id},'${u.full_name}','${u.plain_pass || ''}')">🔑 باس</button>` : ''}
+                    ${u.status === 'pending' && isAdmin ? `<button class="btn-xs btn-done is-done" onclick="approveUser('${u.id}','${u.username}')">✔️ تفعيل</button>` : ''}
+                    <button class="btn-xs btn-del" onclick="deleteUser('${u.id}','${u.full_name}','${u.username}')">حذف</button>
+                </div>
+            </div>`).join('') : '<div class="empty-state">لا يوجد معلمات أو أساتذة.</div>';
+
+        const searchQ = (document.getElementById('searchStudentInput').value || '').trim().toLowerCase();
+        const classQ = document.getElementById('filterStudentClass').value;
+        const filteredStudents = students.filter(s => (!searchQ || s.full_name.toLowerCase().includes(searchQ) || s.username.toLowerCase().includes(searchQ)) && (classQ === 'all' || (s.class_level || 'none') === classQ));
+        document.getElementById('studentsCountLabel').textContent = `${filteredStudents.length} تلميذ`;
+        const groupsMap = {};
+        filteredStudents.forEach(st => { const k = (st.class_level && st.class_level !== 'none') ? st.class_level : 'unassigned'; (groupsMap[k] = groupsMap[k] || []).push(st); });
+        document.getElementById('studentsGroupedContainer').innerHTML = Object.keys(groupsMap).map((key, gIdx) => `
+            <div class="specialty-group-card ${key === 'unassigned' ? 'unassigned' : ''}">
+                <div class="specialty-group-head" onclick="toggleAccordion('specGroupBody_${gIdx}')"><span class="specialty-title">${key === 'unassigned' ? '📌 غير محدد الاختصاص' : `⚡ ${key}`}</span><span class="specialty-count">${groupsMap[key].length} تلميذ</span></div>
+                <div class="specialty-group-body" id="specGroupBody_${gIdx}">${groupsMap[key].map((u, idx) => {
+                    const p = parseStudentIdentity(u.full_name, idx + 1);
+                    return `<div class="compact-row"><div class="row-info"><span class="row-name"><span class="student-num-badge">#${p.number}</span> ${p.cleanName}</span><span class="row-creds">اليوزر: <span class="code-pill">${u.username}</span>${isAdmin && u.plain_pass ? ` | الباس: <span class="code-pill">${u.plain_pass}</span>` : ''}</span></div><div class="row-actions"><select class="mini-select" onchange="updateStudentClassByStaff(${u.id}, this.value)"><option value="none">بدون اختصاص</option>${filtersData.classes.map(c => `<option value="${c.filter_value}" ${u.class_level === c.filter_value ? 'selected' : ''}>${c.filter_value}</option>`).join('')}</select><button class="btn-xs btn-del" onclick="deleteUser(${u.id},'${p.cleanName}')">حذف</button></div></div>`;
+                }).join('')}</div>
+            </div>`).join('') || '<div class="empty-state">لا يوجد تلاميذ.</div>';
+    }
+    document.getElementById('searchStudentInput').addEventListener('input', renderUsersLists);
+    document.getElementById('filterStudentClass').addEventListener('change', renderUsersLists);
+    window.approveUser = async (id, username = '') => {
+        if (String(id).startsWith('req_')) {
+            const list = getStoredTeacherRequests().map(item => String(item.id) === String(id) ? { ...item, status: 'active' } : item);
+            localStorage.setItem(PENDING_TEACHER_REQUESTS_KEY, JSON.stringify(list)); loadUsersList(); return;
+        }
+        const fd = new FormData(); fd.append('action', 'approve_user'); fd.append('user_id', id);
+        const data = await safeJsonFetch('api.php', { method: 'POST', body: fd }); alert(data.message);
+        if (username) removeStoredTeacherRequest(username); loadUsersList();
+    };
+    window.deleteUser = async (id, name, username = '') => {
+        if (!confirm(`حذف (${name})؟`)) return;
+        if (String(id).startsWith('req_')) { removeStoredTeacherRequest(username); loadUsersList(); return; }
+        const fd = new FormData(); fd.append('action', 'delete_user'); fd.append('user_id', id);
+        const data = await safeJsonFetch('api.php', { method: 'POST', body: fd }); alert(data.message);
+        if (username) removeStoredTeacherRequest(username); loadUsersList(); loadTasks();
+    };
+    document.getElementById('adminSettingsForm').addEventListener('submit', async e => {
+        e.preventDefault(); const fd = new FormData(e.target); fd.append('action', 'update_admin_credentials');
+        const data = await safeJsonFetch('api.php', { method: 'POST', body: fd });
+        alert(data.message); if (data.status === 'success') checkSession();
+    });
+
+    document.getElementById('taskForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const pubBtn = document.getElementById('btnPublish');
+        await applyPdfScanAction('teacher', e.target, pubBtn, '🚀 نشر في المفكرة');
+        const fd = new FormData(e.target); fd.append('action', 'add_task');
+        const data = await safeJsonFetch('api.php', { method: 'POST', body: fd });
+        alert(data.message);
+        if (data.status === 'success') {
+            unlockTeacherRoom(document.getElementById('teacherClassSelect').value, document.getElementById('publishSubjectInput').value);
+            e.target.reset();
+            scannedPdfNamesPublish = [];
+            renderPdfScanUI('teacher', scannedPdfNamesPublish);
+            await loadDynamicFilters();
+            loadTasks();
+            switchSection('agendaSection');
+        }
+    });
+
+    async function recordUserView(taskId) {
+        if (!currentUser) return;
+        const key = `${currentUser.id || currentUser.username}_${taskId}`;
+        if (!recordedTaskViews.includes(key)) { recordedTaskViews.push(key); localStorage.setItem('instituteRecordedTaskViews', JSON.stringify(recordedTaskViews)); }
+        try { const fd = new FormData(); fd.append('action', 'mark_task_seen'); fd.append('task_id', taskId); await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' }); } catch (e) {}
+    }
+    window.toggleTaskViewers = function(taskId) { openViewersTaskIds[taskId] = !openViewersTaskIds[taskId]; renderWhatsAppChat(); };
+    function getTaskViewersList(task) { return task.seen_by || task.viewers || task.views || []; }
+    async function loadTasks(silent = false) {
+        try {
+            const data = await safeJsonFetch('api.php?action=get_tasks');
+            if (data.status === 'success') {
+                tasksData = data.tasks; renderTeacherSubjectSuggestions();
+                if (currentUser.role === 'student') { syncStudentSubjectsAndNotifications(tasksData); renderStudentCategoriesBar(); renderTasks(); }
+                else renderWhatsAppChat();
+            }
+        } catch (e) {}
+    }
+    ['filterType', 'filterDate'].forEach(id => document.getElementById(id).addEventListener('change', renderTasks));
+    document.getElementById('filterSubject').addEventListener('input', renderTasks);
+    window.toggleComplete = id => { const s = String(id); completedIds = completedIds.includes(s) ? completedIds.filter(x => x !== s) : [...completedIds, s]; localStorage.setItem('instituteCompletedTasks', JSON.stringify(completedIds)); renderTasks(); };
+    window.deleteTask = async id => { if (!confirm("حذف هذا المنشور؟")) return; const fd = new FormData(); fd.append('action', 'delete_task'); fd.append('task_id', id); const data = await safeJsonFetch('api.php', { method: 'POST', body: fd }); if (data.status === 'success') loadTasks(true); };
+    function renderTasks() {
+        if (!currentUser || currentUser.role !== 'student') return;
+        const list = document.getElementById('taskList');
+        const fClass = String(currentUser.class_level || '').trim();
+        const fType = document.getElementById('filterType').value;
+        const fSub = document.getElementById('filterSubject').value.trim().toLowerCase();
+        const fDate = document.getElementById('filterDate').value;
+        const filtered = tasksData.filter(t => (!fClass || fClass === 'none' || String(t.class_level || '').trim() === fClass) && (selectedStudentCategory === 'all' || (t.subject_name || '').trim() === selectedStudentCategory) && (fType === 'all' || t.task_type === fType) && (!fSub || (t.subject_name || '').toLowerCase().includes(fSub) || (t.description || '').toLowerCase().includes(fSub)) && (!fDate || t.due_date === fDate));
+        document.getElementById('tasksCounterBadge').textContent = `${filtered.length} منشور`;
+        list.innerHTML = filtered.length ? [...filtered].reverse().map(task => `<div class="wa-bubble ${completedIds.includes(String(task.id)) ? 'completed-bubble' : ''} ${isTaskUnread(task) ? 'is-unread-bubble' : ''}" data-task-id="${task.id}" data-unread="${isTaskUnread(task) ? '1' : '0'}"><div class="wa-bubble-sender"><span>👩‍🏫 ${task.teacher_name}</span><div class="tags">${isTaskUnread(task) ? '<span class="tag tag-new-alert">🔔 جديد</span>' : ''}<span class="tag tag-blue">${task.task_type}</span><span class="tag tag-gray">${task.class_level} • ${task.subject_name}</span></div></div><div class="task-subject">${task.task_type} • ${task.subject_name} • 📅 ${task.due_date}</div><div class="task-body">${task.description}</div><div class="task-footer"><span>🕒 ${(task.created_at || '').slice(0, 16)}</span><button class="btn-xs btn-done ${completedIds.includes(String(task.id)) ? 'is-done' : ''}" onclick="toggleComplete(${task.id})">${completedIds.includes(String(task.id)) ? '✔️ منجز' : '⬜ إنجاز'}</button></div></div>`).join('') : '<div class="empty-state">لا توجد منشورات.</div>';
+        list.scrollTop = list.scrollHeight; setupAutoSeenOnViewport(list);
+    }
+
+    (function initDocBulkImporter() {
+        const fileInput = document.getElementById('docImportFileInput');
+        const fileLabel = document.getElementById('docImportFileLabel');
+        const fileBox = document.getElementById('docImportBox');
+        const classSelect = document.getElementById('docImportClassSelect');
+        const roleSelect = document.getElementById('docImportDefaultRole');
+        const extractBtn = document.getElementById('btnExtractDocNames');
+        const saveBtn = document.getElementById('btnSaveImportedAccounts');
+        const copyBtn = document.getElementById('btnCopyAllImported');
+        const statusEl = document.getElementById('docImportStatusText');
+        const fallbackBox = document.getElementById('docManualFallbackBox');
+        const fallbackText = document.getElementById('docManualTextFallback');
+        const fallbackBtn = document.getElementById('btnParseManualFallback');
+        const previewBox = document.getElementById('importedAccountsPreview');
+        const countBadge = document.getElementById('importedNamesCountBadge');
+        if (!fileInput || !extractBtn) return;
+
+        let generatedDrafts = [];
+
+        fileInput.addEventListener('change', () => {
+            const f = fileInput.files?.[0];
+            fileLabel.textContent = f ? f.name : 'اختر ملف PDF أو DOCX...';
+            fileBox.classList.toggle('has-file', !!f);
+            fallbackBox.classList.add('hidden');
+            statusEl.textContent = '';
+        });
+
+        function generateCleanPassword(length = 6) {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            return Array.from({ length }, () => chars.charAt(Math.floor(Math.random() * chars.length))).join('');
+        }
+
+        function detectClassFromLine(line, fallbackClass) {
+            const raw = String(line || '').trim();
+            const norm = raw.toLowerCase();
+            const known = [...(filtersData.classes || []).map(c => c.filter_value), ...INSTITUTE_SPECIALTIES];
+            for (const spec of known) {
+                if (spec && norm.includes(String(spec).toLowerCase())) return spec;
+            }
+            const codeMatch = raw.match(/\b(BP|BT[1-3]|TS[1-2])\b/i);
+            const code = codeMatch ? codeMatch[1].toUpperCase() : '';
+            if (/(إدارة|تسويق|ادارة)/.test(raw) && code) {
+                const match = known.find(s => /(إدارة|تسويق|ادارة)/.test(s) && s.toUpperCase().includes(code));
+                if (match) return match;
+            }
+            return fallbackClass;
+        }
+
+        function detectRoleFromLine(line, fallbackRole) {
+            if (/(معلمة|معلم|أستاذ|استاذ|مدرسة|مدرس|(^|\s)[أد]\.)/i.test(line)) return 'teacher';
+            if (/(تلميذ|تلميذة|طالب|طالبة)/i.test(line)) return 'student';
+            return fallbackRole;
+        }
+
+        function cleanPersonName(rawLine, detectedClass) {
+            let s = String(rawLine || '');
+            if (detectedClass && detectedClass !== 'none') {
+                const escaped = detectedClass.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                s = s.replace(new RegExp(escaped, 'gi'), ' ');
+            }
+            return s.replace(/\b(BP|BT[1-3]|TS[1-2])\b/gi, ' ').replace(/[\(\)\[\]—–\-|]+/g, ' ').replace(/^[\s•*#\d\.]+/, '').replace(/\s{2,}/g, ' ').trim();
+        }
+
+        function parseLinesToAccounts(rawText, defaultRole, fallbackClass) {
+            const normalized = fixBrokenArabicPdfText(rawText);
+            const lines = normalized.split(/\r?\n/).map(l => l.trim()).filter(l => l.length >= 2);
+            let stSeq = getNextSequentialUsernameNum();
+            let trSeq = 101;
+            let stNum = getNextStudentNumber();
+            const usedUsernames = new Set(allUsersData.map(u => String(u.username || '').toLowerCase()));
+            const drafts = [];
+
+            lines.forEach(line => {
+                const role = detectRoleFromLine(line, defaultRole);
+                const detectedClass = role === 'student' ? detectClassFromLine(line, fallbackClass) : 'none';
+                const cleanName = cleanPersonName(line, detectedClass);
+                if (!cleanName || cleanName.length < 2) return;
+                let username = '';
+                if (role === 'teacher') { do { username = 'tr' + trSeq++; } while (usedUsernames.has(username)); }
+                else { do { username = 'st' + stSeq++; } while (usedUsernames.has(username)); }
+                usedUsernames.add(username);
+                drafts.push({ raw_name: cleanName, full_name: role === 'student' ? `[${stNum++}] ${cleanName}` : cleanName, username, password: generateCleanPassword(6), role, class_level: detectedClass });
+            });
+            return drafts;
+        }
+
+        function renderDraftsPreview() {
+            countBadge.textContent = `${generatedDrafts.length} حساب`;
+            if (!generatedDrafts.length) { previewBox.classList.add('hidden'); previewBox.innerHTML = ''; return; }
+            previewBox.classList.remove('hidden');
+            previewBox.innerHTML = generatedDrafts.map((item, idx) => `
+                <div class="compact-row" style="background:#fff; border-radius:6px; margin-bottom:0.25rem; padding:0.35rem 0.5rem;">
+                    <div class="row-info">
+                        <span class="row-name" dir="auto"><span class="tag ${item.role === 'teacher' ? 'tag-teacher' : 'tag-blue'}">${item.role === 'teacher' ? '👩‍🏫 معلمة/أستاذ' : '🎓 تلميذ'}</span> ${item.full_name}</span>
+                        <span class="row-creds">اليوزر: <span class="code-pill">${item.username}</span> | الباس: <span class="code-pill">${item.password}</span>${item.class_level && item.class_level !== 'none' ? ` | الصف: <strong>${item.class_level}</strong>` : ''}</span>
+                    </div>
+                    <div class="row-actions">
+                        <select class="mini-select" onchange="window.__updateImportedRole(${idx}, this.value)">
+                            <option value="student" ${item.role === 'student' ? 'selected' : ''}>تلميذ</option>
+                            <option value="teacher" ${item.role === 'teacher' ? 'selected' : ''}>معلمة/أستاذ</option>
+                        </select>
+                        <button type="button" class="btn-xs btn-del" onclick="window.__removeImportedRow(${idx})">✕</button>
+                    </div>
+                </div>`).join('');
+        }
+
+        window.__updateImportedRole = function(idx, newRole) {
+            if (!generatedDrafts[idx]) return;
+            generatedDrafts[idx].role = newRole;
+            generatedDrafts[idx].class_level = newRole === 'student' ? classSelect.value : 'none';
+            renderDraftsPreview();
+        };
+        window.__removeImportedRow = function(idx) { generatedDrafts.splice(idx, 1); renderDraftsPreview(); };
+
+        extractBtn.addEventListener('click', async () => {
+            const file = fileInput.files?.[0];
+            if (!file) return alert('يرجى اختيار ملف PDF أو Word أولاً.');
+            extractBtn.disabled = true; extractBtn.textContent = '⏳ جاري الاستخراج...';
+            const lowerName = file.name.toLowerCase();
+            let extractedText = '';
+            try {
+                if (lowerName.endsWith('.pdf')) extractedText = await extractPdfLinesInBrowser(file);
+                if (!extractedText.trim() && (lowerName.endsWith('.txt') || lowerName.endsWith('.csv'))) extractedText = await file.text();
+                if (!extractedText.trim()) { fallbackBox.classList.remove('hidden'); statusEl.textContent = 'تعذر استخراج النص تلقائياً — يمكنك اللصق اليدوي.'; return; }
+                generatedDrafts = parseLinesToAccounts(extractedText, roleSelect.value, classSelect.value);
+                statusEl.textContent = `تم استخراج ${generatedDrafts.length} حساب.`;
+                renderDraftsPreview();
+            } finally { extractBtn.disabled = false; extractBtn.textContent = '🔍 استخراج الأسامي والصفوف'; }
+        });
+
+        fallbackBtn.addEventListener('click', () => {
+            const txt = fallbackText.value.trim();
+            if (!txt) return alert('اكتب أو الصق الأسامي أولاً.');
+            generatedDrafts = parseLinesToAccounts(txt, roleSelect.value, classSelect.value);
+            renderDraftsPreview();
+        });
+
+        saveBtn.addEventListener('click', async () => {
+            if (!generatedDrafts.length) return alert('لا توجد حسابات مولّدة لحفظها.');
+            saveBtn.disabled = true; saveBtn.textContent = '⏳ جاري الحفظ...';
+            let savedCount = 0;
+            try {
+                for (const acc of generatedDrafts) {
+                    const fd = new FormData();
+                    fd.append('action', 'quick_add_students');
+                    fd.append('student_names', acc.full_name);
+                    fd.append('class_level', acc.class_level || 'none');
+                    fd.append('custom_username', acc.username);
+                    fd.append('custom_password', acc.password);
+                    fd.append('role', acc.role);
+                    const data = await safeJsonFetch('api.php', { method: 'POST', body: fd });
+                    if (data.status === 'success') savedCount++;
+                }
+                alert(`تم حفظ ${savedCount} حساب بنجاح ✅`);
+                await loadUsersList();
+            } finally { saveBtn.disabled = false; saveBtn.textContent = '💾 حفظ الكل في النظام'; }
+        });
+
+        copyBtn.addEventListener('click', () => {
+            if (!generatedDrafts.length) return alert('لا يوجد شيء لنسخه.');
+            navigator.clipboard.writeText(generatedDrafts.map(d => `${d.full_name} | ${d.username} | ${d.password}`).join('\n'));
+            const old = copyBtn.textContent; copyBtn.textContent = '✔️ تم النسخ'; setTimeout(() => copyBtn.textContent = old, 1300);
+        });
+    })();
+
+    (async function safeBoot() {
+        try { renderRegisterTeacherClassesPicker(); await checkSession(); }
+        catch (e) { document.getElementById('authBox')?.classList.remove('hidden'); renderRegisterTeacherClassesPicker(); }
+    })();
+</script>
+</body>
+</html>

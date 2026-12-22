@@ -170,7 +170,76 @@ function getAllClassSubjectsMysql(PDO $pdo): array {
     return $stmtSub ? $stmtSub->fetchAll() : [];
 }
 
+function extractTextFromUploadedDoc(string $tmpPath, string $originalName): string {
+    $ext = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+    $text = '';
+
+    if (in_array($ext, ['txt', 'csv'], true)) {
+        $raw = file_get_contents($tmpPath);
+        $text = $raw !== false ? $raw : '';
+    } elseif ($ext === 'docx' && class_exists('ZipArchive')) {
+        $zip = new ZipArchive();
+        if ($zip->open($tmpPath) === true) {
+            $xml = $zip->getFromName('word/document.xml');
+            $zip->close();
+            if ($xml !== false) {
+                $xml = preg_replace('/<\/w:p>/', "\n", $xml);
+                $xml = preg_replace('/<\/w:tr>/', "\n", $xml);
+                $text = html_entity_decode(strip_tags($xml), ENT_QUOTES | ENT_XML1, 'UTF-8');
+            }
+        }
+    } elseif ($ext === 'pdf') {
+        $out = [];
+        $code = 1;
+        @exec('which pdftotext', $out, $code);
+        if ($code === 0) {
+            $cmd = 'pdftotext -enc UTF-8 ' . escapeshellarg($tmpPath) . ' -';
+            $text = (string) @shell_exec($cmd);
+        }
+    }
+
+    $text = str_replace(["\r\n", "\r"], "\n", $text);
+    $text = preg_replace("/[ \t]+/", ' ', $text);
+    return trim($text);
+}
+
 $action = $_POST['action'] ?? $_GET['action'] ?? '';
+
+if ($action === 'extract_names_from_doc') {
+    if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'admin') {
+        echo json_encode(['status' => 'error', 'message' => 'هذه الصلاحية للمدير فقط.']);
+        exit;
+    }
+
+    if (empty($_FILES['doc_file']['tmp_name']) || ($_FILES['doc_file']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+        echo json_encode(['status' => 'error', 'message' => 'لم يتم استلام الملف بشكل صحيح.']);
+        exit;
+    }
+
+    $tmp = $_FILES['doc_file']['tmp_name'];
+    $orig = $_FILES['doc_file']['name'] ?? 'file';
+    $ext = strtolower(pathinfo($orig, PATHINFO_EXTENSION));
+    $allowed = ['pdf', 'docx', 'txt', 'csv'];
+
+    if (!in_array($ext, $allowed, true)) {
+        echo json_encode(['status' => 'error', 'message' => 'صيغة الملف غير مدعومة. استخدم PDF أو DOCX أو TXT أو CSV.']);
+        exit;
+    }
+
+    if (($_FILES['doc_file']['size'] ?? 0) > 15 * 1024 * 1024) {
+        echo json_encode(['status' => 'error', 'message' => 'حجم الملف يتجاوز 15MB.']);
+        exit;
+    }
+
+    $text = extractTextFromUploadedDoc($tmp, $orig);
+    if ($text === '') {
+        echo json_encode(['status' => 'fallback', 'text' => '', 'message' => 'تعذر استخراج النص تلقائياً.']);
+        exit;
+    }
+
+    echo json_encode(['status' => 'success', 'text' => $text]);
+    exit;
+}
 
 if ($action === 'check_session') {
     if (isset($_SESSION['user_id'])) {
@@ -311,8 +380,12 @@ if ($action === 'quick_add_students') {
     $rawNames = trim($_POST['student_names'] ?? '');
     $classLevel = trim($_POST['class_level'] ?? '');
     $customUsername = preg_replace('/[^a-zA-Z0-9_-]/', '', trim($_POST['custom_username'] ?? ''));
+    $customPassword = trim($_POST['custom_password'] ?? '');
+    $requestedRole = $_POST['role'] ?? 'student';
+    $targetRole = ($_SESSION['user_role'] === 'admin' && $requestedRole === 'teacher') ? 'teacher' : 'student';
+    $targetStatus = ($targetRole === 'teacher') ? 'pending' : 'approved';
 
-    if ($classLevel === '' || $classLevel === 'none') {
+    if ($classLevel === '' || $classLevel === 'none' || $targetRole === 'teacher') {
         $classLevel = null;
     }
 
@@ -326,7 +399,7 @@ if ($action === 'quick_add_students') {
 
     $insStmt = $pdo->prepare("
         INSERT INTO users (full_name, username, password_hash, plain_pass, role, class_level, status) 
-        VALUES (?, ?, ?, ?, 'student', ?, 'approved')
+        VALUES (?, ?, ?, ?, ?, ?, ?)
     ");
     $chkUserStmt = $pdo->prepare("SELECT id FROM users WHERE username = ?");
 
@@ -343,19 +416,23 @@ if ($action === 'quick_add_students') {
             }
         }
         if (empty($chosenUsername)) {
-            $chosenUsername = generateUniqueStudentUsername($pdo, $name);
+            $prefix = ($targetRole === 'teacher') ? 'tr' : '';
+            $chosenUsername = ($prefix ? $prefix . '_' : '') . generateUniqueStudentUsername($pdo, $name);
+            $chosenUsername = substr($chosenUsername, 0, 45);
         }
 
-        $autoPassword = strval(rand(100000, 999999));
-        $hash = password_hash($autoPassword, PASSWORD_DEFAULT);
+        $finalPassword = (strlen($customPassword) >= 3) ? $customPassword : strval(rand(100000, 999999));
+        $hash = password_hash($finalPassword, PASSWORD_DEFAULT);
 
-        $insStmt->execute([$name, $chosenUsername, $hash, $autoPassword, $classLevel]);
+        $insStmt->execute([$name, $chosenUsername, $hash, $finalPassword, $targetRole, $classLevel, $targetStatus]);
 
         $createdStudents[] = [
             'id' => $pdo->lastInsertId(),
             'full_name' => $name,
             'username' => $chosenUsername,
-            'password' => $autoPassword,
+            'password' => $finalPassword,
+            'role' => $targetRole,
+            'status' => $targetStatus,
             'class_level' => $classLevel
         ];
     }
@@ -367,7 +444,7 @@ if ($action === 'quick_add_students') {
 
     echo json_encode([
         'status' => 'success',
-        'message' => 'تم إنشاء ' . count($createdStudents) . ' حساب تلميذ وتوليد اليوزر تلقائياً!',
+        'message' => 'تم إنشاء ' . count($createdStudents) . ' حساب وتوليد اليوزر تلقائياً!',
         'created' => $createdStudents
     ]);
     exit;

@@ -534,7 +534,6 @@
             background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 14px; padding: 0.12rem 0.48rem; cursor: pointer; user-select: none;
         }
         .class-check-chip input { width: auto; height: auto; margin: 0; cursor: pointer; }
-        .teacher-assigned-pills { display: flex; flex-wrap: wrap; gap: 0.22rem; margin-top: 0.22rem; }
 
         .tags { display: flex; gap: 0.25rem; flex-wrap: wrap; align-items: center; }
         .tag { padding: 0.06rem 0.42rem; border-radius: 12px; font-size: 0.65rem; font-weight: 700; }
@@ -555,8 +554,6 @@
             padding: 0.18rem 0.48rem; border-radius: 6px; font-size: 0.68rem; font-weight: 700;
             border: none; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.18rem;
         }
-        .btn-wa { background: #dcfce7; color: #166534; }
-        .btn-copy { background: #e0e7ff; color: #1e40af; }
         .btn-pass { background: #fef3c7; color: #92400e; }
         .btn-views { background: #f3e8ff; color: #6b21a8; }
         .btn-done { background: #f1f5f9; color: var(--text); }
@@ -973,7 +970,7 @@
 
             <div id="docManualFallbackBox" class="form-group hidden">
                 <label>الصق الأسامي والصفوف هنا (كل سطر: الاسم — الصف):</label>
-                <textarea id="docManualTextFallback" rows="4" placeholder="مثال:&#10;أ. مريم حسن — محاسبة ومعلوماتية (TS1)&#10;علي نصر الدين - كهرباء (BT1)&#10;فاطمة علي"></textarea>
+                <textarea id="docManualTextFallback" rows="4" placeholder="مثال:&#10;أ. مريم حسن — إدارة وتسويق (TS2)&#10;علي نصر الدين - كهرباء (BT1)&#10;فاطمة علي"></textarea>
                 <div style="margin-top:0.35rem;">
                     <button type="button" class="btn-gen-sm" id="btnParseManualFallback">⚡ توليد من النص الملصوق</button>
                 </div>
@@ -988,7 +985,7 @@
                 <button type="button" class="btn-xs btn-file" style="margin:0;" onclick="seedInstituteSpecialties()">⚡ إضافة كل اختصاصات المعاهد</button>
             </div>
             <form id="addSpecialtyDirectForm" class="input-row" style="margin-bottom:0.75rem;">
-                <input type="text" id="newSpecialtyInput" placeholder="اكتب اسم اختصاص جديد (مثال: كهرباء BT1)..." required>
+                <input type="text" id="newSpecialtyInput" placeholder="اكتب اسم اختصاص جديد (مثال: إدارة وتسويق TS2)..." required>
                 <button type="submit" class="btn-gen-sm">+ إضافة اختصاص</button>
             </form>
             <p style="font-size:0.74rem; font-weight:700; color:var(--muted); margin-bottom:0.25rem;">الاختصاصات والصفوف المعتمدة:</p>
@@ -1031,6 +1028,7 @@
     const ALL_SECTIONS = ['agendaSection', 'publishSection', 'studentsSection', 'teachersSection', 'specialtiesSection', 'adminSettingsSection'];
 
     const INSTITUTE_SPECIALTIES = [
+        "إدارة وتسويق (TS2)", "إدارة وتسويق (TS1)",
         "كهرباء (BP)", "كهرباء (BT1)", "كهرباء (BT2)", "كهرباء (BT3)", "كهرباء (TS1)", "كهرباء (TS2)",
         "تمريض (BP)", "تمريض (BT1)", "تمريض (BT2)", "تمريض (BT3)", "تمريض (TS1)", "تمريض (TS2)",
         "معلوماتية إدارية (BT1)", "معلوماتية إدارية (BT2)", "معلوماتية إدارية (BT3)", "معلوماتية إدارية (TS1)", "معلوماتية إدارية (TS2)",
@@ -1145,7 +1143,6 @@
         if (!currentUser || currentUser.role !== 'admin') return;
         const teacherObj = allUsersData.find(u => String(u.id) === String(userId) || String(u.username || '').toLowerCase() === String(username || '').toLowerCase()) || { id: userId, username, full_name: fullName };
         const currentAssigned = getAssignedClassesForTeacher(teacherObj);
-        const allAvailable = filtersData.classes.length ? filtersData.classes.map(c => c.filter_value) : INSTITUTE_SPECIALTIES;
         const rawInput = prompt(`أدخل الصفوف التي يدرّسها (${fullName}) مفصولة بفاصلة (,):`, currentAssigned.join(', '));
         if (rawInput === null) return;
         const chosen = rawInput.split(/[,،]/).map(s => s.trim()).filter(Boolean);
@@ -1645,7 +1642,6 @@
         const res = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
         if ((await res.json()).status === 'success') loadUsersList();
     };
-    window.copyCredText = function(text, btn) { navigator.clipboard.writeText(text); const old = btn.textContent; btn.textContent = '✔️ تم'; setTimeout(() => btn.textContent = old, 1200); };
 
     async function generateStudentsBatch(itemsArray, classLevel, triggerBtn, defaultBtnLabel) {
         triggerBtn.disabled = true; triggerBtn.textContent = "...";
@@ -1724,7 +1720,6 @@
         document.getElementById('singleStudentNumber').value = getNextStudentNumber();
         renderUsersLists();
     }
-    window.filterBySpecialtyPill = function(specKey) { const sel = document.getElementById('filterStudentClass'); sel.value = sel.value === specKey ? 'all' : specKey; renderUsersLists(); };
     function renderUsersLists() {
         const isAdmin = currentUser && currentUser.role === 'admin';
         const allowPassBtn = canChangePasswords();
@@ -1864,37 +1859,69 @@
             return Array.from({ length }, () => chars.charAt(Math.floor(Math.random() * chars.length))).join('');
         }
 
-        function normalizeArabicReversedIfNeeded(text) {
-            const sample = String(text || '');
-            const arabicCount = (sample.match(/[\u0600-\u06FF]/g) || []).length;
-            if (!arabicCount) return sample;
-            return sample.split('\n').map(line => {
-                const trimmed = line.trim();
-                if (!trimmed) return '';
-                const reversed = trimmed.split('').reverse().join('');
-                const hasTitleReversed = /(ةملعم|ذاتسأ|ذيم|بيل|بلاط)/.test(reversed);
-                const hasTitleNormal = /(معلمة|معلم|أستاذ|استاذ|تلميذ|طالب)/.test(trimmed);
-                return (hasTitleReversed && !hasTitleNormal) ? reversed : trimmed;
-            }).join('\n');
+        function fixBrokenArabicPdfText(rawText) {
+            return String(rawText || '')
+                .split(/\r?\n/)
+                .map(line => {
+                    let s = line.trim();
+                    if (!s) return '';
+                    if (/^page\s+\d+(\s+of\s+\d+)?$/i.test(s)) return '';
+
+                    const spacedArabic = s.match(/(?:[\u0600-\u06FF]\s+){2,}[\u0600-\u06FF]/g);
+                    if (spacedArabic) {
+                        s = s.replace(/([\u0600-\u06FF])\s+(?=[\u0600-\u06FF])/g, '$1');
+                    }
+
+                    const tokens = s.split(/\s+/);
+                    const reversedTokens = tokens.map(tok => {
+                        if (!/[\u0600-\u06FF]/.test(tok)) return tok;
+                        const rev = [...tok].reverse().join('');
+                        if (/^(ةملعم|ذاتسأ|ذيم|بيل|بلاط|ةرادإ|قيوست|ةءارق)/.test(rev)) return rev;
+                        return tok;
+                    });
+
+                    const changedCount = reversedTokens.filter((t, i) => t !== tokens[i]).length;
+                    if (changedCount >= Math.max(1, Math.floor(tokens.length * 0.4))) {
+                        s = reversedTokens.reverse().join(' ');
+                    } else {
+                        s = reversedTokens.join(' ');
+                    }
+
+                    return s.replace(/\s{2,}/g, ' ').trim();
+                })
+                .filter(Boolean)
+                .join('\n');
         }
 
         function detectClassFromLine(line, fallbackClass) {
+            const raw = String(line || '').trim();
+            const norm = raw.toLowerCase();
             const known = [
                 ...(filtersData.classes || []).map(c => c.filter_value),
                 ...INSTITUTE_SPECIALTIES
             ];
-            const normLine = String(line || '').toLowerCase();
+
             for (const spec of known) {
-                if (spec && normLine.includes(String(spec).toLowerCase())) {
-                    return spec;
-                }
+                if (!spec) continue;
+                if (norm.includes(String(spec).toLowerCase())) return spec;
             }
-            const codeMatch = line.match(/\b(BP|BT[1-3]|TS[1-2])\b/i);
-            if (codeMatch) {
-                const code = codeMatch[1].toUpperCase();
-                const found = known.find(s => s.toUpperCase().includes(`(${code})`) || s.toUpperCase().endsWith(code));
-                if (found) return found;
+
+            const codeMatch = raw.match(/\b(BP|BT[1-3]|TS[1-2])\b/i);
+            const code = codeMatch ? codeMatch[1].toUpperCase() : '';
+
+            if (/(إدارة|تسويق|ادارة)/.test(raw) && code) {
+                const match = known.find(s => /(إدارة|تسويق|ادارة)/.test(s) && s.toUpperCase().includes(code));
+                if (match) return match;
             }
+            if (/(محاسبة)/.test(raw) && code) {
+                const match = known.find(s => /محاسبة/.test(s) && s.toUpperCase().includes(code));
+                if (match) return match;
+            }
+            if (/(كهرباء)/.test(raw) && code) {
+                const match = known.find(s => /كهرباء/.test(s) && s.toUpperCase().includes(code));
+                if (match) return match;
+            }
+
             return fallbackClass;
         }
 
@@ -1912,6 +1939,7 @@
             }
             return s
                 .replace(/\b(BP|BT[1-3]|TS[1-2])\b/gi, ' ')
+                .replace(/(إدارة\s*و?\s*تسويق|محاسبة\s*ومعلوماتية|كهرباء|تمريض)/gi, ' ')
                 .replace(/[\(\)\[\]—–\-|]+/g, ' ')
                 .replace(/^[\s•*#\d\.]+/, '')
                 .replace(/\((معلمة|معلم|أستاذ|استاذ|تلميذ|تلميذة|طالب|طالبة)\)/gi, '')
@@ -1920,7 +1948,7 @@
         }
 
         function parseLinesToAccounts(rawText, defaultRole, fallbackClass) {
-            const normalized = normalizeArabicReversedIfNeeded(rawText);
+            const normalized = fixBrokenArabicPdfText(rawText);
             const lines = normalized.split(/\r?\n/).map(l => l.trim()).filter(l => l.length >= 2);
             let stSeq = getNextSequentialUsernameNum();
             let trSeq = 101;

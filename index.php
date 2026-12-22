@@ -975,7 +975,7 @@
     <div id="specialtiesSection" class="hidden">
         <div class="card" id="bulkDocImporterCard">
             <div class="card-header">
-                <span class="card-title">📄 استيراد أسامي وصفوف (PDF / Word) وتوليد حسابات</span>
+                <span class="card-title">📄 استيراد أسامي وصفوف (PDF / Word / كتابة يدوية)</span>
                 <span class="stats-pill" id="importedNamesCountBadge">0 حساب</span>
             </div>
 
@@ -1013,11 +1013,11 @@
 
             <div id="docImportStatusText" style="font-size:0.72rem; font-weight:700; color:var(--muted); margin-bottom:0.4rem;"></div>
 
-            <div id="docManualFallbackBox" class="form-group hidden">
-                <label>الصق الأسامي والصفوف هنا (كل سطر: الاسم — الصف):</label>
+            <div id="docManualFallbackBox" class="form-group">
+                <label>إضافة / لصق الأسامي والصفوف يدوياً (كل سطر: الاسم — الصف):</label>
                 <textarea id="docManualTextFallback" rows="4" placeholder="مثال:&#10;أ. مريم حسن — إدارة وتسويق (TS2)&#10;علي نصر الدين - كهرباء (BT1)&#10;فاطمة علي"></textarea>
                 <div style="margin-top:0.35rem;">
-                    <button type="button" class="btn-gen-sm" id="btnParseManualFallback">⚡ توليد من النص الملصوق</button>
+                    <button type="button" class="btn-gen-sm" id="btnParseManualFallback">⚡ توليد من النص المكتوب</button>
                 </div>
             </div>
 
@@ -1128,6 +1128,15 @@
         return data;
     }
 
+    function joinBrokenArabicName(str) {
+        return String(str || '')
+            .replace(/[\u064B-\u065F\u0670]/g, '')
+            .replace(/(?:^|\s)([\u0600-\u06FF])(?=\s[\u0600-\u06FF](?:\s|$))/g, '$1')
+            .replace(/([\u0600-\u06FF])\s+(?=[\u0600-\u06FF](?:\s|$))/g, '$1')
+            .replace(/\s{2,}/g, ' ')
+            .trim();
+    }
+
     function fixBrokenArabicPdfText(rawText) {
         return String(rawText || '')
             .split(/\r?\n/)
@@ -1136,8 +1145,7 @@
                 if (!s) return '';
                 if (/^page\s+\d+(\s+of\s+\d+)?$/i.test(s)) return '';
 
-                s = s.replace(/[\u064B-\u065F\u0670]/g, '');
-                s = s.replace(/([\u0600-\u06FF])\s+(?=[\u0600-\u06FF])/g, '$1');
+                s = joinBrokenArabicName(s);
 
                 const arabicChars = (s.match(/[\u0600-\u06FF]/g) || []).length;
                 const compact = s.replace(/\s+/g, '');
@@ -1151,7 +1159,7 @@
 
                 if (looksReversed) {
                     s = [...s].reverse().join('');
-                    s = s.replace(/([\u0600-\u06FF])\s+(?=[\u0600-\u06FF])/g, '$1');
+                    s = joinBrokenArabicName(s);
                     s = s.replace(/\(([^)]*)\)/g, (_, inner) => `(${inner})`).replace(/\[([^\]]*)\]/g, (_, inner) => `[${inner}]`);
                 }
 
@@ -1195,7 +1203,7 @@
             if (!s || s.length < 3) return;
             if (/^(صفحة|page|معهد|إدارة|تسويق|محاسبة|كهرباء|تمريض)/i.test(s)) return;
             s = s.replace(/^[\d\-\.\)\(\[\]#•*]+/, '').trim();
-            const arabicOnly = (s.match(/[\u0600-\u06FF\s]/g) || []).join('').replace(/\s{2,}/g, ' ').trim();
+            const arabicOnly = joinBrokenArabicName((s.match(/[\u0600-\u06FF\s]/g) || []).join(''));
             const words = arabicOnly.split(' ').filter(w => w.length >= 2);
             if (words.length >= 2 && words.length <= 5) {
                 const key = arabicOnly.toLowerCase();
@@ -2141,7 +2149,7 @@
             const f = fileInput.files?.[0];
             fileLabel.textContent = f ? f.name : 'اختر ملف PDF أو DOCX...';
             fileBox.classList.toggle('has-file', !!f);
-            fallbackBox.classList.add('hidden');
+            fallbackBox.classList.remove('hidden');
             statusEl.textContent = '';
         });
 
@@ -2178,7 +2186,11 @@
                 const escaped = detectedClass.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
                 s = s.replace(new RegExp(escaped, 'gi'), ' ');
             }
-            return s.replace(/\b(BP|BT[1-3]|TS[1-2])\b/gi, ' ').replace(/[\(\)\[\]—–\-|]+/g, ' ').replace(/^[\s•*#\d\.]+/, '').replace(/\s{2,}/g, ' ').trim();
+            return joinBrokenArabicName(
+                s.replace(/\b(BP|BT[1-3]|TS[1-2])\b/gi, ' ')
+                 .replace(/[\(\)\[\]—–\-|]+/g, ' ')
+                 .replace(/^[\s•*#\d\.]+/, '')
+            );
         }
 
         function parseLinesToAccounts(rawText, defaultRole, fallbackClass) {
@@ -2215,6 +2227,7 @@
                         <span class="row-creds">اليوزر: <span class="code-pill">${item.username}</span> | الباس: <span class="code-pill">${item.password}</span>${item.class_level && item.class_level !== 'none' ? ` | الصف: <strong>${item.class_level}</strong>` : ''}</span>
                     </div>
                     <div class="row-actions">
+                        <button type="button" class="btn-xs btn-file" style="margin:0;" onclick="window.__editImportedName(${idx})">✏️ تعديل</button>
                         <select class="mini-select" onchange="window.__updateImportedRole(${idx}, this.value)">
                             <option value="student" ${item.role === 'student' ? 'selected' : ''}>تلميذ</option>
                             <option value="teacher" ${item.role === 'teacher' ? 'selected' : ''}>معلمة/أستاذ</option>
@@ -2223,6 +2236,23 @@
                     </div>
                 </div>`).join('');
         }
+
+        window.__editImportedName = function(idx) {
+            const item = generatedDrafts[idx];
+            if (!item) return;
+
+            const currentClean = String(item.full_name || '').replace(/^\[[^\]]+\]\s*/, '').trim();
+            const updated = prompt('تعديل الاسم قبل الحفظ:', currentClean);
+            if (updated === null) return;
+
+            const cleanName = joinBrokenArabicName(updated);
+            if (!cleanName) return alert('الاسم لا يمكن أن يكون فارغاً.');
+
+            const numMatch = String(item.full_name || '').match(/^(\[[^\]]+\])\s*/);
+            item.raw_name = cleanName;
+            item.full_name = (item.role === 'student' && numMatch) ? `${numMatch[1]} ${cleanName}` : cleanName;
+            renderDraftsPreview();
+        };
 
         window.__updateImportedRole = function(idx, newRole) {
             if (!generatedDrafts[idx]) return;
@@ -2241,7 +2271,7 @@
             try {
                 if (lowerName.endsWith('.pdf')) extractedText = await extractPdfLinesInBrowser(file);
                 if (!extractedText.trim() && (lowerName.endsWith('.txt') || lowerName.endsWith('.csv'))) extractedText = await file.text();
-                if (!extractedText.trim()) { fallbackBox.classList.remove('hidden'); statusEl.textContent = 'تعذر استخراج النص تلقائياً — يمكنك اللصق اليدوي.'; return; }
+                if (!extractedText.trim()) { fallbackBox.classList.remove('hidden'); statusEl.textContent = 'تعذر استخراج النص تلقائياً — يمكنك الكتابة أو اللصق في الصندوق بالأسفل.'; return; }
                 generatedDrafts = parseLinesToAccounts(extractedText, roleSelect.value, classSelect.value);
                 statusEl.textContent = `تم استخراج ${generatedDrafts.length} حساب.`;
                 renderDraftsPreview();
@@ -2252,6 +2282,7 @@
             const txt = fallbackText.value.trim();
             if (!txt) return alert('اكتب أو الصق الأسامي أولاً.');
             generatedDrafts = parseLinesToAccounts(txt, roleSelect.value, classSelect.value);
+            statusEl.textContent = `تم توليد ${generatedDrafts.length} حساب من النص المكتوب.`;
             renderDraftsPreview();
         });
 
